@@ -1,9 +1,9 @@
 <?php
 // Painel Oasis — Ilegal | API (mesmo protocolo do modo hospedado do Painel Oasis)
-define('IL_ROOT', __DIR__); require IL_ROOT . '/lib.php';
+define('IL_ROOT', __DIR__); require IL_ROOT . '/lib.php'; require IL_ROOT . '/wipe.php';
 $a = isset($_GET['a']) ? $_GET['a'] : '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_SERVER['HTTP_X_WO']) || $_SERVER['HTTP_X_WO'] !== '1')) il_fail('Requisição inválida.', 'forbidden', 403);
-$BIG = array('images', 'ilimgs');               // vêm sob demanda (action img)
+$BIG = array('images', 'ilimgs', 'wpbackup');               // vêm sob demanda (action img)
 $HIDDEN = array('secret', 'invites', 'access', 'logins'); // nunca saem pelo sync
 $ADMIN_W = array('config', 'imports', 'metgoals');      // só administradores gravam
 try {
@@ -55,12 +55,18 @@ case 'put':
     if ($rk === 'ig' && in_array($id, array('clevel', 'ig'), true) && il_doc('roles', $id) !== null) il_fail('O IG só altera cargos abaixo do seu.', 'forbidden', 403); }
   if ($col === 'staff' && $id === $me['id']) { $old = il_doc('staff', $id); if ($old && ((isset($data['rank']) ? $data['rank'] : '') !== (isset($old['rank']) ? $old['rank'] : '')) && $me['role'] !== 'admin') il_fail('Você não pode mudar o próprio cargo.', 'forbidden', 403); }
   if (strlen(json_encode($data)) > 6000000) il_fail('Registro grande demais.');
+  if (strpos($col, 'wp') === 0 || $col === 'wipes') { // planejamento de wipe: valida e grava sob trava (evita reservas simultâneas)
+    $pdo = il_db(); $pdo->query("SELECT GET_LOCK('il_wipe', 10)");
+    il_wipe_guard($me, $col, $id, $data, 'put'); $rev = il_put_doc($col, $id, $data);
+    $pdo->query("SELECT RELEASE_LOCK('il_wipe')"); il_out(array('rev' => $rev));
+  }
   $rev = il_put_doc($col, $id, $data); il_out(array('rev' => $rev));
 case 'del':
   $me = il_me(); $b = il_body(); $col = isset($b['col']) ? (string)$b['col'] : ''; $id = isset($b['id']) ? (string)$b['id'] : '';
   if (in_array($col, array_merge($HIDDEN, array('audit')), true)) il_fail('Não é possível excluir isso.', 'forbidden', 403);
   if (in_array($col, $ADMIN_W, true) && $me['role'] !== 'admin') il_fail('Somente administradores.', 'forbidden', 403);
   if ($col === 'roles') il_fail('Cargos não podem ser excluídos.', 'forbidden', 403);
+  if (strpos($col, 'wp') === 0 || $col === 'wipes') il_wipe_guard($me, $col, $id, array(), 'del');
   il_del_doc($col, $id); il_out(array());
 case 'img':
   il_me(); $col = isset($_GET['col']) && $_GET['col'] === 'ilimgs' ? 'ilimgs' : 'images'; $d = il_doc($col, isset($_GET['id']) ? $_GET['id'] : '');

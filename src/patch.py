@@ -1,6 +1,6 @@
 import re,sys
 f=open('orig.html').read()
-css=open('il.css').read(); js=open('il.js').read()
+css=open('il.css').read(); js=open('il.js').read()+'\n'+open('wipe.js').read()
 def rep(old,new,count=1):
     global f
     n=f.count(old)
