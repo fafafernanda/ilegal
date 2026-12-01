@@ -1,0 +1,19 @@
+# Credenciais do banco (criadas pelo instalar.php no servidor) — nunca versionar
+public/api/config.php
+public/api/config*.php
+.env
+.env.*
+
+# Marcadores de versão do banco (gerados no servidor)
+public/api/.schema-*
+
+# Bancos de teste e backups exportados (contêm dados e senhas criptografadas)
+*.sqlite
+painel-ilegal-backup-*.json
+backups/
+public/uploads/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
