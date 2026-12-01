@@ -1,0 +1,14 @@
+# Publicação pelo "Git Version Control" do cPanel.
+# Copia somente a pasta public/ para o site ilegaloasis.nexovida.life.
+# - Nada é apagado no servidor (sem --delete).
+# - Nunca sobrescreve: configuração do banco, marcadores do banco, instalador, uploads e backups.
+# - Os dados (organizações, métricas, usuários, imagens) ficam no MySQL e não são tocados.
+# Se a pasta do site for outra, ajuste só a linha DEPLOYPATH.
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/nexovida/ilegaloasis.nexovida.life/
+    - test -f public/index.html && test -f public/api/index.php && test -f public/api/lib.php
+    - test ! -f public/api/config.php
+    - /bin/mkdir -p $DEPLOYPATH
+    - /usr/bin/rsync -rlt --chmod=D755,F644 --exclude='.git*' --exclude='api/config.php' --exclude='api/config*.php' --exclude='api/.schema-*' --exclude='instalar.php' --exclude='uploads/' --exclude='backups/' --exclude='*.sqlite' --exclude='painel-ilegal-backup-*.json' public/ $DEPLOYPATH
