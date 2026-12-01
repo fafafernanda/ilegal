@@ -1,0 +1,8 @@
+Options -Indexes
+<Files "config.php">
+  Require all denied
+</Files>
+<FilesMatch "^\.schema">
+  Require all denied
+</FilesMatch>
+DirectoryIndex index.php

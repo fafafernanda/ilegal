@@ -1,0 +1,4 @@
+public/api/config.php
+public/api/.schema-*
+*.sqlite
+.DS_Store
