@@ -1,6 +1,6 @@
 import re,sys
 f=open('orig.html').read()
-css=open('il.css').read(); js=open('il.js').read()+'\n'+open('wipe.js').read()+'\n'+open('side.js').read()
+css=open('il.css').read(); js=open('il.js').read()+'\n'+open('wipe.js').read()+'\n'+open('side.js').read()+'\n'+open('cols.js').read()
 def rep(old,new,count=1):
     global f
     n=f.count(old)
@@ -49,6 +49,7 @@ rep("${F('tags')?`<div class=\"tags\">","${F('tags')?`<div class=\"tags\">${ilCa
 rep("$('#drBody').innerHTML=`","$('#drBody').innerHTML=`${ilLinkHtml(t)}")
 f=re.sub(r"(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\('wo-",r"\1.\2('il-",f)
 rep('${denied.length?`<h5 style="margin:18px 0 8px;font-size:13px">Recusados','${false&&denied.length?`<h5 style="margin:18px 0 8px;font-size:13px">Recusados')  # lista de recusados oculta
+rep('class="col-h"><div class="row"><b>${s.name}</b>','class="col-h"><div class="row"><b>${esc(s.name)}</b>${ilCanEdSt()?`<button class="col-ed" data-coled="${s.id}" title="Editar nome da coluna">✎</button>`:\'\'}')  # nomes editáveis
 rep("/* ---------- boot ---------- */","\n"+js+"\n/* ---------- boot ---------- */")
 rep("C.innerHTML=logo+'<h2>Painel Oasis</h2>","C.innerHTML=logo+'<h2>Painel Oasis — Ilegal</h2>")
 rep("'https://claude.ai/artifact/VakYPyFk5mpzJ3dojTbgHp'","'https://claude.ai/artifact/BQBMRHs3odzyGnrNbgK4s8'")

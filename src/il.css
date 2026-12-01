@@ -298,3 +298,7 @@ body.il-sidemini .il-gh{font-size:0;margin:6px 4px;width:auto;height:1px;backgro
 body.il-sidemini .il-grp.closed .il-gi{grid-template-rows:1fr;opacity:1}
 body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 .il-gin{visibility:visible;transition:visibility 0s}.il-grp.closed .il-gin{visibility:hidden;transition:visibility 0s .28s}body.il-sidemini .il-grp.closed .il-gin{visibility:visible}
+.col-ed{background:none;border:0;color:var(--dim);cursor:pointer;font-size:13px;padding:2px 5px;border-radius:6px;opacity:0;transition:opacity .15s}
+.col-h:hover .col-ed{opacity:1}.col-ed:hover{color:var(--fg);background:var(--panel-2)}
+.col-edf{display:flex;flex-direction:column;gap:6px}.col-edf input{background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:7px 9px;color:var(--fg);font:inherit}
+.col-edf input[data-colname]{font-weight:700}.col-eda{display:flex;gap:6px;align-items:center}
