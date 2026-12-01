@@ -48,6 +48,7 @@ rep("discord:$('#f-dc').checked,testNotes:$('#f-test').value.trim()};","discord:
 rep("${F('tags')?`<div class=\"tags\">","${F('tags')?`<div class=\"tags\">${ilCardTag(t)}")
 rep("$('#drBody').innerHTML=`","$('#drBody').innerHTML=`${ilLinkHtml(t)}")
 f=re.sub(r"(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\('wo-",r"\1.\2('il-",f)
+rep('${denied.length?`<h5 style="margin:18px 0 8px;font-size:13px">Recusados','${false&&denied.length?`<h5 style="margin:18px 0 8px;font-size:13px">Recusados')  # lista de recusados oculta
 rep("/* ---------- boot ---------- */","\n"+js+"\n/* ---------- boot ---------- */")
 rep("C.innerHTML=logo+'<h2>Painel Oasis</h2>","C.innerHTML=logo+'<h2>Painel Oasis — Ilegal</h2>")
 rep("'https://claude.ai/artifact/VakYPyFk5mpzJ3dojTbgHp'","'https://claude.ai/artifact/BQBMRHs3odzyGnrNbgK4s8'")

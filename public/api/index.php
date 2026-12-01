@@ -91,6 +91,8 @@ case 'req_approve': case 'req_deny':
   $st = $pdo->prepare('SELECT * FROM il_requests WHERE id=?'); $st->execute(array(isset($b['id']) ? $b['id'] : '')); $r = $st->fetch(); if (!$r) il_fail('Pedido não encontrado.');
   if ($a === 'req_deny') { $pdo->prepare("UPDATE il_requests SET status='denied' WHERE id=?")->execute(array($r['id'])); il_out(array()); }
   $uid = 'u-' . il_slug($r['user']); $role = (isset($b['role']) && $b['role'] === 'admin') ? 'admin' : 'func';
+  $ex = $pdo->prepare('SELECT id FROM il_users WHERE id=? OR LOWER(user)=LOWER(?)'); $ex->execute(array($uid, $r['user']));
+  if ($ex->fetch()) { $pdo->prepare("UPDATE il_requests SET status='approved' WHERE id=?")->execute(array($r['id'])); il_out(array('existing' => true)); } // usuário já existe: só fecha o pedido
   $pdo->prepare('INSERT INTO il_users (id,user,nick,role,areas,pw,active,at) VALUES (?,?,?,?,?,?,1,?)')->execute(array($uid, $r['user'], $r['nick'], $role, json_encode(isset($b['areas']) ? $b['areas'] : array()), $r['pw'], il_now()));
   $pdo->prepare("UPDATE il_requests SET status='approved' WHERE id=?")->execute(array($r['id'])); il_out(array());
 case 'user_save':
