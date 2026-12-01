@@ -273,3 +273,5 @@ main[data-v="mod"] #cats,main[data-v="mod"] .pickers,main[data-v="mod"] .chips,m
 .wp-spark{vertical-align:middle}
 .wp-g2>.il-card,.wp-g3>.il-card{min-width:0;overflow:hidden}.wp-g2 .il-tbl{display:table}
 .wp-noimg{height:64px!important}
+.wp-excl{text-decoration:line-through;opacity:.45}.wp-ofac,.wp-olead{display:block;font-size:10.5px;line-height:1.2;color:#e0b04f;max-width:110px;margin:1px auto 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wp-olead{color:#a3abb5}
+td .wp-ofac,td .wp-olead{display:block}

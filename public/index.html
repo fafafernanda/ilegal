@@ -724,6 +724,8 @@ main[data-v="mod"] #cats,main[data-v="mod"] .pickers,main[data-v="mod"] .chips,m
 .wp-spark{vertical-align:middle}
 .wp-g2>.il-card,.wp-g3>.il-card{min-width:0;overflow:hidden}.wp-g2 .il-tbl{display:table}
 .wp-noimg{height:64px!important}
+.wp-excl{text-decoration:line-through;opacity:.45}.wp-ofac,.wp-olead{display:block;font-size:10.5px;line-height:1.2;color:#e0b04f;max-width:110px;margin:1px auto 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wp-olead{color:#a3abb5}
+td .wp-ofac,td .wp-olead{display:block}
 
 
 /* ===== tema escuro (preto) ===== */
@@ -3199,7 +3201,7 @@ function wpPeriods(w){return [...((w&&w.periods)||[])].sort((a,b)=>a.k.localeCom
 function wpWSum(w){return Math.round(wpPeriods(w).reduce((s,p)=>s+(+p.w||0),0)*100)/100}
 function wpLocked(w){return !w||['finalizado','publicado','arquivado'].includes(w.status)}
 function wpDefaultWipe(){const now=new Date();const ks=[];for(let i=6;i>=1;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ks.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
-  const W=[5,5,10,15,30,35];return{name:'Wipe '+(now.getMonth()+1>=11?now.getFullYear()+1:now.getFullYear()),createdAt:Date.now(),due:'',status:'planejamento',metric:'media',minMonths:3,tie:['last','prev','cons'],
+  const W=[5,5,10,15,30,35];return{name:'Wipe '+(now.getMonth()+1>=11?now.getFullYear()+1:now.getFullYear()),createdAt:Date.now(),due:'',status:'planejamento',metric:'media',sameRule:'fac',minMonths:3,tie:['last','prev','cons'],
   periods:ks.map((k,i)=>({k,w:W[i]})),slots:Object.fromEntries(WP_PRODS.map(p=>[p[0],p[2]])),queue:{cur:null,log:[]},createdBy:actor()}}
 
 /* ---- universo de organizações ---- */
@@ -3211,11 +3213,23 @@ function wpPart(w,org){const f=wpFicha(w,org);return !(f&&(f.part===false||['des
 function wpOrgInfo(org){const o=IL.orgs.get(org)||{};return{id:org,code:o.code||org,fac:o.fac||'',name:o.fac?o.fac:(o.code||org),leader:o.zero?.name||'',leaderId:o.zero?.id||'',seg:o.seg||ilSegOf(org),qg:o.qg||'',img:o.img||o.logo||null}}
 function wpOrgLbl(org){const i=wpOrgInfo(org);return i.code+(i.fac?' — '+i.fac:'')}
 
+/* ---- mesma facção / liderança ---- */
+var WP_RULE={fac:'Contar só meses da mesma facção (líder diferente só sinaliza)',fac_lider:'Contar só meses com a mesma facção e o mesmo líder',off:'Não considerar (conta todos os meses)'};
+function wpOccAt(org,k){const [y,m]=k.split('-').map(Number);const a=`${k}-01`,b=`${k}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;
+  const l=[...IL.occ.values()].filter(o=>o.org===org&&(!o.start||o.start<=b)&&(!o.closed||!o.end||o.end>=a));if(!l.length)return null;
+  const ov=o=>{const s=o.start&&o.start>a?o.start:a,e=o.closed&&o.end&&o.end<b?o.end:b;return (new Date(e)-new Date(s))};return l.sort((x,y)=>ov(y)-ov(x))[0]}
+function wpWho(w,org,k){const m=wpMet(w,org);const mw=m&&m.who&&m.who[k];const h=wpOccAt(org,k);
+  const fac=mw&&mw.fac||h&&h.fac||'',leader=mw&&mw.leader||h&&h.zeroName||'',leaderId=mw&&mw.leaderId||h&&h.zeroId||'';
+  return{fac,leader,leaderId,src:mw&&(mw.fac||mw.leader)?'manual':h?'histórico':'',known:!!(fac||leader)}}
+function wpSame(w,org,k){const i=wpOrgInfo(org);const x=wpWho(w,org,k);const rule=w.sameRule||'fac';
+  if(!x.known)return{ok:true,unk:true,x,fac:true,lead:true};
+  const fac=!x.fac||!i.fac||ilKey(x.fac)===ilKey(i.fac);const lead=(x.leaderId&&i.leaderId)?String(x.leaderId)===String(i.leaderId):(!x.leader||!i.leader||ilKey(x.leader)===ilKey(i.leader));
+  const ok=rule==='off'?true:rule==='fac_lider'?fac&&lead:fac;return{ok,fac,lead,x}}
 /* ---- pontuação ---- */
 function wpCellVal(r){if(!r)return null;if(r.st==='zero')return 0;if(r.st==='ok'&&r.n!=null&&r.n!=='')return +r.n;return null}
 function wpScore(w,org){
   const P=wpPeriods(w);const m=wpMet(w,org);const v=(m&&m.v)||{};let ws=0,acc=0;const vals=[];
-  P.forEach(p=>{const x=wpCellVal(v[p.k]);vals.push(x);if(x!=null){ws+=+p.w||0;acc+=(+p.w||0)*x}});
+  let excl=0,ldiff=0;P.forEach(p=>{let x=wpCellVal(v[p.k]);if(x!=null){const sm=wpSame(w,org,p.k);if(!sm.ok){x=null;excl++}else if(sm.lead===false)ldiff++}vals.push(x);if(x!=null){ws+=+p.w||0;acc+=(+p.w||0)*x}});
   const used=vals.filter(x=>x!=null);const n=used.length;const tot=wpWSum(w)||100;
   const score=ws>0?Math.round(acc/ws*100)/100:null;const hist=n?used.reduce((a,b)=>a+b,0)/n:null;
   const last=vals[vals.length-1],prev=vals[vals.length-2];const l2=[last,prev].filter(x=>x!=null);const last2=l2.length?l2.reduce((a,b)=>a+b,0)/l2.length:null;
@@ -3226,7 +3240,7 @@ function wpScore(w,org){
   const lastSt=[v[P[P.length-1]?.k]?.st,v[P[P.length-2]?.k]?.st];
   let tr;if(n<(+w.minMonths||3)||last==null&&prev==null)tr='insuf';else if((last===0||lastSt[0]==='off')&&(prev===0||prev==null||lastSt[1]==='off'))tr='inativa';else if(growth!=null&&growth>10)tr='cresc';else if(growth!=null&&growth<-10)tr='queda';else tr='estavel';
   const incomplete=n<P.length;
-  return{org,score,hist:hist!=null?Math.round(hist*10)/10:null,last2:last2!=null?Math.round(last2*10)/10:null,best,worst,growth,cons,n,tr,vals,last,prev,cover:Math.round(ws/tot*100),flag:tr==='insuf'||incomplete}}
+  return{org,score,hist:hist!=null?Math.round(hist*10)/10:null,last2:last2!=null?Math.round(last2*10)/10:null,best,worst,growth,cons,n,tr,vals,last,prev,cover:Math.round(ws/tot*100),excl,ldiff,flag:tr==='insuf'||incomplete||excl>0}}
 function wpTieV(s,k){return k==='last'?s.last:k==='prev'?s.prev:k==='cons'?s.cons:k==='hist'?s.hist:null}
 function wpRanking(w){if(!w)return[];const ids=wpOrgIds(w);const tie=(w.tie&&w.tie.length?w.tie:['last','prev','cons']);
   const arr=ids.map(id=>wpScore(w,id)).sort((a,b)=>{const x=a.score??-1,y=b.score??-1;if(y!==x)return y-x;for(const k of tie){const p=wpTieV(a,k)??-1,q=wpTieV(b,k)??-1;if(q!==p)return q-p}return wpOrgLbl(a.org).localeCompare(wpOrgLbl(b.org),'pt',{numeric:true})});
@@ -3286,6 +3300,7 @@ function wpSumW(w){const sum=wpWSum(w);return sum!==100?`<div class="il-note" st
 
 /* Métricas */
 function wpMetRows(w){const q=ilKey(IL.wp.q);return wpOrgIds(w).filter(id=>!q||ilKey(wpOrgLbl(id)+' '+wpOrgInfo(id).seg).includes(q)).sort((a,b)=>wpOrgLbl(a).localeCompare(wpOrgLbl(b),'pt',{numeric:true}))}
+function wpWhoTag(w,org,k,r){if(!r||wpCellVal(r)==null)return '';const sm=wpSame(w,org,k);if(!sm.fac)return `<small class="wp-ofac" title="Outra facção neste mês${sm.ok?'':' (não conta na pontuação)'}">${esc(sm.x.fac)}</small>`;if(sm.lead===false)return `<small class="wp-olead" title="Outro líder neste mês${sm.ok?'':' (não conta na pontuação)'}">líder ${esc(sm.x.leader)}</small>`;return ''}
 function wpCellHtml(r){if(!r)return '<span class="wp-na">sem dado</span>';if(r.st==='nao')return '<span class="wp-na">não existia</span>';if(r.st==='off')return '<span class="wp-na">desativada</span>';if(r.st==='zero')return '<b class="tnum">0</b>';return `<b class="tnum">${(+r.n).toLocaleString('pt-BR')}</b>`}
 function wpMetPage(w){const P=wpPeriods(w);const rows=wpMetRows(w);const ed=!wpLocked(w)&&(wpCan('w_met','edit')||wpCan('w_met','create'));const B=IL.wp.bulk;
   const bulkV=r=>!r?'':r.st==='nao'?'N':r.st==='off'?'D':r.st==='zero'?'0':String(r.n);
@@ -3296,9 +3311,9 @@ function wpMetPage(w){const P=wpPeriods(w);const rows=wpMetRows(w);const ed=!wpL
   <div class="il-tw"><table class="il-tbl wp-met"><thead><tr><th>Organização</th><th>Produto</th>${P.map(p=>`<th class="c">${esc(wpPLabel(p.k))}<small class="wp-w">${p.w}%</small></th>`).join('')}<th>Evolução</th></tr></thead><tbody>
   ${rows.map(id=>{const m=wpMet(w,id);const v=(m&&m.v)||{};return `<tr><td><button class="il-orgbtn" data-wpficha="${esc(id)}">${esc(wpOrgLbl(id))}</button></td><td>${esc(wpOrgInfo(id).seg)}</td>
     ${P.map(p=>{const r=v[p.k];const ob=m&&m.obs&&m.obs[p.k];const ld=m&&m.lead&&m.lead[p.k];
-      return B?`<td class="c"><input class="wp-in" data-wpb="${esc(id)}|${p.k}" value="${esc(bulkV(r))}"></td>`:`<td class="c ${ed?'wp-ed':''}" ${ed?`data-wpcell="${esc(id)}|${p.k}"`:''} title="${esc([r?WP_MST[r.st]:'Sem dado',m&&m.src&&m.src[p.k]?'Origem: '+m.src[p.k]:'',ob||'',ld?'Mudança de liderança':''].filter(Boolean).join(' · '))}">${wpCellHtml(r)}${ld?'<sup title="Mudança de liderança">L</sup>':''}${ob?'<sup>•</sup>':''}</td>`}).join('')}
+      return B?`<td class="c"><input class="wp-in" data-wpb="${esc(id)}|${p.k}" value="${esc(bulkV(r))}"></td>`:`<td class="c ${ed?'wp-ed':''}" ${ed?`data-wpcell="${esc(id)}|${p.k}"`:''} title="${esc([r?WP_MST[r.st]:'Sem dado',m&&m.src&&m.src[p.k]?'Origem: '+m.src[p.k]:'',ob||'',ld?'Mudança de liderança':''].filter(Boolean).join(' · '))}"><span class="${wpCellVal(r)!=null&&!wpSame(w,id,p.k).ok?'wp-excl':''}">${wpCellHtml(r)}</span>${wpWhoTag(w,id,p.k,r)}${ld?'<sup title="Mudança de liderança">L</sup>':''}${ob?'<sup>•</sup>':''}</td>`}).join('')}
     <td>${wpSpark(P.map(p=>wpCellVal(v[p.k])))}</td></tr>`}).join('')||`<tr><td colspan="${P.length+3}" class="il-muted">Nenhuma organização.</td></tr>`}</tbody></table></div>
-  <p class="il-muted" style="font-size:12.5px">Métrica: <b>${w.metric==='pico'?'pico de membros online':'média de membros online'}</b>. Dados ausentes não contam como zero. <sup>L</sup> mudança de liderança · <sup>•</sup> observação. Clique numa célula para editar.</p>`}
+  <p class="il-muted" style="font-size:12.5px">Métrica: <b>${w.metric==='pico'?'pico de membros online':'média de membros online'}</b>. Dados ausentes não contam como zero. Meses riscados = outra facção (${esc(WP_RULE[w.sameRule||'fac'])}). <sup>L</sup> mudança de liderança · <sup>•</sup> observação. Clique numa célula para editar.</p>`}
 
 /* Ranking */
 function wpRankFilt(w){const f=IL.wp;const q=ilKey(f.rq||'');return wpRanking(w).filter(s=>{const i=wpOrgInfo(s.org);const fi=wpFicha(w,s.org);
@@ -3317,17 +3332,17 @@ function wpRankPage(w){const P=wpPeriods(w);const list=wpRankFilt(w);const f=IL.
    return `<tr data-wpficha="${esc(s.org)}" style="cursor:pointer"><td><b class="tnum">${s.pos}</b>${s.manualPos?' <span class="wp-man" title="Posição definida manualmente">✎</span>':''}</td><td class="tnum il-muted">${s.auto}</td>
    <td><span class="wp-org">${im?`<img src="${esc(im)}" alt="">`:`<span class="wp-lg">${esc(i.code.slice(0,2))}</span>`}<span><b>${esc(i.code)}</b>${i.fac?`<small>${esc(i.fac)}</small>`:''}</span></span>${s.flag?' <span class="wp-flag" title="Histórico insuficiente ou incompleto: avaliar manualmente">⚑</span>':''}</td>
    <td>${esc(i.leader||'—')}<small class="il-muted"> ${esc(i.leaderId||'')}</small></td><td>${esc(i.seg)}<small class="il-muted"> · ${esc(i.qg||'—')}</small></td>
-   ${vis.map(p=>`<td class="c">${wpCellHtml((wpMet(w,s.org)?.v||{})[p.k])}</td>`).join('')}<td class="c tnum">${wpN(s.hist)}</td><td class="c tnum">${wpN(s.last2)}</td><td class="c"><b class="tnum">${wpN(s.score)}</b></td><td>${wpTr(s.tr)}</td><td>${wpChip(WP_OST,fi?.status||'aguardando')}${wpPart(w,s.org)?'':' <span class="il-muted">fora</span>'}</td></tr>`}).join('')||'<tr><td colspan="20" class="il-muted">Nada encontrado.</td></tr>'}</tbody></table></div>
-  <p class="il-muted" style="font-size:12.5px">Pontuação = média ponderada dos meses com dado (pesos redistribuídos entre os meses existentes). ⚑ = histórico insuficiente/incompleto, sinalizado para avaliação. Desempate: ${(w.tie||[]).map(t=>WP_TIE[t]).join(' → ')}.</p>`}
+   ${vis.map(p=>{const r=(wpMet(w,s.org)?.v||{})[p.k];return `<td class="c"><span class="${wpCellVal(r)!=null&&!wpSame(w,s.org,p.k).ok?'wp-excl':''}">${wpCellHtml(r)}</span>${wpWhoTag(w,s.org,p.k,r)}</td>`}).join('')}<td class="c tnum">${wpN(s.hist)}</td><td class="c tnum">${wpN(s.last2)}</td><td class="c"><b class="tnum">${wpN(s.score)}</b></td><td>${wpTr(s.tr)}</td><td>${wpChip(WP_OST,fi?.status||'aguardando')}${wpPart(w,s.org)?'':' <span class="il-muted">fora</span>'}</td></tr>`}).join('')||'<tr><td colspan="20" class="il-muted">Nada encontrado.</td></tr>'}</tbody></table></div>
+  <p class="il-muted" style="font-size:12.5px">Pontuação = média ponderada dos meses com dado (pesos redistribuídos entre os meses existentes). ⚑ = histórico insuficiente/incompleto ou com meses de outra facção, sinalizado para avaliação. Riscado = mês de outra facção, fora da pontuação. Desempate: ${(w.tie||[]).map(t=>WP_TIE[t]).join(' → ')}.</p>`}
 
 /* Detalhe da organização (ranking) */
 function wpDetail(w,org){const s=wpRankMap(w).get(org)||wpScore(w,org);const P=wpPeriods(w);const m=wpMet(w,org);const v=(m&&m.v)||{};const i=wpOrgInfo(org);const fi=wpFicha(w,org);
-  const tot=P.reduce((a,p)=>a+(wpCellVal(v[p.k])!=null?+p.w:0),0)||1;
-  return `<div class="il-sec"><h3 class="il-h3">Pontuação</h3><div class="wp-kpis wp-sm">${[['Posição final',s.pos||'—'],['Posição automática',s.auto||'—'],['Pontuação',wpN(s.score)],['Média histórica',wpN(s.hist)],['Últimos 2 meses',wpN(s.last2)],['Melhor mês',wpN(s.best)],['Pior mês',wpN(s.worst)],['Crescimento',s.growth==null?'—':(s.growth>0?'+':'')+s.growth+'%'],['Meses avaliados',s.n+'/'+P.length],['Consistência',s.cons==null?'—':s.cons+'%']].map(([a,b])=>`<div class="wp-k"><small>${a}</small><b class="tnum">${b}</b></div>`).join('')}</div>
+  const ef0=p=>{const x=wpCellVal(v[p.k]);return x!=null&&wpSame(w,org,p.k).ok?x:null};const tot=P.reduce((a,p)=>a+(ef0(p)!=null?+p.w:0),0)||1;
+  return `<div class="il-sec"><h3 class="il-h3">Pontuação</h3><div class="wp-kpis wp-sm">${[['Posição final',s.pos||'—'],['Posição automática',s.auto||'—'],['Pontuação',wpN(s.score)],['Média histórica',wpN(s.hist)],['Últimos 2 meses',wpN(s.last2)],['Melhor mês',wpN(s.best)],['Pior mês',wpN(s.worst)],['Crescimento',s.growth==null?'—':(s.growth>0?'+':'')+s.growth+'%'],['Meses avaliados',s.n+'/'+P.length+(s.excl?` (${s.excl} de outra fac)`:'')],['Consistência',s.cons==null?'—':s.cons+'%']].map(([a,b])=>`<div class="wp-k"><small>${a}</small><b class="tnum">${b}</b></div>`).join('')}</div>
    <p>${wpTr(s.tr)} ${s.flag?'<span class="wp-flag">⚑ avaliar manualmente</span>':''}</p>
    <div class="wp-cols wp-big">${P.map(p=>{const x=wpCellVal(v[p.k]);const mx=Math.max(1,...P.map(q=>wpCellVal(v[q.k])||0));return `<div><span class="tnum">${x==null?'—':x}</span><i style="height:${(x||0)/mx*100}%"></i><small>${wpPLabel(p.k)}</small></div>`}).join('')}</div>
-   <h3 class="il-h3">Composição da pontuação</h3><table class="il-tbl"><thead><tr><th>Mês</th><th class="c">Valor</th><th class="c">Peso</th><th class="c">Peso efetivo</th><th class="c">Contribuição</th><th>Obs.</th></tr></thead><tbody>
-   ${P.map(p=>{const x=wpCellVal(v[p.k]);const ef=x!=null?+p.w/tot*100:0;return `<tr><td>${wpPLabel(p.k)}</td><td class="c">${wpCellHtml(v[p.k])}</td><td class="c tnum">${p.w}%</td><td class="c tnum">${x!=null?ef.toFixed(1)+'%':'—'}</td><td class="c tnum">${x!=null?(x*ef/100).toFixed(2):'—'}</td><td class="il-muted">${esc([m?.lead?.[p.k]?'Mudança de liderança':'',m?.obs?.[p.k]||'',m?.src?.[p.k]?'Origem: '+m.src[p.k]:''].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</tbody></table>
+   <h3 class="il-h3">Composição da pontuação</h3><table class="il-tbl"><thead><tr><th>Mês</th><th class="c">Valor</th><th class="c">Peso</th><th class="c">Peso efetivo</th><th class="c">Contribuição</th><th>Facção / líder no mês</th><th>Obs.</th></tr></thead><tbody>
+   ${P.map(p=>{const x=ef0(p);const ef=x!=null?+p.w/tot*100:0;const sm=wpSame(w,org,p.k);return `<tr><td>${wpPLabel(p.k)}</td><td class="c"><span class="${wpCellVal(v[p.k])!=null&&!sm.ok?'wp-excl':''}">${wpCellHtml(v[p.k])}</span></td><td class="c tnum">${p.w}%</td><td class="c tnum">${x!=null?ef.toFixed(1)+'%':'—'}</td><td class="c tnum">${x!=null?(x*ef/100).toFixed(2):'—'}</td><td>${sm.unk?'<span class="il-muted">sem histórico</span>':`${esc(sm.x.fac||'—')} · ${esc(sm.x.leader||'—')} ${!sm.fac?'<span class="wp-ofac">outra facção</span>':sm.lead===false?'<span class="wp-olead">outro líder</span>':'<span class="il-muted">✓ mesma</span>'} <small class="il-muted">(${sm.x.src})</small>`}</td><td class="il-muted">${esc([m?.lead?.[p.k]?'Mudança de liderança':'',m?.obs?.[p.k]||'',m?.src?.[p.k]?'Origem: '+m.src[p.k]:''].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</tbody></table>
    ${fi&&fi.manual?`<div class="il-note" style="margin-top:10px">Prioridade manual: posição <b>${fi.manual.pos}</b> (calculada: ${fi.manual.orig}). Motivo: ${esc(fi.manual.reason)} · ${esc(fi.manual.by?.nick||'')} · ${new Date(fi.manual.at).toLocaleString('pt-BR')}</div>`:''}
    ${wpCan('w_rank','prio')&&!wpLocked(w)?`<div class="il-form" style="margin-top:12px"><label>Nova posição (manual)<input type="number" min="1" id="wpManPos" value="${fi?.manual?.pos||''}"></label><label class="w2">Justificativa (obrigatória)<input id="wpManWhy" value=""></label></div><div class="il-acts" style="margin-top:8px"><button class="btn primary" data-wpman="${esc(org)}">Aplicar prioridade manual</button>${fi&&fi.manual?`<button class="btn ghost" data-wpmanrm="${esc(org)}">Voltar para a posição automática</button>`:''}</div>`:''}</div>`}
 
@@ -3425,10 +3440,10 @@ function wpFilaPage(w){const {rk,cur,done}=wpQueue(w);const ed=!wpLocked(w)&&(wp
   ${log.length?`<h3 class="il-h3">Histórico da fila</h3><div class="il-tl">${[...log].reverse().slice(0,40).map(l=>`<div class="it" style="--c:#c9a991"><small>${new Date(l.at).toLocaleString('pt-BR')} · ${esc(l.by?.nick||'—')}</small><br>${esc(l.t)}</div>`).join('')}</div>`:''}`}
 
 /* Configurações */
-function wpCfgPage(w){const ed=wpCan('w_pesos','manage')&&!wpLocked(w);const D=IL.wp.cfg&&IL.wp.cfg.id===w.id?IL.wp.cfg:(IL.wp.cfg={id:w.id,periods:wpPeriods(w).map(p=>({...p})),tie:[...(w.tie||['last','prev','cons'])],name:w.name,due:w.due||'',metric:w.metric||'media',minMonths:w.minMonths||3});
+function wpCfgPage(w){const ed=wpCan('w_pesos','manage')&&!wpLocked(w);const D=IL.wp.cfg&&IL.wp.cfg.id===w.id?IL.wp.cfg:(IL.wp.cfg={id:w.id,periods:wpPeriods(w).map(p=>({...p})),tie:[...(w.tie||['last','prev','cons'])],name:w.name,due:w.due||'',metric:w.metric||'media',minMonths:w.minMonths||3,sameRule:w.sameRule||'fac'});
   const sum=Math.round(D.periods.reduce((s,p)=>s+(+p.w||0),0)*100)/100;const dis=ed?'':'disabled';
   return `<div class="wp-g2"><div class="il-card"><h3 class="il-h3">Temporada</h3><div class="il-form"><label class="w2">Nome<input data-wpc="name" value="${esc(D.name)}" ${dis}></label><label>Data prevista<input type="date" data-wpc="due" value="${esc(D.due)}" ${dis}></label>
-    <label class="w2">Métrica avaliada<select data-wpc="metric" ${dis}><option value="media" ${D.metric==='media'?'selected':''}>Média de membros online</option><option value="pico" ${D.metric==='pico'?'selected':''}>Pico de membros online</option></select></label><label>Mín. de meses p/ avaliar<input type="number" min="1" data-wpc="minMonths" value="${D.minMonths}" ${dis}></label></div>
+    <label class="w2">Métrica avaliada<select data-wpc="metric" ${dis}><option value="media" ${D.metric==='media'?'selected':''}>Média de membros online</option><option value="pico" ${D.metric==='pico'?'selected':''}>Pico de membros online</option></select></label><label>Mín. de meses p/ avaliar<input type="number" min="1" data-wpc="minMonths" value="${D.minMonths}" ${dis}></label><label class="w3">Mesma facção nos meses avaliados<select data-wpc="sameRule" ${dis}>${Object.entries(WP_RULE).map(([k,n])=>`<option value="${k}" ${D.sameRule===k?'selected':''}>${n}</option>`).join('')}</select></label></div>
     <p class="il-muted" style="font-size:12px">Uma temporada usa um único tipo de métrica, para não misturar valores diferentes no mesmo cálculo.</p>
     <h3 class="il-h3">Períodos e pesos <span class="tnum" style="color:${sum===100?'#4fbf7f':'#e06a6a'}">${sum}%</span></h3>
     <table class="il-tbl"><thead><tr><th>Mês</th><th class="c">Peso (%)</th><th></th></tr></thead><tbody>${D.periods.map((p,i)=>`<tr><td>${wpPLabel(p.k)} <small class="il-muted">${p.k}</small></td><td class="c"><input class="wp-in" type="number" min="0" step="0.5" data-wpw="${i}" value="${p.w}" ${dis}></td><td class="c">${ed?`<button class="btn sm ghost" data-wprmp="${i}">✕</button>`:''}</td></tr>`).join('')}</tbody></table>
@@ -3524,6 +3539,7 @@ function wpCellForm(w,md){const m=wpMet(w,md.org);const r=(m&&m.v||{})[md.k]||{}
    <label>Situação<select name="st"><option value="">Sem dado</option>${Object.entries(WP_MST).map(([k,n])=>`<option value="${k}" ${r.st===k?'selected':''}>${n}</option>`).join('')}</select></label>
    <label>Membros online (${w.metric==='pico'?'pico':'média'})<input type="number" step="0.1" min="0" name="n" value="${r.st==='ok'?esc(r.n):''}"></label>
    <label>Origem<input name="src" value="${esc(m?.src?.[md.k]||'manual')}"></label>
+   ${(()=>{const h=wpOccAt(md.org,md.k);const mw=m&&m.who&&m.who[md.k]||{};const i=wpOrgInfo(md.org);return `<label>Facção neste mês<input name="wfac" value="${esc(mw.fac||'')}" placeholder="${esc(h?h.fac+' (histórico)':'atual: '+(i.fac||'—'))}"></label><label>Líder neste mês<input name="wlead" value="${esc(mw.leader||'')}" placeholder="${esc(h?h.zeroName+' (histórico)':'atual: '+(i.leader||'—'))}"></label><label>ID do líder<input name="wleadId" value="${esc(mw.leaderId||'')}" placeholder="${esc(h?h.zeroId||'':i.leaderId||'')}"></label><p class="w3 il-muted" style="margin:0;font-size:12px">Deixe em branco para usar o Histórico (Entradas/Saídas). Atual: <b>${esc(i.fac||'—')}</b> · líder <b>${esc(i.leader||'—')}</b>.</p>`})()}
    <label class="w2">Observação do período<input name="obs" value="${esc(m?.obs?.[md.k]||'')}"></label><label>Mudança de liderança<select name="lead"><option value="">Não</option><option value="1" ${m?.lead?.[md.k]?'selected':''}>Sim</option></select></label>
   </div><div class="il-acts" style="margin-top:12px"><span style="flex:1"></span><button type="button" class="btn ghost" data-ilclose="1">Cancelar</button><button class="btn primary">Salvar</button></div></div></form>`}
 
@@ -3535,7 +3551,7 @@ function wpModal(md){const w=wpCur();if(!w)return '';
 document.addEventListener('click',e=>{const el=e.target.closest('[data-wpnew],[data-wpbulk],[data-wpbulksave],[data-wpimp],[data-wpimpmetas],[data-wpimpgo],[data-wpcell],[data-wpficha],[data-wptab],[data-wpman],[data-wpmanrm],[data-wpslots],[data-wpqv],[data-wpqgnew],[data-wpqgimp],[data-wpqg],[data-wpqgedit],[data-wpqgdel],[data-wpimgrm],[data-wpqgres],[data-wpqgcancel],[data-wplog],[data-wpdqg],[data-wpdprod],[data-wpdprodx],[data-wpapprove],[data-wpnext],[data-wpaddp],[data-wprmp],[data-wptie],[data-wptierm],[data-wptieadd],[data-wpcfgsave],[data-wpexp],[data-wpfinal],[data-wpreopen],[data-wppub],[data-wpselid],[data-wparch]');
   if(!el)return;e.preventDefault();e.stopPropagation();const d=el.dataset;const w=wpCur();
   if(d.wpnew){if(!wpCan('w_pesos','manage'))return toast('Sem permissão');const name=prompt('Nome da temporada de wipe:',wpDefaultWipe().name);if(!name)return;
-    wpRun(async()=>{const base=w?{...wpDefaultWipe(),periods:wpPeriods(w),tie:w.tie,slots:w.slots,metric:w.metric,minMonths:w.minMonths}:wpDefaultWipe();base.name=name;const id=ilNewId('wipe');await ilPut('wipes',id,base);await ilAudit('wipes',id,'criar',{},'Temporada de wipe criada: '+name);wpSetCur(id);toast('Temporada criada')});return}
+    wpRun(async()=>{const base=w?{...wpDefaultWipe(),periods:wpPeriods(w),tie:w.tie,slots:w.slots,metric:w.metric,minMonths:w.minMonths,sameRule:w.sameRule||'fac'}:wpDefaultWipe();base.name=name;const id=ilNewId('wipe');await ilPut('wipes',id,base);await ilAudit('wipes',id,'criar',{},'Temporada de wipe criada: '+name);wpSetCur(id);toast('Temporada criada')});return}
   if(!w)return;
   if(d.wpselid){wpSetCur(d.wpselid);IL.wp.cfg=null;render();return}
   if(d.wpficha){ilOpen({k:'wpficha',org:d.wpficha,tab:'ficha'});return}
@@ -3582,7 +3598,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-wpnew],[d
   if(d.wptierm){C.tie.splice(+d.wptierm,1);render();return}
   if(d.wptieadd){const v=$('#wpTieAdd').value;if(v)C.tie.push(v);render();return}
   if(d.wpcfgsave){const sum=Math.round(C.periods.reduce((s,p)=>s+(+p.w||0),0)*100)/100;if(sum!==100)return toast('A soma dos pesos precisa ser 100% (está em '+sum+'%)');
-    wpRun(async()=>{await wpSaveWipe(w,{name:C.name,due:C.due,metric:C.metric,minMonths:+C.minMonths||1,periods:C.periods.map(p=>({k:p.k,w:+p.w})),tie:C.tie},'Configurações do wipe: '+C.periods.map(p=>wpPLabel(p.k)+' '+p.w+'%').join(', '));IL.wp.cfg=null;toast('Configurações salvas')});return}
+    wpRun(async()=>{await wpSaveWipe(w,{name:C.name,due:C.due,metric:C.metric,minMonths:+C.minMonths||1,sameRule:C.sameRule||'fac',periods:C.periods.map(p=>({k:p.k,w:+p.w})),tie:C.tie},'Configurações do wipe: '+C.periods.map(p=>wpPLabel(p.k)+' '+p.w+'%').join(', '));IL.wp.cfg=null;toast('Configurações salvas')});return}
   if(d.wpexp){d.wpexp==='xls'?wpExportXls(w):wpExportPdf(w);return}
   if(d.wpfinal){const r=wpReportData(w);if(!confirm(`Finalizar o planejamento?\n${r.conf.length} confirmadas · ${r.pend.length} pendentes · ${r.conflicts.length} conflitos.\nDepois de finalizado, o planejamento fica somente leitura até reabrir.`))return;
     wpRun(async()=>{await wpSaveWipe(w,{status:'finalizado',finalAt:Date.now(),finalBy:actor(),snapshot:{rank:wpRanking(w).map(s=>({org:s.org,pos:s.pos,auto:s.auto,score:s.score})),rows:r.rows}},'Planejamento finalizado');toast('Planejamento finalizado')});return}
@@ -3611,7 +3627,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!['wpQgF','wpFichaF',
     wpRun(async()=>{await wpSaveFicha(w,org,patch,ch.length?'Ficha atualizada: '+ch.join(', '):null,'Ficha de wipe '+wpOrgLbl(org));toast('Ficha salva')});return}
   if(f.id==='wpCellF'){const md=IL.modal;const st=fd.get('st');const n=fd.get('n');let v=null;if(st==='ok'){if(n===''||isNaN(+n))return toast('Informe o valor');v=+n===0?{st:'zero',n:0}:{st:'ok',n:+n}}else if(st)v={st,n:st==='zero'?0:null};
     wpRun(async()=>{const id=w.id+'__'+md.org;const old=IL.wpmet.get(id);const b=old?JSON.parse(JSON.stringify(old)):{wipe:w.id,org:md.org,v:{},obs:{},lead:{},src:{}};delete b.id;b.v=b.v||{};b.obs=b.obs||{};b.lead=b.lead||{};b.src=b.src||{};
-      if(v)b.v[md.k]=v;else delete b.v[md.k];b.src[md.k]=fd.get('src').trim()||'manual';const ob=fd.get('obs').trim();if(ob)b.obs[md.k]=ob;else delete b.obs[md.k];if(fd.get('lead'))b.lead[md.k]=true;else delete b.lead[md.k];b.at=Date.now();b.by=actor();
+      if(v)b.v[md.k]=v;else delete b.v[md.k];b.src[md.k]=fd.get('src').trim()||'manual';const ob=fd.get('obs').trim();if(ob)b.obs[md.k]=ob;else delete b.obs[md.k];if(fd.get('lead'))b.lead[md.k]=true;else delete b.lead[md.k];b.who=b.who||{};const wf=fd.get('wfac').trim(),wl=fd.get('wlead').trim(),wi=fd.get('wleadId').trim();if(wf||wl||wi)b.who[md.k]={fac:wf,leader:wl,leaderId:wi};else delete b.who[md.k];b.at=Date.now();b.by=actor();
       await ilPut('wpmet',id,b);await ilAudit('wpmet',id,old?'editar':'criar',{[md.k]:[old?.v?.[md.k]||null,v]},`Métrica ${wpOrgLbl(md.org)} ${wpPLabel(md.k)}`);ilClose();toast('Métrica salva')});return}
 },true);
 

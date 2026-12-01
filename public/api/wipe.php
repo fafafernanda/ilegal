@@ -41,7 +41,7 @@ function il_wipe_guard($me, $col, $id, $data, $op) {
         $only = il_wchg($old, $data, 'status') && il_wget($data, 'status') === 'arquivado';
         if (!$only) il_fail('Esta temporada está ' . $st . ' e não pode mais ser alterada.', 'forbidden', 403);
       }
-      foreach (array('periods', 'minMonths', 'tie', 'metric', 'name', 'due') as $k) if (il_wchg($old, $data, $k)) { il_wneed($me, array(array('w_pesos', 'manage'))); break; }
+      foreach (array('periods', 'minMonths', 'tie', 'metric', 'name', 'due', 'sameRule') as $k) if (il_wchg($old, $data, $k)) { il_wneed($me, array(array('w_pesos', 'manage'))); break; }
       if (il_wchg($old, $data, 'slots')) il_wneed($me, array(array('w_prod', 'manage')));
       if (il_wchg($old, $data, 'queue')) il_wneed($me, array(array('w_org', 'reserve'), array('w_org', 'approve')));
       if (il_wchg($old, $data, 'status')) il_wneed($me, array(il_wget($data, 'status') === 'publicado' ? array('w_plan', 'publish') : array('w_plan', 'approve')));
