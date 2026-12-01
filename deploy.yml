@@ -1,0 +1,73 @@
+# Publica a pasta public/ em ilegaloasis.nexovida.life a cada push na branch main.
+# Conexão: FTPS explícito (FTP + TLS) na porta 21.
+#
+# Segredos usados (GitHub > Settings > Secrets and variables > Actions):
+#   FTP_SERVER    endereço do FTP (sem "ftp://")
+#   FTP_USERNAME  usuário da conta FTP
+#   FTP_PASSWORD  senha da conta FTP
+#   FTP_DIR       pasta do painel no servidor, terminando com "/"
+#
+# Segurança dos dados:
+# - Os dados (organizações, métricas, usuários, imagens) ficam no MySQL, não em arquivos.
+# - A ação só envia, atualiza ou remove arquivos que ela mesma publicou a partir de public/.
+#   Ela guarda essa lista no servidor em .ftp-deploy-sync-state.json (não apague esse arquivo).
+# - Os arquivos abaixo em "exclude" nunca são enviados, sobrescritos nem apagados:
+#   configuração do banco, marcadores de versão do banco, instalador, envios e backups.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ilegaloasis
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Publicar no servidor
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Conferir arquivos obrigatórios
+        run: |
+          test -f public/index.html
+          test -f public/api/index.php
+          test -f public/api/lib.php
+          if [ -f public/api/config.php ]; then echo "ERRO: public/api/config.php não pode estar no repositório"; exit 1; fi
+
+      - name: Enviar por FTPS (explícito, porta 21)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          security: strict
+          local-dir: ./public/
+          server-dir: ${{ secrets.FTP_DIR }}
+          dangerous-clean-slate: false
+          log-level: standard
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            api/config.php
+            api/config*.php
+            api/.schema-*
+            instalar.php
+            uploads/**
+            backups/**
+            **/*.sqlite
+            **/painel-ilegal-backup-*.json
