@@ -37,3 +37,19 @@ def _g(m):
 _h=_r.sub(r'url\(data:image/jpeg;base64,([A-Za-z0-9+/=]+)',_g,_h)
 _h=_h.replace('color:0x3cc8ef','color:0xc9ced6')
 open(_p,'w',encoding='utf-8').write(_h)
+
+# botoes das areas em tons neutros/nude
+_h=open(_p,encoding='utf-8').read()
+_nude=['#d8c3b0','#c9b8a6','#e0cdb8','#cfa99a','#d6b49c','#bfb2a8','#dcc7a1','#b9b3a5','#c8b6bd','#d1bfae','#b8aa9c','#cdb7a3']
+_st={'backlog','dev','teste','feito'}
+_k=[0]
+def _n(m):
+    if m.group(1) in _st: return m.group(0)
+    c=_nude[_k[0]%len(_nude)]; _k[0]+=1
+    return m.group(0)[:m.start(2)-m.start(0)]+c+m.group(0)[m.end(2)-m.start(0):]
+_h=_r.sub(r"\{id:'([a-z_]+)',name:'[^']*'[^}]*?c:'(#[0-9a-fA-F]{6})'",_n,_h)
+open(_p,'w',encoding='utf-8').write(_h)
+
+_h=open(_p,encoding='utf-8').read()
+_h=_h.replace('.switch input:checked{background:var(--discord)}','.switch input:checked{background:#c9a991}')
+open(_p,'w',encoding='utf-8').write(_h)

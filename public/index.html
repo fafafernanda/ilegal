@@ -213,7 +213,7 @@ tbody tr:last-child td{border-bottom:0}
 .switch{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
 .switch input{width:36px;height:20px;appearance:none;background:var(--line-2);border-radius:99px;position:relative;cursor:pointer;flex-shrink:0;transition:background .15s}
 .switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
-.switch input:checked{background:var(--discord)}
+.switch input:checked{background:#c9a991}
 .switch input:checked::after{left:18px}
 .timeline{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--line);margin-left:6px}
 .timeline .ev{position:relative;padding:0 0 12px 16px;font-size:13px}
@@ -861,23 +861,23 @@ html{background:#0b0c0f}
 
 <script>window.WO_API='api/';</script><script>
 const AREAS=[
- {id:'org',name:'Organizações',c:'#5b8def',ab:'ORG',cat:'gestao'},
- {id:'qg',name:'QGs e CDS',c:'#22c55e',ab:'CDS',cat:'gestao'},
- {id:'itens',name:'Itens e Craft',c:'#f2b01e',ab:'ITM',cat:'gestao'},
- {id:'eco',name:'Economia e Valores',c:'#ec4899',ab:'ECO',cat:'gestao'},
- {id:'vip',name:'VIPs e Benefícios',c:'#fb7a2c',ab:'VIP',cat:'gestao'},
- {id:'hist',name:'Histórico (Entradas/Saídas)',c:'#8e96bd',ab:'HIS',cat:'gestao'},
- {id:'metas',name:'Metas e Monitoramento',c:'#eab308',ab:'MET',cat:'gestao'},
- {id:'fin',name:'Financeiro e Ranking',c:'#14b8a6',ab:'FIN',cat:'gestao'},
- {id:'rel',name:'Relatórios',c:'#a78bfa',ab:'REL',cat:'gestao'},
- {id:'adm',name:'Administração',c:'#fb7a2c',ab:'ADM',cat:'equipe'},
- {id:'cfg',name:'Configurações',c:'#8b7dff',ab:'CFG',cat:'equipe'},
- {id:'mapas',name:'Mapas (Ilegal)',c:'#f0525b',ab:'MAP',cat:'equipe',subs:['QGs','Farm e rotas','Lojas e ações','Geral']},
- {id:'sys',name:'Sistemas',c:'#9aa1ab',ab:'SYS',cat:'equipe'},
- {id:'evt',name:'Eventos e Missões',c:'#eab308',ab:'EVT',cat:'equipe'},
- {id:'bug',name:'Bugs e Ajustes',c:'#c25cf6',ab:'BUG',cat:'equipe'},
- {id:'out',name:'Outros',c:'#4f8cff',ab:'OUT',cat:'equipe'}];
-const CATS=[{id:'gestao',name:'Gestão do Ilegal',c:'#c9ced6',d:'Organizações, QGs, itens, VIPs e métricas'},{id:'equipe',name:'Tarefas da equipe',c:'#8b7dff',d:'Administração, sistemas, mapas, eventos e ajustes'}];
+ {id:'org',name:'Organizações',c:'#d8c3b0',ab:'ORG',cat:'gestao'},
+ {id:'qg',name:'QGs e CDS',c:'#c9b8a6',ab:'CDS',cat:'gestao'},
+ {id:'itens',name:'Itens e Craft',c:'#e0cdb8',ab:'ITM',cat:'gestao'},
+ {id:'eco',name:'Economia e Valores',c:'#cfa99a',ab:'ECO',cat:'gestao'},
+ {id:'vip',name:'VIPs e Benefícios',c:'#d6b49c',ab:'VIP',cat:'gestao'},
+ {id:'hist',name:'Histórico (Entradas/Saídas)',c:'#bfb2a8',ab:'HIS',cat:'gestao'},
+ {id:'metas',name:'Metas e Monitoramento',c:'#dcc7a1',ab:'MET',cat:'gestao'},
+ {id:'fin',name:'Financeiro e Ranking',c:'#b9b3a5',ab:'FIN',cat:'gestao'},
+ {id:'rel',name:'Relatórios',c:'#c8b6bd',ab:'REL',cat:'gestao'},
+ {id:'adm',name:'Administração',c:'#d1bfae',ab:'ADM',cat:'equipe'},
+ {id:'cfg',name:'Configurações',c:'#b8aa9c',ab:'CFG',cat:'equipe'},
+ {id:'mapas',name:'Mapas (Ilegal)',c:'#cdb7a3',ab:'MAP',cat:'equipe',subs:['QGs','Farm e rotas','Lojas e ações','Geral']},
+ {id:'sys',name:'Sistemas',c:'#d8c3b0',ab:'SYS',cat:'equipe'},
+ {id:'evt',name:'Eventos e Missões',c:'#c9b8a6',ab:'EVT',cat:'equipe'},
+ {id:'bug',name:'Bugs e Ajustes',c:'#e0cdb8',ab:'BUG',cat:'equipe'},
+ {id:'out',name:'Outros',c:'#cfa99a',ab:'OUT',cat:'equipe'}];
+const CATS=[{id:'gestao',name:'Gestão do Ilegal',c:'#d6b49c',d:'Organizações, QGs, itens, VIPs e métricas'},{id:'equipe',name:'Tarefas da equipe',c:'#bfb2a8',d:'Administração, sistemas, mapas, eventos e ajustes'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const DEF_CATS=JSON.parse(JSON.stringify(CATS)),DEF_AREAS=JSON.parse(JSON.stringify(AREAS));
 const PALETTE=['#4f8cff','#38bdf8','#9aa1ab','#14b8a6','#22c55e','#eab308','#f2b01e','#fb7a2c','#e8a15a','#f0525b','#ec4899','#f472b6','#c25cf6','#8b7dff','#a78bfa','#5b8def'];
@@ -1795,18 +1795,18 @@ document.addEventListener('drop',e=>{const col=e.target.closest?.('.col');if(!co
 var IL={obligs:new Map(),oblocc:new Map(),boards:new Map(),roles:new Map(),staff:new Map(),notifs:new Map(),vq:'',vAll:false,orgs:new Map(),occ:new Map(),qgs:new Map(),imports:new Map(),audit:new Map(),metrics:new Map(),periods:new Map(),goals:new Map(),loaded:{},mPer:'',mView:'dias',mSeg:'',mQ:'',db:null,attached:false,
   q:'',fSeg:'',fStatus:'',fClass:'',hq:'',hOrg:'',qq:'',qSeg:'',modal:null,imp:null,busy:false};
 var IL_MODS=[
- {id:'org',name:'Organizações',ab:'ORG',c:'#5b8def',d:'Facções, vagas, Zero e lideranças'},
- {id:'qg',name:'QGs e CDS',ab:'CDS',c:'#22c55e',d:'QGs, fotos e coordenadas'},
- {id:'itens',name:'Itens e Craft',ab:'ITM',c:'#f2b01e',d:'Catálogo, receitas e materiais',soon:'Itens, Armas, Segmentos'},
- {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#ec4899',d:'Preços, custos e margens',soon:'Economia, Ações'},
- {id:'vip',name:'VIPs e Benefícios',ab:'VIP',c:'#fb7a2c',d:'VIP ativo, rádio personalizada, baú, craft, feirão e vencimentos'},
- {id:'hist',name:'Histórico (Entradas/Saídas)',ab:'HIS',c:'#8e96bd',d:'Ocupações e trocas de liderança'},
- {id:'metas',name:'Metas e Monitoramento',ab:'MET',c:'#eab308',d:'Jogadores online por facção, dia e horário, mês a mês'},
- {id:'fin',name:'Financeiro e Ranking',ab:'FIN',c:'#14b8a6',d:'Dinheiro no painel e banco, ranking',soon:'DINHEIRO PAINEL, Ranking'},
- {id:'rel',name:'Relatórios',ab:'REL',c:'#a78bfa',d:'Resumos por organização, segmento e período',soon:'todas as anteriores'}];
-var IL_MODX=[{id:'minha',name:'Minha Área',ab:'EU',c:'#c9ced6',d:'Seu perfil, responsabilidades, tarefas e avisos'},{id:'func',name:'Funcionários',ab:'FUN',c:'#22c55e',d:'Equipe do ilegal: cargos, status, perfis e carreira'},{id:'hier',name:'Hierarquia',ab:'HIE',c:'#4f8cff',d:'Organograma do CLEVEL ao HI'},{id:'mobl',name:'Minhas Obrigações',ab:'OBR',c:'#f2b01e',d:'Obrigações do seu cargo e individuais, com comprovação'},{id:'mtar',name:'Minhas Tarefas',ab:'TAR',c:'#4f8cff',d:'Tudo o que está atribuído a você, com prazos'},{id:'cargos',name:'Cargos e Funções',ab:'CRG',c:'#14b8a6',d:'Funções, responsabilidades e obrigações de cada cargo'},{id:'oblig',name:'Controle de Obrigações',ab:'CTL',c:'#fb7a2c',d:'Cumprimento das obrigações da equipe'},{id:'desemp',name:'Desempenho',ab:'DES',c:'#ec4899',d:'Entregas e obrigações por funcionário e período'},{id:'quadros',name:'Quadros de Tarefas',ab:'QDR',c:'#c9ced6',d:'Vários quadros estilo Trello para as demandas da equipe'},{id:'calendario',name:'Calendário de Entregas',ab:'CAL',c:'#22c55e',d:'Prazos de tarefas e obrigações no mês'},{id:'perm',name:'Cargos e Permissões',ab:'PER',c:'#f0525b',d:'Defina o que cada cargo pode ver e fazer'},{id:'logs',name:'Logs e Auditoria',ab:'LOG',c:'#8e96bd',d:'Registro de todas as alterações importantes'}];
+ {id:'org',name:'Organizações',ab:'ORG',c:'#dcc7a1',d:'Facções, vagas, Zero e lideranças'},
+ {id:'qg',name:'QGs e CDS',ab:'CDS',c:'#b9b3a5',d:'QGs, fotos e coordenadas'},
+ {id:'itens',name:'Itens e Craft',ab:'ITM',c:'#c8b6bd',d:'Catálogo, receitas e materiais',soon:'Itens, Armas, Segmentos'},
+ {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#d1bfae',d:'Preços, custos e margens',soon:'Economia, Ações'},
+ {id:'vip',name:'VIPs e Benefícios',ab:'VIP',c:'#b8aa9c',d:'VIP ativo, rádio personalizada, baú, craft, feirão e vencimentos'},
+ {id:'hist',name:'Histórico (Entradas/Saídas)',ab:'HIS',c:'#cdb7a3',d:'Ocupações e trocas de liderança'},
+ {id:'metas',name:'Metas e Monitoramento',ab:'MET',c:'#d8c3b0',d:'Jogadores online por facção, dia e horário, mês a mês'},
+ {id:'fin',name:'Financeiro e Ranking',ab:'FIN',c:'#c9b8a6',d:'Dinheiro no painel e banco, ranking',soon:'DINHEIRO PAINEL, Ranking'},
+ {id:'rel',name:'Relatórios',ab:'REL',c:'#e0cdb8',d:'Resumos por organização, segmento e período',soon:'todas as anteriores'}];
+var IL_MODX=[{id:'minha',name:'Minha Área',ab:'EU',c:'#cfa99a',d:'Seu perfil, responsabilidades, tarefas e avisos'},{id:'func',name:'Funcionários',ab:'FUN',c:'#d6b49c',d:'Equipe do ilegal: cargos, status, perfis e carreira'},{id:'hier',name:'Hierarquia',ab:'HIE',c:'#bfb2a8',d:'Organograma do CLEVEL ao HI'},{id:'mobl',name:'Minhas Obrigações',ab:'OBR',c:'#dcc7a1',d:'Obrigações do seu cargo e individuais, com comprovação'},{id:'mtar',name:'Minhas Tarefas',ab:'TAR',c:'#b9b3a5',d:'Tudo o que está atribuído a você, com prazos'},{id:'cargos',name:'Cargos e Funções',ab:'CRG',c:'#c8b6bd',d:'Funções, responsabilidades e obrigações de cada cargo'},{id:'oblig',name:'Controle de Obrigações',ab:'CTL',c:'#d1bfae',d:'Cumprimento das obrigações da equipe'},{id:'desemp',name:'Desempenho',ab:'DES',c:'#b8aa9c',d:'Entregas e obrigações por funcionário e período'},{id:'quadros',name:'Quadros de Tarefas',ab:'QDR',c:'#cdb7a3',d:'Vários quadros estilo Trello para as demandas da equipe'},{id:'calendario',name:'Calendário de Entregas',ab:'CAL',c:'#d8c3b0',d:'Prazos de tarefas e obrigações no mês'},{id:'perm',name:'Cargos e Permissões',ab:'PER',c:'#c9b8a6',d:'Defina o que cada cargo pode ver e fazer'},{id:'logs',name:'Logs e Auditoria',ab:'LOG',c:'#e0cdb8',d:'Registro de todas as alterações importantes'}];
 var IL_MOD=Object.fromEntries([...IL_MODS,...IL_MODX].map(m=>[m.id,m]));
-var IL_ST=[{id:'ativa',name:'Ativa',c:'#22c55e'},{id:'disponivel',name:'Disponível',c:'#c9ced6'},{id:'reservada',name:'Reservada',c:'#a78bfa'},{id:'transicao',name:'Em transição',c:'#f2b01e'},{id:'suspensa',name:'Suspensa',c:'#f0525b'}];
+var IL_ST=[{id:'ativa',name:'Ativa',c:'#cfa99a'},{id:'disponivel',name:'Disponível',c:'#d6b49c'},{id:'reservada',name:'Reservada',c:'#bfb2a8'},{id:'transicao',name:'Em transição',c:'#dcc7a1'},{id:'suspensa',name:'Suspensa',c:'#b9b3a5'}];
 var IL_STM=Object.fromEntries(IL_ST.map(s=>[s.id,s]));
 var IL_SEGN={armas:'Armas',municao:'Munição',lavagem:'Lavagem',drogas:'Drogas',contrabando:'Contrabando',gueto:'Gueto',desmanche:'Desmanche',mercadooculto:'Mercado Oculto',medicoilegal:'Médico Ilegal'};
 var IL_PT=['Local','Craft','Farm','Armazém','Baú','Baú extra','Pneus (Microondas)','Início drogas/desmanche/lavagem','Lavagem +18','Academia','Barbearia','Tattoo','Telão (Hall)','Loja de roupas','Preset','Shopping','Garagem pessoal','Garagem veículos fac','Outro'];
