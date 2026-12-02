@@ -310,3 +310,7 @@ body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 .il-vipms-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .il-vipck{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13px;color:var(--fg)!important;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);cursor:pointer}
 .il-vipck input{accent-color:#c9a991;width:15px;height:15px}.il-vipall{font-weight:700;background:none;border:0;padding:4px 2px}
+.il-valerts{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.il-valerts h4{margin:0 0 2px;font-size:13px;color:var(--c);display:flex;gap:8px;align-items:center}
+.il-valert{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--c);cursor:pointer;font-size:13px;flex-wrap:wrap}
+.il-valert:hover{border-color:var(--c)}.il-valert .sp{flex:1}

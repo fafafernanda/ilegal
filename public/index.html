@@ -761,6 +761,10 @@ body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 .il-vipms-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .il-vipck{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13px;color:var(--fg)!important;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);cursor:pointer}
 .il-vipck input{accent-color:#c9a991;width:15px;height:15px}.il-vipall{font-weight:700;background:none;border:0;padding:4px 2px}
+.il-valerts{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
+.il-valerts h4{margin:0 0 2px;font-size:13px;color:var(--c);display:flex;gap:8px;align-items:center}
+.il-valert{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--c);cursor:pointer;font-size:13px;flex-wrap:wrap}
+.il-valert:hover{border-color:var(--c)}.il-valert .sp{flex:1}
 
 
 /* ===== tema escuro (preto) ===== */
@@ -2581,17 +2585,39 @@ function ilVipHtml(o){const v=o.vip||{};const w=ilCan('vip')||ilCan('org');const
 async function ilVipWrite(o,vip,note){const next={...o,vip,updatedAt:Date.now(),editedAt:Date.now()};delete next.id;
   try{await ilPut('orgs',o.id,next);await ilAudit('orgs',o.id,'vip',{vip:[o.vip||null,vip]},note);toast('Salvo')}catch(e){toast('Não foi possível salvar: '+(e.message||e))}ilModalRender();render()}
 function ilVipCur(o){return JSON.parse(JSON.stringify(o.vip||{main:'',second:'',radios:'',notes:'',chestCraft:[],fair:[]}))}
+var IL_VSOON=3; /* dias para "próximo do vencimento" (mesma regra dos alertas existentes) */
+/* benefícios com vencimento: usa o registro mais recente de cada benefício (renovação substitui o anterior) */
+function ilBenefits(o){const v=o.vip||{};const by=new Map();
+  const add=(key,label,x,type,idx)=>{if(!x||!x.end)return;const cur=by.get(key);if(!cur||String(x.end)>String(cur.end))by.set(key,{org:o.id,code:o.code,fac:o.fac||'',label,end:String(x.end).slice(0,10),type,idx,resolved:!!x.resolved})};
+  (v.chestCraft||[]).forEach((x,i)=>add('cc','Baú/Craft',x,'chestCraft',i));
+  (v.fair||[]).forEach((x,i)=>add('fair:'+ilKey(x.product),'Feirão: '+(x.product||'—'),x,'fair',i));
+  if(v.initial&&v.initial.end)add('ini','VIP Inicial',v.initial,'initial',-1);
+  return [...by.values()].map(b=>{const d=ilDaysTo(b.end);b.days=d;b.st=b.resolved?'ok':d<0?'vencido':d<=IL_VSOON?'proximo':'ativo';return b}).filter(b=>b.st!=='ok')}
+function ilVipAlert(b){const venc=b.st==='vencido';const c=venc?'#f0525b':'#f2b01e';
+  return `<div class="il-valert" style="--c:${c}" data-il="org:${esc(b.org)}" title="Abrir a ficha da organização"><span class="il-code">${esc(b.code)}</span><b>${esc(b.fac||'—')}</b><span class="il-muted">${esc(b.label)}</span><span class="sp"></span><span>${ilFmtD(b.end)}</span><span class="il-st" style="--c:${c}">${venc?`vencido há ${-b.days} dia${b.days===-1?'':'s'}`:b.days===0?'vence hoje':`vence em ${b.days} dia${b.days===1?'':'s'}`}</span>${venc&&ilCan('org')?`<button class="btn sm ghost" data-ilvreg="${esc(b.org)}|${b.type}|${b.idx}" title="Marcar como regularizado (some dos alertas)">✓ Regularizado</button>`:''}</div>`}
 function ilVipPage(m){
-  const q=ilKey(IL.vq);const list=[...IL.orgs.values()].filter(o=>(o.vip&&(ilHasVip(o.vip)||o.vip.radios||(o.vip.chestCraft||[]).length||(o.vip.fair||[]).length||o.vip.initial))||(IL.vAll&&o.status==='ativa'))
-    .filter(o=>!q||ilKey([o.code,o.fac,o.vip?.main,o.vip?.second,o.vip?.radios].join(' ')).includes(q)).sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}));
-  const next=o=>{const ends=[...(o.vip?.chestCraft||[]).map(x=>['Baú/Craft',x.end]),...(o.vip?.fair||[]).map(x=>['Feirão: '+x.product,x.end]),...(o.vip?.initial?.end?[['VIP inicial',o.vip.initial.end]]:[])].filter(x=>x[1]&&ilDaysTo(x[1])>=-7).sort((a,b)=>a[1].localeCompare(b[1]));return ends[0]};
-  const soon=[...IL.orgs.values()].flatMap(o=>{const n=next(o);return n&&ilDaysTo(n[1])<=3?[[o,n]]:[]});
+  const q=ilKey(IL.vq);const flt=IL.vFlt||'todos';const ben=new Map([...IL.orgs.values()].map(o=>[o.id,ilBenefits(o)]));
+  const list=[...IL.orgs.values()].filter(o=>(o.vip&&(ilHasVip(o.vip)||o.vip.radios||(o.vip.chestCraft||[]).length||(o.vip.fair||[]).length||o.vip.initial))||(IL.vAll&&o.status==='ativa'))
+    .filter(o=>!q||ilKey([o.code,o.fac,o.vip?.main,o.vip?.second,o.vip?.radios].join(' ')).includes(q))
+    .filter(o=>{if(flt==='todos')return true;const b=ben.get(o.id)||[];return b.some(x=>x.st===flt)})
+    .sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}));
+  const all=[...ben.values()].flat();const venc=all.filter(b=>b.st==='vencido').sort((a,b)=>a.days-b.days);const soon=all.filter(b=>b.st==='proximo').sort((a,b)=>a.days-b.days);
+  const cnt=k=>k==='todos'?null:new Set(all.filter(b=>b.st===k).map(b=>b.org)).size;
+  const next=o=>{const b=(ben.get(o.id)||[]).sort((x,y)=>x.end.localeCompare(y.end));return b[0]?[b[0].label,b[0].end]:null};
   return `<div class="il-page">${ilHead(m)}
-  ${soon.length?`<div class="il-note" style="border-color:var(--warn);margin-bottom:14px"><b style="color:var(--warn)">Vencendo nos próximos dias:</b> ${soon.map(([o,n])=>`<a href="#" data-il="org:${esc(o.id)}">${esc(o.code)} ${esc(o.fac||'')}</a> (${esc(n[0])}, ${ilFmtD(n[1])})`).join(' · ')}</div>`:''}
-  <div class="il-flt"><input id="ilVQ" type="search" placeholder="Buscar facção, VIP ou rádio…" value="${esc(IL.vq)}"><label class="switch sm" style="align-self:center"><input type="checkbox" id="ilVAll" ${IL.vAll?'checked':''}> Mostrar também ativas sem VIP</label></div>
+  ${venc.length?`<div class="il-valerts" style="--c:#f0525b"><h4>⛔ Benefícios vencidos <span class="tnum">${venc.length}</span></h4>${venc.map(ilVipAlert).join('')}</div>`:''}
+  ${soon.length?`<div class="il-valerts" style="--c:#f2b01e"><h4>⏳ Vencendo nos próximos dias <span class="tnum">${soon.length}</span></h4>${soon.map(ilVipAlert).join('')}</div>`:''}
+  <div class="il-flt"><div class="il-tabs" style="margin:0">${[['todos','Todos'],['ativo','Ativos'],['proximo','Próximos do vencimento'],['vencido','Vencidos']].map(([k,n])=>`<button data-ilvflt="${k}" aria-pressed="${flt===k}">${n}${cnt(k)!=null?` <span class="tnum il-muted">${cnt(k)}</span>`:''}</button>`).join('')}</div>
+   <input id="ilVQ" type="search" placeholder="Buscar facção, VIP ou rádio…" value="${esc(IL.vq)}"><label class="switch sm" style="align-self:center"><input type="checkbox" id="ilVAll" ${IL.vAll?'checked':''}> Mostrar também ativas sem VIP</label></div>
   <div class="il-tw"><table class="il-tbl"><thead><tr><th>Vaga</th><th>Facção</th><th>VIP principal</th><th>VIP secundário</th><th>Rádio personalizada</th><th>Benefícios</th><th>Próximo vencimento</th></tr></thead><tbody>
-  ${list.map(o=>{const v=o.vip||{};const n=next(o);return `<tr data-il="org:${esc(o.id)}"><td class="il-code">${esc(o.code)}</td><td><b>${esc(o.fac||'—')}</b></td><td>${ilHasVip(v)?esc(v.main):'<span class="il-muted">Sem VIP</span>'}</td><td>${v.second&&!/^sem vip$/i.test(v.second)?esc(v.second):'—'}</td><td class="mono" style="color:var(--accent-2)">${esc(v.radios||'—')}</td><td>${IL_VIPB.filter(([k])=>v[k]).map(([,n])=>n).join(', ')||'—'}</td><td>${n?`${esc(n[0])} ${ilDue(n[1])}`:'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="il-muted">Nenhuma facção com VIP.</td></tr>'}
+  ${list.map(o=>{const v=o.vip||{};const n=next(o);return `<tr data-il="org:${esc(o.id)}"><td class="il-code">${esc(o.code)}</td><td><b>${esc(o.fac||'—')}</b></td><td>${ilHasVip(v)?esc(v.main):'<span class="il-muted">Sem VIP</span>'}</td><td>${v.second&&!/^sem vip$/i.test(v.second)?esc(v.second):'—'}</td><td class="mono" style="color:var(--accent-2)">${esc(v.radios||'—')}</td><td>${IL_VIPB.filter(([k])=>v[k]).map(([,n])=>n).join(', ')||'—'}</td><td>${n?`${esc(n[0])} ${ilDue(n[1])}`:'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="il-muted">Nenhuma facção neste filtro.</td></tr>'}
   </tbody></table></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ilvflt],[data-ilvreg]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.ilvflt){IL.vFlt=b.dataset.ilvflt;render();return}
+  const [id,type,idx]=b.dataset.ilvreg.split('|');const o=IL.orgs.get(id);if(!o||!ilCan('org'))return;const it=type==='initial'?o.vip.initial:(o.vip[type]||[])[+idx];if(!it)return;
+  if(!confirm(`Marcar ${type==='initial'?'o VIP Inicial':type==='fair'?'o Feirão':'o Baú/Craft'} de ${o.code} como regularizado? Ele sai dos alertas de vencidos.`))return;
+  const next=JSON.parse(JSON.stringify(o));delete next.id;const t=type==='initial'?next.vip.initial:next.vip[type][+idx];t.resolved=true;t.resolvedAt=Date.now();t.resolvedBy=actor();next.updatedAt=next.editedAt=Date.now();
+  ilPut('orgs',id,next).then(()=>ilAudit('orgs',id,'vip',{},`Benefício vencido marcado como regularizado (${type})`)).then(()=>{toast('Marcado como regularizado');render()}).catch(er=>toast('Não foi possível salvar: '+(er.message||er)))},true);
 
 /* ---------- Metas e Monitoramento: novo layout ---------- */
 var IL_SEGC={'Armas':'#4f8cff','Munição':'#c9ced6','Contrabando':'#a78bfa','Drogas':'#f0527e','Desmanche':'#22c55e','Lavagem':'#f2b01e','Mercado Oculto':'#fb7a2c','Médico Ilegal':'#14b8a6','Gueto':'#8e96bd'};
