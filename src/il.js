@@ -566,7 +566,7 @@ var IL_OF={fac:{l:'Nome da facção'},status:{l:'Status',t:'st'},seg:{l:'Segment
   contingent:{l:'Contingente',t:'num'},since:{l:'Data de entrada',t:'date'},staff:{l:'Responsável da equipe'},streamer:{l:'Streamer',t:'bool'},missions:{l:'Missões'},
   'zero.name':{l:'Nome do Zero'},'zero.id':{l:'ID do Zero'},'zero.discord':{l:'Discord do Zero'},leaders:{l:'Lideranças adicionais',t:'leaders'},
   uniform:{l:'Uniforme'},backpack:{l:'Mochila'},color:{l:'Cor'},carColor:{l:'Cor do veículo'},notes:{l:'Observações',t:'area'},
-  'vip.main':{l:'VIP principal',t:'vipn'},'vip.second':{l:'VIP secundário',t:'vipn'},'vip.radios':{l:'Rádio personalizada (frequências)'},'vip.notes':{l:'Observações do VIP',t:'area'}};
+  'vip.main':{l:'VIP principal',t:'vip1'},'vip.second':{l:'VIP secundário',t:'vipn'},'vip.radios':{l:'Rádio personalizada (frequências)'},'vip.notes':{l:'Observações do VIP',t:'area'}};
 function ilGet(o,k){return k.split('.').reduce((x,p)=>x==null?x:x[p],o)}
 function ilShow(o,k){const v=ilGet(o,k);const d=IL_OF[k];
   if(d.t==='st')return ilSt(v);if(d.t==='bool')return v?'Sim':'Não';if(d.t==='date')return v?ilFmtD(v):'';
@@ -576,7 +576,9 @@ function ilField(o,k,cls){const d=IL_OF[k];const md=IL.modal;const w=ilCan('org'
     if(d.t==='st')inp=`<select id="ilEdIn">${IL_ST.map(s=>`<option value="${s.id}" ${v===s.id?'selected':''}>${s.name}</option>`).join('')}</select>`;
     else if(d.t==='seg')inp=`<select id="ilEdIn">${Object.values(IL_SEGN).map(s=>`<option ${v===s?'selected':''}>${s}</option>`).join('')}</select>`;
     else if(d.t==='sel')inp=`<select id="ilEdIn">${d.o.map(s=>`<option value="${s}" ${v===s?'selected':''}>${s||'—'}</option>`).join('')}</select>`;
-    else if(d.t==='vipn')inp=`<input id="ilEdIn" list="ilVipN" value="${esc(v||'')}"><datalist id="ilVipN">${[...IL_VIPN,'Sem VIP'].map(x=>`<option>${x}</option>`).join('')}</datalist>`;
+    else if(d.t==='vipn')inp=ilVipPicker(v);
+    else if(d.t==='vip1'){const cur=String(v||'').trim();const none=!cur||/^sem vip$/i.test(cur);const {sel,extra}=ilVipParse(cur);const one=sel.size===1&&!extra.length?[...sel][0]:null;const exact=IL_VIPN.find(n=>ilKey(n)===ilKey(cur));const pick=none?'Sem VIP':exact||one||cur;
+      inp=`<select id="ilEdIn">${pick!=='Sem VIP'&&!IL_VIPN.includes(pick)?`<option value="${esc(pick)}" selected>${esc(pick)} (atual)</option>`:''}${IL_VIPN.map(n=>`<option value="${esc(n)}" ${pick===n?'selected':''}>${esc(n)}</option>`).join('')}<option value="Sem VIP" ${pick==='Sem VIP'?'selected':''}>Nenhum VIP</option></select>`}
     else if(d.t==='bool')inp=`<select id="ilEdIn"><option value="0">Não</option><option value="1" ${v?'selected':''}>Sim</option></select>`;
     else if(d.t==='area'||d.t==='leaders')inp=`<textarea id="ilEdIn" rows="3" placeholder="${d.t==='leaders'?'Uma por linha: Nome; ID; Discord':''}">${esc(d.t==='leaders'?(v||[]).map(l=>[l.name,l.id,l.discord].join('; ')).join('\n'):(v||''))}</textarea>`;
     else inp=`<input id="ilEdIn" type="${d.t==='num'?'number':d.t==='date'?'date':'text'}" value="${esc(d.t==='date'?String(v||'').slice(0,10):v??'')}">`;
@@ -584,7 +586,7 @@ function ilField(o,k,cls){const d=IL_OF[k];const md=IL.modal;const w=ilCan('org'
   const show=ilShow(o,k);
   return `<div class="${cls||''} ${w?'il-ed':''}" ${w?`data-iled="${k}" title="Clique para editar"`:''}><small>${d.l}${w?' <span class="il-pen">✎</span>':''}</small>${show||'<span class="il-muted">—</span>'}</div>`}
 async function ilSaveField(){
-  const md=IL.modal;const o=IL.orgs.get(md.id);const k=md.ed;const d=IL_OF[k];const el=$('#ilEdIn');if(!o||!el)return;let v=el.value;
+  const md=IL.modal;const o=IL.orgs.get(md.id);const k=md.ed;const d=IL_OF[k];const vb=d&&d.t==='vipn'?$('#ilEdVip'):null;const el=vb?{value:[...vb.querySelectorAll('[data-ilvip]:checked')].map(i=>i.dataset.ilvip).join(', ')}:$('#ilEdIn');if(!o||!el)return;let v=el.value;
   if(d.t==='num')v=v===''?null:+v;else if(d.t==='bool')v=v==='1';else if(d.t==='date')v=v||null;
   else if(d.t==='leaders')v=v.split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(a=>a[0]).map(([name,id,discord])=>({name,id:id||'',discord:discord||''}));else v=String(v).trim();
   const next=JSON.parse(JSON.stringify(o));delete next.id;const parts=k.split('.');if(parts.length===2){next[parts[0]]={...(next[parts[0]]||{}),[parts[1]]:v}}else next[k]=v;
@@ -653,7 +655,21 @@ function ilFacSummary(code){const o=IL.orgs.get(code);const docs=[...IL.metrics.
 
 /* ---------- VIP e benefícios ---------- */
 var IL_VIPB=[['chest','Aumento de baú'],['panelRoles','Cargos no painel'],['armored','Blindado do líder'],['salary','Salário'],['chat','Chat'],['route','Rota exclusiva']];
-var IL_VIPN=['Vip Oasis Supremo','Vip Oasis Lendário','Vip Stremer/Lendario'];
+var IL_VIPN=['VIP Inicial','VIP Oasis Deserto','VIP Oasis Deslumbrante','VIP Oasis Lendário','VIP Oasis Supremo','VIP Oasis Suprime','VIP Streamer'];
+var IL_VIPK={'VIP Inicial':['inicial'],'VIP Oasis Deserto':['deserto'],'VIP Oasis Deslumbrante':['deslumbrante'],'VIP Oasis Lendário':['lendario'],'VIP Oasis Supremo':['supremo'],'VIP Oasis Suprime':['suprime'],'VIP Streamer':['streamer','stremer']};
+/* lê o texto salvo (ex.: "Vip Stremer/Lendario") e devolve os VIPs individuais marcados + textos que não batem com a lista */
+function ilVipParse(txt){const sel=new Set(),extra=[];const t=String(txt||'').trim();if(!t||/^sem vip$/i.test(t))return{sel,extra};
+  if(/^todos/i.test(ilKey(t))){IL_VIPN.forEach(n=>sel.add(n));return{sel,extra}}
+  for(const part of t.split(/\s*[,;+]\s*/)){const k=ilKey(part);let hit=false;for(const n of IL_VIPN){if(IL_VIPK[n].some(w=>k.includes(w))){sel.add(n);hit=true}}if(!hit&&part.trim()&&!/^sem vip$/i.test(part.trim()))extra.push(part.trim())}
+  return{sel,extra}}
+function ilVipPicker(v){const {sel,extra}=ilVipParse(v);const all=IL_VIPN.every(n=>sel.has(n));
+  return `<div id="ilEdVip" class="il-vipms"><div class="il-vipms-top"><label class="il-vipck il-vipall"><input type="checkbox" data-ilvipall="1" ${all?'checked':''}>Todos os VIPs</label><span style="flex:1"></span><button type="button" class="btn sm ghost" data-ilvipset="1">Selecionar todos</button><button type="button" class="btn sm ghost" data-ilvipset="0">Limpar seleção</button></div>
+  <div class="il-vipms-list">${IL_VIPN.map(n=>`<label class="il-vipck"><input type="checkbox" data-ilvip="${esc(n)}" ${sel.has(n)?'checked':''}>${esc(n)}</label>`).join('')}${extra.map(x=>`<label class="il-vipck" title="Valor antigo que não está na lista; desmarque para remover"><input type="checkbox" data-ilvip="${esc(x)}" checked>${esc(x)} <small class="il-muted">(antigo)</small></label>`).join('')}</div></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#ilEdVip'))return;const box=t.closest('#ilEdVip');
+  if(t.dataset.ilvipall)box.querySelectorAll('[data-ilvip]').forEach(i=>{if(IL_VIPN.includes(i.dataset.ilvip))i.checked=t.checked});
+  const a=box.querySelector('[data-ilvipall]');a.checked=IL_VIPN.every(n=>box.querySelector(`[data-ilvip="${n}"]`)?.checked)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ilvipset]');if(!b)return;e.preventDefault();e.stopPropagation();const box=b.closest('#ilEdVip');const on=b.dataset.ilvipset==='1';
+  box.querySelectorAll('[data-ilvip]').forEach(i=>{if(IL_VIPN.includes(i.dataset.ilvip))i.checked=on;else if(!on)i.checked=false});box.querySelector('[data-ilvipall]').checked=on},true);
 function ilHasVip(v){return !!(v&&v.main&&!/^sem vip$/i.test(v.main))}
 function ilDaysTo(iso){if(!iso)return null;const a=new Date(todayISO()+'T00:00:00'),b=new Date(String(iso).slice(0,10)+'T00:00:00');return Math.round((b-a)/864e5)}
 function ilDue(iso){const n=ilDaysTo(iso);if(n==null)return '';const c=n<0?'#f0525b':n<=3?'#f2b01e':'#22c55e';return `<span class="il-st" style="--c:${c}">${n<0?`venceu há ${-n} dia${n===-1?'':'s'}`:n===0?'vence hoje':`vence em ${n} dia${n===1?'':'s'}`}</span>`}
