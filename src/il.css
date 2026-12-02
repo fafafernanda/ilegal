@@ -319,3 +319,4 @@ body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 .wp-dragging{opacity:.4}.wp-over{box-shadow:inset 0 2px 0 #c9a991}
 .wp-qwide{grid-column:1/-1}.wp-qi .il-st{white-space:nowrap}
 .wp-vez{font-size:10.5px;font-weight:700;color:#0b0c0f;background:#c9a991;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.wp-qi .wp-qx:hover{color:#f0525b;border-color:#f0525b}

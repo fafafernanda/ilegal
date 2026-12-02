@@ -45,7 +45,7 @@ function il_wipe_guard($me, $col, $id, $data, $op) {
       if (il_wchg($old, $data, 'slots')) il_wneed($me, array(array('w_prod', 'manage')));
       foreach (array('queue', 'queueFav') as $qk) {
       if (il_wchg($old, $data, $qk)) il_wneed($me, array(array('w_org', 'reserve'), array('w_org', 'approve')));
-      if (json_encode(il_wget(il_wget($old, $qk) ?: array(), 'order')) !== json_encode(il_wget(il_wget($data, $qk) ?: array(), 'order')) && !in_array(il_rank($me), array('clevel', 'ig'), true)) il_fail('Só CLEVEL e Responsável Geral podem mudar a ordem da fila.', 'forbidden', 403);
+      if (json_encode(il_wget(il_wget($old, $qk) ?: array(), 'order')) !== json_encode(il_wget(il_wget($data, $qk) ?: array(), 'order')) || json_encode(il_wget(il_wget($old, $qk) ?: array(), 'removed')) !== json_encode(il_wget(il_wget($data, $qk) ?: array(), 'removed')) && !in_array(il_rank($me), array('clevel', 'ig'), true)) il_fail('Só CLEVEL e Responsável Geral podem mudar a ordem da fila.', 'forbidden', 403);
       }
       if (il_wchg($old, $data, 'status')) il_wneed($me, array(il_wget($data, 'status') === 'publicado' ? array('w_plan', 'publish') : array('w_plan', 'approve')));
     }
