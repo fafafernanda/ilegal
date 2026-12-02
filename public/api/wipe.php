@@ -43,8 +43,10 @@ function il_wipe_guard($me, $col, $id, $data, $op) {
       }
       foreach (array('periods', 'minMonths', 'tie', 'metric', 'name', 'due', 'sameRule') as $k) if (il_wchg($old, $data, $k)) { il_wneed($me, array(array('w_pesos', 'manage'))); break; }
       if (il_wchg($old, $data, 'slots')) il_wneed($me, array(array('w_prod', 'manage')));
-      if (il_wchg($old, $data, 'queue')) il_wneed($me, array(array('w_org', 'reserve'), array('w_org', 'approve')));
-      if (json_encode(il_wget(il_wget($old, 'queue') ?: array(), 'order')) !== json_encode(il_wget(il_wget($data, 'queue') ?: array(), 'order')) && !in_array(il_rank($me), array('clevel', 'ig'), true)) il_fail('Só CLEVEL e Responsável Geral podem mudar a ordem da fila.', 'forbidden', 403);
+      foreach (array('queue', 'queueFav') as $qk) {
+      if (il_wchg($old, $data, $qk)) il_wneed($me, array(array('w_org', 'reserve'), array('w_org', 'approve')));
+      if (json_encode(il_wget(il_wget($old, $qk) ?: array(), 'order')) !== json_encode(il_wget(il_wget($data, $qk) ?: array(), 'order')) && !in_array(il_rank($me), array('clevel', 'ig'), true)) il_fail('Só CLEVEL e Responsável Geral podem mudar a ordem da fila.', 'forbidden', 403);
+      }
       if (il_wchg($old, $data, 'status')) il_wneed($me, array(il_wget($data, 'status') === 'publicado' ? array('w_plan', 'publish') : array('w_plan', 'approve')));
     }
     $per = il_wget($data, 'periods');
@@ -84,7 +86,7 @@ function il_wipe_guard($me, $col, $id, $data, $op) {
     if ($op === 'del') il_fail('Fichas de wipe não podem ser excluídas.', 'forbidden', 403);
     foreach (array('pref', 'att', 'part', 'log') as $k) if (il_wchg($old, $data, $k)) { il_wneed($me, array(array('w_org', 'edit'), array('w_org', 'reserve'), array('w_org', 'approve'), array('w_rank', 'prio'))); break; }
     $od = il_wget($old, 'def') ?: array(); $nd = il_wget($data, 'def') ?: array();
-    foreach (array('name', 'leader', 'leaderId', 'members', 'obs') as $k) if (il_wchg($od, $nd, $k)) { il_wneed($me, array(array('w_org', 'edit'))); break; }
+    foreach (array('name', 'leader', 'leaderId', 'members', 'obs', 'favela') as $k) if (il_wchg($od, $nd, $k)) { il_wneed($me, array(array('w_org', 'edit'))); break; }
     if (il_wchg($od, $nd, 'approver')) il_wneed($me, array(array('w_org', 'approve')));
     if (il_wchg($od, $nd, 'qg')) il_wneed($me, array(array('w_org', 'reserve'), array('w_org', 'cancel'), array('w_org', 'approve')));
     if (il_wchg($old, $data, 'status') && !(!$old && il_wget($data, 'status') === 'aguardando')) {
