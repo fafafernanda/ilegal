@@ -44,6 +44,7 @@ function il_wipe_guard($me, $col, $id, $data, $op) {
       foreach (array('periods', 'minMonths', 'tie', 'metric', 'name', 'due', 'sameRule') as $k) if (il_wchg($old, $data, $k)) { il_wneed($me, array(array('w_pesos', 'manage'))); break; }
       if (il_wchg($old, $data, 'slots')) il_wneed($me, array(array('w_prod', 'manage')));
       if (il_wchg($old, $data, 'queue')) il_wneed($me, array(array('w_org', 'reserve'), array('w_org', 'approve')));
+      if (json_encode(il_wget(il_wget($old, 'queue') ?: array(), 'order')) !== json_encode(il_wget(il_wget($data, 'queue') ?: array(), 'order')) && !in_array(il_rank($me), array('clevel', 'ig'), true)) il_fail('Só CLEVEL e Responsável Geral podem mudar a ordem da fila.', 'forbidden', 403);
       if (il_wchg($old, $data, 'status')) il_wneed($me, array(il_wget($data, 'status') === 'publicado' ? array('w_plan', 'publish') : array('w_plan', 'approve')));
     }
     $per = il_wget($data, 'periods');
