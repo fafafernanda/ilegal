@@ -8,8 +8,8 @@
 :root{
   color-scheme:dark;
   --bg:#0b0c0f; --panel:#062c3a; --panel-2:#0a3646; --line:#114152; --line-2:#1a5466;
-  --fg:#e6f6fb; --muted:#b3b8bf; --dim:#5f8a99;
-  --accent:#c9ced6; --accent-2:#e8ebef; --accent-ink:#022330; --accent-soft:rgba(200,206,214,.14);
+  --fg:#e6f6fb; --muted:#94A3B8; --dim:#5f8a99;
+  --accent:#43C4E5; --accent-2:#7FD8EF; --accent-ink:#022330; --accent-soft:rgba(67,196,229,.14);
   --ok:#22c55e; --warn:#f2b01e; --bad:#f0525b; --info:#4f8cff;
   --discord:#5865f2;
   --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
@@ -213,7 +213,7 @@ tbody tr:last-child td{border-bottom:0}
 .switch{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
 .switch input{width:36px;height:20px;appearance:none;background:var(--line-2);border-radius:99px;position:relative;cursor:pointer;flex-shrink:0;transition:background .15s}
 .switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
-.switch input:checked{background:#c9a991}
+.switch input:checked{background:#43C4E5}
 .switch input:checked::after{left:18px}
 .timeline{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--line);margin-left:6px}
 .timeline .ev{position:relative;padding:0 0 12px 16px;font-size:13px}
@@ -355,7 +355,7 @@ tbody tr:last-child td{border-bottom:0}
 @media (max-width:760px){.inv{grid-template-columns:1fr}}
 .login{position:fixed;inset:0;z-index:80;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start;
   background:linear-gradient(rgba(9,10,13,.45),rgba(9,10,13,.8)),var(--bg);padding-block:calc(40px + env(safe-area-inset-top,0px)) calc(40px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.login::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(175,185,200,.13),transparent 45%);pointer-events:none}
+.login::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 10%,rgba(23,75,93,.55),transparent 45%);pointer-events:none}
 .login-card{position:relative;width:min(560px,100%);background:rgba(18,20,25,.94);border:1px solid var(--line-2);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .login-card .lg{display:flex;align-items:center;gap:12px}
 .login-card .lg img{height:54px;width:auto}
@@ -387,7 +387,7 @@ tbody tr:last-child td{border-bottom:0}
 @media (max-width:760px){.urow{grid-template-columns:1fr}}
 .claim-btn{align-self:flex-start;background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent-2);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700}
 .claim-btn:hover{background:var(--accent);color:var(--accent-ink)}
-.claim{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--fg);background:rgba(200,206,214,.12);border:1px solid rgba(200,206,214,.35);border-radius:8px;padding:3px 9px;align-self:flex-start}
+.claim{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--fg);background:rgba(67,196,229,.12);border:1px solid rgba(67,196,229,.35);border-radius:8px;padding:3px 9px;align-self:flex-start}
 .claim.me{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .claim-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px dashed var(--accent);border-radius:12px;padding:12px;background:var(--accent-soft)}
 .claim-box b{font-size:14px}
@@ -400,7 +400,7 @@ tbody tr:last-child td{border-bottom:0}
 .hrow{display:grid;grid-template-columns:30px 10px 74px minmax(0,1fr);align-items:center;gap:8px;background:rgba(9,10,13,.6);border:1px solid var(--line);border-radius:9px;padding:3px 8px 3px 3px;min-height:38px}
 .hic{width:30px;height:30px;border-radius:7px;background:var(--panel-2);border:1px solid var(--line-2);display:grid;place-items:center;font-size:15px}
 .hdot{position:relative;align-self:stretch}
-.hdot::before{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;width:2px;transform:translateX(-50%);background:rgba(200,206,214,.35)}
+.hdot::before{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;width:2px;transform:translateX(-50%);background:rgba(67,196,229,.35)}
 .hrow:first-of-type .hdot::before{top:50%}.hrow:last-of-type .hdot::before{bottom:50%}
 .hdot::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);background:var(--accent);box-shadow:0 0 8px var(--accent)}
 .hrow.off .hdot::after{background:var(--line-2);box-shadow:none}
@@ -538,7 +538,7 @@ main[data-v="mod"] #cats,main[data-v="mod"] .pickers,main[data-v="mod"] .chips,m
 .il-prog{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0}
 .il-prog i{display:block;height:100%;background:var(--accent);transition:width .2s}
 .il-link{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:9px;padding:6px 10px;margin:0 0 12px;background:var(--panel-2);color:var(--fg);cursor:pointer;font:inherit}
-.tag.il-tag{--c:#c9ced6}
+.tag.il-tag{--c:#43C4E5}
 .il-ph .aic{width:46px;height:46px;font-size:13px;border-radius:12px}
 @media (max-width:1100px){.il-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.il-and .cols{grid-template-columns:1fr}}
 @media (max-width:760px){.il-top{grid-template-columns:1fr}.il-kpis{grid-template-columns:1fr 1fr}.il-grid,.il-form{grid-template-columns:1fr 1fr}.il-pt{grid-template-columns:1fr auto}.il-pt .mono{grid-column:1/-1;grid-row:2}}
@@ -572,7 +572,7 @@ main[data-v="mod"] #cats,main[data-v="mod"] .pickers,main[data-v="mod"] .chips,m
 .il-sum{border:1px solid var(--accent);border-radius:14px;padding:14px 16px;background:var(--panel);margin-bottom:14px}
 
 .il-vip{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.il-vip>div{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;background:linear-gradient(180deg,rgba(200,206,214,.08),transparent)}
+.il-vip>div{border:1px solid var(--accent);border-radius:12px;padding:12px 14px;background:linear-gradient(180deg,rgba(67,196,229,.08),transparent)}
 .il-vip small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:4px}
 .il-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .il-chip{border:1px solid var(--line-2);background:var(--bg);color:var(--dim);border-radius:20px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
@@ -605,9 +605,9 @@ main[data-v="mod"] #cats,main[data-v="mod"] .pickers,main[data-v="mod"] .chips,m
 .il-chart{width:100%;height:auto;display:block}
 .il-chart .g{stroke:rgba(255,255,255,.07)}
 .il-chart text{fill:var(--dim);font-size:11px}
-.il-chart .l{fill:none;stroke:#c9ced6;stroke-width:2.5}
-.il-chart .a{fill:rgba(200,206,214,.12)}
-.il-chart .pt circle{fill:#c9ced6}
+.il-chart .l{fill:none;stroke:#43C4E5;stroke-width:2.5}
+.il-chart .a{fill:rgba(67,196,229,.12)}
+.il-chart .pt circle{fill:#43C4E5}
 .il-chart .pt .hit{fill:transparent;cursor:pointer}
 .il-chart .pt:hover circle:first-child{r:6}
 .il-donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -631,7 +631,7 @@ main[data-v="mod"] #cats,main[data-v="mod"] .pickers,main[data-v="mod"] .chips,m
 .il-bars{display:flex;gap:10px;align-items:stretch;height:220px;padding-top:6px}
 .il-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:34px}
 .il-bar div{flex:1;width:100%;display:flex;align-items:flex-end}
-.il-bar i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:#c9ced6}
+.il-bar i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:#43C4E5}
 .il-bar b{font-size:13px}.il-bar span{font-size:12px;color:var(--dim)}
 .il-wks{display:flex;gap:4px}.il-wks i{width:16px;height:16px;border-radius:4px;border:1.5px solid}
 .il-modal.il-sidebox{justify-content:flex-end;padding:0}
@@ -696,7 +696,7 @@ main[data-v="mod"] #cats,main[data-v="mod"] .pickers,main[data-v="mod"] .chips,m
 .wp-stack{display:flex;flex:1;height:8px;border-radius:9px;background:var(--line-2);overflow:hidden}.wp-stack i{display:block;height:100%}.wp-stk2{margin:8px 0}
 .wp-leg{font-size:11.5px;display:flex;gap:6px;align-items:center}.wp-leg i{display:inline-block;width:9px;height:9px;border-radius:3px}
 .wp-cols{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:16px}.wp-cols>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
-.wp-cols i{display:block;width:70%;max-width:34px;background:linear-gradient(180deg,#d8c3b0,#8f8478);border-radius:6px 6px 2px 2px;min-height:2px}.wp-cols span{font-size:11.5px;color:var(--fg)}.wp-cols small{font-size:11px;color:var(--dim)}
+.wp-cols i{display:block;width:70%;max-width:34px;background:linear-gradient(180deg,#43C4E5,#174B5D);border-radius:6px 6px 2px 2px;min-height:2px}.wp-cols span{font-size:11.5px;color:var(--fg)}.wp-cols small{font-size:11px;color:var(--dim)}
 .wp-big{height:170px;margin:8px 0 14px}
 .wp-met td.c,.wp-met th.c,.wp-rank td.c{text-align:center}.wp-w{display:block;font-size:10.5px;color:var(--dim);font-weight:500}
 .wp-ed{cursor:pointer}.wp-ed:hover{background:var(--panel-2)}.wp-na{font-size:11px;color:var(--dim);font-style:italic}.wp-met sup{color:#d9a25f;margin-left:2px;font-size:10px}
@@ -760,33 +760,33 @@ body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 .il-vipms-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .il-vipms-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
 .il-vipck{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13px;color:var(--fg)!important;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2);cursor:pointer}
-.il-vipck input{accent-color:#c9a991;width:15px;height:15px}.il-vipall{font-weight:700;background:none;border:0;padding:4px 2px}
+.il-vipck input{accent-color:#43C4E5;width:15px;height:15px}.il-vipall{font-weight:700;background:none;border:0;padding:4px 2px}
 .il-valerts{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
 .il-valerts h4{margin:0 0 2px;font-size:13px;color:var(--c);display:flex;gap:8px;align-items:center}
 .il-valert{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line-2);border-left:3px solid var(--c);cursor:pointer;font-size:13px;flex-wrap:wrap}
 .il-valert:hover{border-color:var(--c)}.il-valert .sp{flex:1}
 .wp-drag{cursor:grab}.wp-grip{color:var(--dim);font-size:12px;letter-spacing:-2px;cursor:grab;user-select:none}
 .wp-qi .btn.sm{padding:2px 7px;opacity:.6}.wp-qi:hover .btn.sm{opacity:1}
-.wp-dragging{opacity:.4}.wp-over{box-shadow:inset 0 2px 0 #c9a991}
+.wp-dragging{opacity:.4}.wp-over{box-shadow:inset 0 2px 0 #43C4E5}
 .wp-qwide{grid-column:1/-1}.wp-qi .il-st{white-space:nowrap}
-.wp-vez{font-size:10.5px;font-weight:700;color:#0b0c0f;background:#c9a991;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.wp-vez{font-size:10.5px;font-weight:700;color:#0b0c0f;background:#43C4E5;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
 .wp-qi .wp-qx:hover{color:#f0525b;border-color:#f0525b}
 .wp-s4 td{padding-top:5px;padding-bottom:5px;white-space:nowrap}
 .wp-s4in{background:var(--bg);border:1px solid var(--line-2);border-radius:7px;padding:5px 7px;color:var(--fg);font:inherit;font-size:12.5px;max-width:150px}
-.wp-s4in:focus{border-color:#c9a991;outline:none}.wp-yn.yes,.wp-yes{color:#4fbf7f;font-weight:600}
+.wp-s4in:focus{border-color:#43C4E5;outline:none}.wp-yn.yes,.wp-yes{color:#4fbf7f;font-weight:600}
 .wp-s4done td{opacity:.7}
 .wp a.btn{text-decoration:none;color:var(--fg)}
 /* ===== tabelas editáveis ===== */
-.tb-jump{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}.tb-jump a{font-size:12px;color:var(--muted);text-decoration:none;border:1px solid var(--line-2);border-radius:999px;padding:3px 10px;background:var(--panel)}.tb-jump a:hover{color:var(--fg);border-color:#c9a991}
+.tb-jump{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}.tb-jump a{font-size:12px;color:var(--muted);text-decoration:none;border:1px solid var(--line-2);border-radius:999px;padding:3px 10px;background:var(--panel)}.tb-jump a:hover{color:var(--fg);border-color:#43C4E5}
 .tb-sec{border:1px solid var(--line-2);border-radius:12px;background:var(--panel);margin-bottom:12px;overflow:hidden;scroll-margin-top:80px}
 .tb-sh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.tb-sh .sp{flex:1}.tb-sh h3{margin:0;font-size:15px}
 .tb-tog{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;width:20px}
-.tb-title{background:none;border:1px solid transparent;border-radius:7px;color:var(--fg);font:inherit;font-size:15px;font-weight:700;padding:3px 6px;min-width:120px}.tb-title:hover{border-color:var(--line-2)}.tb-title:focus{border-color:#c9a991;outline:none;background:var(--bg)}
+.tb-title{background:none;border:1px solid transparent;border-radius:7px;color:var(--fg);font:inherit;font-size:15px;font-weight:700;padding:3px 6px;min-width:120px}.tb-title:hover{border-color:var(--line-2)}.tb-title:focus{border-color:#43C4E5;outline:none;background:var(--bg)}
 .tb{width:100%;border-collapse:collapse;font-size:12.5px}.tb th,.tb td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:left;vertical-align:middle}
 .tb th{background:var(--panel-2);position:relative}.tb th:last-child,.tb td:last-child{border-right:0}
 .tb-h,.tb-c{width:100%;min-width:56px;background:transparent;border:1px solid transparent;color:var(--fg);font:inherit;padding:6px 8px;border-radius:0}
 .tb-h{font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-right:20px}
-.tb-c:hover,.tb-h:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}.tb-c:focus,.tb-h:focus{outline:none;border-color:#c9a991;background:var(--bg)}.tb-c.num{text-align:right;font-variant-numeric:tabular-nums}
+.tb-c:hover,.tb-h:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}.tb-c:focus,.tb-h:focus{outline:none;border-color:#43C4E5;background:var(--bg)}.tb-c.num{text-align:right;font-variant-numeric:tabular-nums}
 .tb th>span{display:block;padding:6px 8px;font-size:11.5px}
 .tb-hx{position:absolute;right:3px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--dim);cursor:pointer;font-size:10px;opacity:0}.tb th:hover .tb-hx{opacity:1}.tb-hx:hover{color:#f0525b}
 .tb-act{width:52px;white-space:nowrap;text-align:center!important}.tb-rb{background:none;border:0;color:var(--dim);cursor:pointer;font-size:13px;padding:4px 5px;opacity:.35}.tb tr:hover .tb-rb{opacity:1}.tb-rb:hover{color:var(--fg)}.tb-x:hover{color:#f0525b!important}
@@ -799,8 +799,41 @@ body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 :root{--bg:#0b0c0f;--panel:#14161a;--panel-2:#1b1e23;--line:#24282e;--line-2:#30353d;--fg:#eef1f4;--muted:#a3abb5;--dim:#6f7782;--accent-ink:#0b0c0f}
 body{background-color:#0b0c0f!important}
 html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
- background:radial-gradient(1100px 760px at 12% -8%,rgba(150,160,175,.16),transparent 62%),radial-gradient(900px 700px at 105% 108%,rgba(200,206,214,.07),transparent 60%),linear-gradient(180deg,rgba(10,11,14,.82),rgba(6,7,9,.94));mix-blend-mode:normal}
+ background:radial-gradient(1100px 760px at 12% -8%,rgba(150,160,175,.16),transparent 62%),radial-gradient(900px 700px at 105% 108%,rgba(67,196,229,.07),transparent 60%),linear-gradient(180deg,rgba(10,11,14,.82),rgba(6,7,9,.94));mix-blend-mode:normal}
 html{background:#0b0c0f}
+
+/* ===== tema Oasis premium escuro (variáveis centrais) ===== */
+:root{
+ --o-bg:#090D10;--o-panel:#15191D;--o-surface:#20262C;--o-line:#303A42;--o-blue:#43C4E5;--o-petrol:#174B5D;--o-blue2:#4C8DF6;--o-fg:#F1F5F9;--o-muted:#94A3B8;
+ --bg:var(--o-bg);--panel:var(--o-panel);--panel-2:var(--o-surface);--line:#252D34;--line-2:var(--o-line);--fg:var(--o-fg);--muted:var(--o-muted);--dim:#64748B;
+ --accent:var(--o-blue);--accent-2:#7FD8EF;--accent-ink:#06121A;--accent-soft:rgba(67,196,229,.13);--discord:var(--o-blue);
+ --o-glow:0 0 0 1px rgba(67,196,229,.55),0 0 14px rgba(67,196,229,.18);
+ --o-card:linear-gradient(160deg,#181D22 0%,#121619 100%);--o-card2:linear-gradient(160deg,#20262C 0%,#171C20 100%)}
+html,body{background-color:var(--o-bg)!important}
+html::before{background:radial-gradient(1200px 820px at 0% 0%,rgba(23,75,93,.55),rgba(23,75,93,.18) 38%,transparent 66%),linear-gradient(180deg,rgba(9,13,16,.80),rgba(9,13,16,.96))!important}
+html::after{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:none;mix-blend-mode:screen;background-image:radial-gradient(1100px 760px at 0% 0%,rgba(23,75,93,.42),rgba(23,75,93,.12) 40%,transparent 68%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:auto,160px 160px}
+/* menu lateral */
+.side{background:rgba(21,25,29,.92)!important;border-right:1px solid var(--line)!important}
+.side-item[aria-pressed="true"]{background:rgba(67,196,229,.12)!important;box-shadow:inset 2px 0 0 var(--o-blue);color:var(--fg)}
+.side-item:hover{background:rgba(148,163,184,.07)}
+/* cartões e superfícies */
+.col,.il-card,.wp-k,.tb-sec,.wp-qc,.il-valert,.il-box,.il-tw,.il-mini span,.il-mpsum span{background:var(--o-card)!important;border-color:var(--line-2)!important}
+.card{background:var(--o-card2)!important;border-color:var(--line-2)!important}
+.card:hover,.wp-qc:hover,.tb-sec:focus-within{border-color:rgba(67,196,229,.45)!important}
+/* botões, seleção e switches */
+.btn.primary{background:linear-gradient(180deg,#4FCBEA,#2FB2D6)!important;border-color:#43C4E5!important;color:#06121A!important;box-shadow:0 4px 18px rgba(67,196,229,.18)}
+.btn.primary:hover{filter:brightness(1.06)}
+.il-tabs button[aria-pressed="true"],.wp-nav button[aria-pressed="true"],.tabs button[aria-pressed="true"]{border-color:rgba(67,196,229,.6)!important;box-shadow:var(--o-glow);color:var(--fg)}
+.wp-nav button[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--o-blue)!important;background:rgba(67,196,229,.08)!important}
+.switch input:checked{background:var(--o-blue)!important}
+input:focus,select:focus,textarea:focus{border-color:rgba(67,196,229,.7)!important;box-shadow:0 0 0 3px rgba(67,196,229,.12)!important;outline:none}
+.il-vipck input,.wp-ck input{accent-color:var(--o-blue)}
+.tb-jump a:hover,.tb-c:focus,.tb-h:focus,.wp-s4in:focus{border-color:var(--o-blue)!important}
+.wp-vez{background:var(--o-blue)!important;color:#06121A!important}
+.wp-over{box-shadow:inset 0 2px 0 var(--o-blue)!important}
+a{color:var(--o-blue)}
+/* topo */
+.topbar,header.top,.hdr{background:rgba(12,16,19,.82)!important;border-bottom:1px solid var(--line)!important}
 </style>
 
 <header class="top">
@@ -974,26 +1007,26 @@ html{background:#0b0c0f}
 
 <script>window.WO_API='api/';</script><script>
 const AREAS=[
- {id:'org',name:'Organizações',c:'#d8c3b0',ab:'ORG',cat:'gestao'},
- {id:'qg',name:'QGs e CDS',c:'#c9b8a6',ab:'CDS',cat:'gestao'},
- {id:'itens',name:'Itens e Craft',c:'#e0cdb8',ab:'ITM',cat:'gestao'},
- {id:'eco',name:'Economia e Valores',c:'#cfa99a',ab:'ECO',cat:'gestao'},
- {id:'vip',name:'VIPs e Benefícios',c:'#d6b49c',ab:'VIP',cat:'gestao'},
- {id:'hist',name:'Histórico (Entradas/Saídas)',c:'#bfb2a8',ab:'HIS',cat:'gestao'},
- {id:'metas',name:'Metas e Monitoramento',c:'#dcc7a1',ab:'MET',cat:'gestao'},
- {id:'fin',name:'Financeiro e Ranking',c:'#b9b3a5',ab:'FIN',cat:'gestao'},
- {id:'rel',name:'Relatórios',c:'#c8b6bd',ab:'REL',cat:'gestao'},
- {id:'adm',name:'Administração',c:'#d1bfae',ab:'ADM',cat:'equipe'},
- {id:'cfg',name:'Configurações',c:'#b8aa9c',ab:'CFG',cat:'equipe'},
- {id:'mapas',name:'Mapas (Ilegal)',c:'#cdb7a3',ab:'MAP',cat:'equipe',subs:['QGs','Farm e rotas','Lojas e ações','Geral']},
- {id:'sys',name:'Sistemas',c:'#d8c3b0',ab:'SYS',cat:'equipe'},
- {id:'evt',name:'Eventos e Missões',c:'#c9b8a6',ab:'EVT',cat:'equipe'},
- {id:'bug',name:'Bugs e Ajustes',c:'#e0cdb8',ab:'BUG',cat:'equipe'},
- {id:'out',name:'Outros',c:'#cfa99a',ab:'OUT',cat:'equipe'}];
-const CATS=[{id:'gestao',name:'Gestão do Ilegal',c:'#d6b49c',d:'Organizações, QGs, itens, VIPs e métricas'},{id:'equipe',name:'Tarefas da equipe',c:'#bfb2a8',d:'Administração, sistemas, mapas, eventos e ajustes'}];
+ {id:'org',name:'Organizações',c:'#9FB4C3',ab:'ORG',cat:'gestao'},
+ {id:'qg',name:'QGs e CDS',c:'#8EA6B8',ab:'CDS',cat:'gestao'},
+ {id:'itens',name:'Itens e Craft',c:'#B4C3CE',ab:'ITM',cat:'gestao'},
+ {id:'eco',name:'Economia e Valores',c:'#A3B8C7',ab:'ECO',cat:'gestao'},
+ {id:'vip',name:'VIPs e Benefícios',c:'#93ABBD',ab:'VIP',cat:'gestao'},
+ {id:'hist',name:'Histórico (Entradas/Saídas)',c:'#BCC8D1',ab:'HIS',cat:'gestao'},
+ {id:'metas',name:'Metas e Monitoramento',c:'#9FB4C3',ab:'MET',cat:'gestao'},
+ {id:'fin',name:'Financeiro e Ranking',c:'#8EA6B8',ab:'FIN',cat:'gestao'},
+ {id:'rel',name:'Relatórios',c:'#B4C3CE',ab:'REL',cat:'gestao'},
+ {id:'adm',name:'Administração',c:'#A3B8C7',ab:'ADM',cat:'equipe'},
+ {id:'cfg',name:'Configurações',c:'#93ABBD',ab:'CFG',cat:'equipe'},
+ {id:'mapas',name:'Mapas (Ilegal)',c:'#BCC8D1',ab:'MAP',cat:'equipe',subs:['QGs','Farm e rotas','Lojas e ações','Geral']},
+ {id:'sys',name:'Sistemas',c:'#9FB4C3',ab:'SYS',cat:'equipe'},
+ {id:'evt',name:'Eventos e Missões',c:'#8EA6B8',ab:'EVT',cat:'equipe'},
+ {id:'bug',name:'Bugs e Ajustes',c:'#B4C3CE',ab:'BUG',cat:'equipe'},
+ {id:'out',name:'Outros',c:'#A3B8C7',ab:'OUT',cat:'equipe'}];
+const CATS=[{id:'gestao',name:'Gestão do Ilegal',c:'#93ABBD',d:'Organizações, QGs, itens, VIPs e métricas'},{id:'equipe',name:'Tarefas da equipe',c:'#BCC8D1',d:'Administração, sistemas, mapas, eventos e ajustes'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const DEF_CATS=JSON.parse(JSON.stringify(CATS)),DEF_AREAS=JSON.parse(JSON.stringify(AREAS));
-const PALETTE=['#4f8cff','#38bdf8','#9aa1ab','#14b8a6','#22c55e','#eab308','#f2b01e','#fb7a2c','#e8a15a','#f0525b','#ec4899','#f472b6','#c25cf6','#8b7dff','#a78bfa','#5b8def'];
+const PALETTE=['#4f8cff','#38bdf8','#4C8DF6','#14b8a6','#22c55e','#eab308','#f2b01e','#fb7a2c','#e8a15a','#f0525b','#ec4899','#f472b6','#c25cf6','#8b7dff','#a78bfa','#5b8def'];
 function setStructure(st){const cats=(st&&Array.isArray(st.cats)&&st.cats.length)?st.cats:DEF_CATS;const areas=(st&&Array.isArray(st.areas)&&st.areas.length)?st.areas:DEF_AREAS;
   CATS.splice(0,CATS.length,...cats.map(c=>({...c})));AREAS.splice(0,AREAS.length,...areas.filter(a=>cats.some(c=>c.id===a.cat)).map(a=>{const d=DEF_AREAS.find(x=>x.id===a.id);return {...a,subs:Array.isArray(a.subs)?a.subs:(d&&d.subs?[...d.subs]:[])}}));
   for(const k in CAT)delete CAT[k];CATS.forEach(c=>CAT[c.id]=c);for(const k in AREA)delete AREA[k];AREAS.forEach(a=>AREA[a.id]=a);
@@ -1092,8 +1125,8 @@ function needProfiles(){if(!S.user)return;const ids=new Set();for(const t of S.t
 function claim(t){if(t.assignee&&!isMe(t.assignee)&&!S.isAdmin){toast('Esta tarefa já foi assumida por '+whoName(t.assignee));return}
   const a=actor();t.assignee=a;t.owner=S.nick||t.owner;if(S.nick&&!(t.team||[]).some(x=>x.toLowerCase()===S.nick.toLowerCase()))t.team=[...(t.team||[]),S.nick];
   let note='Assumiu a tarefa';if(t.status==='backlog'){const from=t.status;t.status='dev';applyStatusActors(t,from);note='Assumiu a tarefa e moveu para Em Desenvolvimento'}
-  t.history=[...(t.history||[]),{at:Date.now(),text:note,kind:'claim',c:'#c9ced6',by:a}].slice(-60);save(t,null);toast('Tarefa assumida: '+t.title)}
-function unclaim(t){const was=t.assignee;t.assignee=null;if(was&&t.owner&&t.owner.toLowerCase()===(was.nick||'').toLowerCase())t.owner='';save(t,isMe(was)?'Largou a tarefa':`Tirou ${whoName(was)} da tarefa`,'#b3b8bf');toast('Tarefa liberada')}
+  t.history=[...(t.history||[]),{at:Date.now(),text:note,kind:'claim',c:'#43C4E5',by:a}].slice(-60);save(t,null);toast('Tarefa assumida: '+t.title)}
+function unclaim(t){const was=t.assignee;t.assignee=null;if(was&&t.owner&&t.owner.toLowerCase()===(was.nick||'').toLowerCase())t.owner='';save(t,isMe(was)?'Largou a tarefa':`Tirou ${whoName(was)} da tarefa`,'#94A3B8');toast('Tarefa liberada')}
 function claimHtml(t){if(t.assignee)return `<span class="claim ${isMe(t.assignee)?'me':''}" title="Responsável pela demanda">🙋 ${isMe(t.assignee)?'Você assumiu':esc(whoName(t.assignee))}</span>`;
   return t.status!=='feito'&&S.canWrite?`<button class="claim-btn" data-claim="${t.id}" title="Pegar esta demanda para você">🙋 Assumir</button>`:''}
 function whoLine(t){let lbl,a;if(t.status==='feito'&&t.doneBy){lbl='Concluído por';a=t.doneBy}else if(t.status==='teste'&&t.testRequest){lbl='Teste pedido por';a=t.testRequest}else if(t.createdBy){lbl='Adicionado por';a=t.createdBy}else return '';return `<div class="by">${lbl} <b>${esc(whoName(a))}</b></div>`}
@@ -1243,13 +1276,13 @@ async function saveMembers(next,msg){S.members=next;render();renderTeam();try{aw
 function renderAreas(){
   const cats=CATS.filter(c=>visAreas().some(a=>a.cat===c.id));
   const all=[...S.tasks.values()].filter(t=>isVis(t.area));const allPct=all.length?Math.round(all.reduce((s,t)=>s+progress(t),0)/all.length):0;
-  $('#cats').innerHTML=`<button class="cat" data-cat="all" style="--c:#c9ced6" aria-pressed="${S.cat==='all'}"><span class="t"><b>Tudo</b><span class="tnum">${allPct}%</span></span><div class="bar"><i style="width:${allPct}%"></i></div><small class="tnum">${all.length} tarefas · todas as áreas</small></button>`+
+  $('#cats').innerHTML=`<button class="cat" data-cat="all" style="--c:#43C4E5" aria-pressed="${S.cat==='all'}"><span class="t"><b>Tudo</b><span class="tnum">${allPct}%</span></span><div class="bar"><i style="width:${allPct}%"></i></div><small class="tnum">${all.length} tarefas · todas as áreas</small></button>`+
     cats.map(c=>{const s=areaStats('cat:'+c.id);return `<button class="cat" data-cat="${c.id}" style="--c:${c.c}" aria-pressed="${S.cat===c.id}"><span class="t"><b>${c.name}</b><span class="tnum">${s.pct}%</span></span><div class="bar" style="--c:${c.c}"><i style="width:${s.pct}%"></i></div><small class="tnum">${s.n} tarefas · ${esc(c.d)}</small></button>`}).join('');
   $('#cats').style.gridTemplateColumns=`repeat(${cats.length+1},minmax(0,1fr))`;
   const chip=(id,name,c,ab)=>{const s=areaStats(id);return `<button class="chip" data-area="${id}" aria-pressed="${S.area===id}"><span class="aic" style="background:${c}">${esc(ab)}</span><span>${esc(name)}${s.n?`<br><span class="pct">${s.pct}% concluído</span>`:''}</span><span class="n tnum">${s.n}</span></button>`};
   const inCat=visAreas().filter(a=>S.cat==='all'||a.cat===S.cat);
-  $('#chips').innerHTML=chip('all',S.cat==='all'?'Todas as áreas':'Todo '+CAT[S.cat].name,S.cat==='all'?'#c9ced6':CAT[S.cat].c,'ALL')+inCat.map(a=>chip(a.id,a.name,a.c,a.ab)).join('')+(S.isAdmin?'<button class="chip cfg" id="areasBtn">⚙ Escolher áreas</button><button class="chip cfg" data-stopen="1">🗂 Categorias e áreas</button>':'');
-  $('#sideAreas').innerHTML=`<button class="side-item" data-cat="all" aria-pressed="${S.cat==='all'&&S.area==='all'}"><span class="aic" style="background:#c9ced6">ALL</span>Tudo<span class="n tnum">${all.length}</span></button>`+
+  $('#chips').innerHTML=chip('all',S.cat==='all'?'Todas as áreas':'Todo '+CAT[S.cat].name,S.cat==='all'?'#43C4E5':CAT[S.cat].c,'ALL')+inCat.map(a=>chip(a.id,a.name,a.c,a.ab)).join('')+(S.isAdmin?'<button class="chip cfg" id="areasBtn">⚙ Escolher áreas</button><button class="chip cfg" data-stopen="1">🗂 Categorias e áreas</button>':'');
+  $('#sideAreas').innerHTML=`<button class="side-item" data-cat="all" aria-pressed="${S.cat==='all'&&S.area==='all'}"><span class="aic" style="background:#43C4E5">ALL</span>Tudo<span class="n tnum">${all.length}</span></button>`+
     cats.map(c=>`<h4 class="cat-h" style="--c:${c.c}"><i></i>${c.name}</h4><button class="side-item" data-cat="${c.id}" aria-pressed="${S.cat===c.id&&S.area==='all'}"><span class="aic" style="background:${c.c}">ALL</span>Todo ${c.name}<span class="n tnum">${areaStats('cat:'+c.id).n}</span></button>`+
       visAreas().filter(a=>a.cat===c.id).map(a=>`<button class="side-item" data-area="${a.id}" aria-pressed="${S.area===a.id}"><span class="aic" style="background:${a.c}">${a.ab}</span>${esc(a.name)}<span class="n tnum">${areaStats(a.id).n}</span></button>`).join('')).join('');
 }
@@ -1388,7 +1421,7 @@ function renderDrawerInner(){
     <div class="chk">${cl.map((i,k)=>`<label class="${i.done?'done':''}"><input type="checkbox" data-chk="${k}" ${i.done?'checked':''} ${w?'':'disabled'}><span>${esc(i.text)}</span>${w?`<button class="x" data-rmchk="${k}" aria-label="Remover item">×</button>`:''}</label>`).join('')||'<span style="color:var(--dim);font-size:13px">Sem itens. Adicione as etapas para acompanhar o andamento.</span>'}</div>
     ${w?'<form class="inline-add" id="addChk"><input id="newChk" placeholder="Nova etapa…" maxlength="140"><button class="btn sm">Adicionar</button></form>':''}</div>
   <dl class="props">
-    <dt>Prioridade</dt><dd><div class="opts">${PRIOS.slice().reverse().map(pp=>`<button class="opt" data-setprio="${pp.id}" style="--c:${{baixa:'#b3b8bf',media:'#f2b01e',alta:'#f0525b',critica:'#f0525b'}[pp.id]}" aria-pressed="${t.priority===pp.id}" ${w?'':'disabled'}>${pp.name}</button>`).join('')}</div></dd>
+    <dt>Prioridade</dt><dd><div class="opts">${PRIOS.slice().reverse().map(pp=>`<button class="opt" data-setprio="${pp.id}" style="--c:${{baixa:'#94A3B8',media:'#f2b01e',alta:'#f0525b',critica:'#f0525b'}[pp.id]}" aria-pressed="${t.priority===pp.id}" ${w?'':'disabled'}>${pp.name}</button>`).join('')}</div></dd>
     <dt>Pessoas</dt><dd><div class="opts">${knownPeople(t).map(n=>{const on=people(t).some(x=>x.toLowerCase()===n.toLowerCase());return `<button class="opt" data-person="${esc(n)}" aria-pressed="${on}" ${w?'':'disabled'}>${avOne(n)}${esc(n)}</button>`}).join('')}
       ${w?`<form class="addp" id="addPerson"><input id="newPerson" maxlength="40" placeholder="+ outro nome"></form>`:''}</div></dd>
     <dt>Entrega</dt><dd><div class="opts">${[['Hoje',0],['Amanhã',1],['+3 dias',3],['+1 semana',7],['+2 semanas',14]].map(([l,d])=>`<button class="opt" data-due="${d}" aria-pressed="${t.due===isoPlus(d)}" ${w?'':'disabled'}>${l}</button>`).join('')}
@@ -1740,7 +1773,7 @@ document.addEventListener('click',e=>{
     const doc={url:c.url,events:c.events,sentUntil:Date.now(),at:Date.now()};
     S.db.doc('secret/discord').set(doc).then(()=>{S.whCfg=doc;
       if(el.id==='whTest'){if(!(S.extOn&&S.extOn>='1.3')){toast('Salvo. Para enviar, instale/atualize a extensão neste PC.');return}
-        el.disabled=true;extDiscord(c.url,{username:'Painel Oasis',allowed_mentions:{parse:[]},embeds:[{title:'✅ Alertas do Painel Oasis ligados',color:0xc9ced6,url:PANEL_LINK,description:'A partir de agora os avisos do painel aparecem neste canal. Teste enviado por '+(S.nick||'admin')+'.'}]})
+        el.disabled=true;extDiscord(c.url,{username:'Painel Oasis',allowed_mentions:{parse:[]},embeds:[{title:'✅ Alertas do Painel Oasis ligados',color:0x43c4e5,url:PANEL_LINK,description:'A partir de agora os avisos do painel aparecem neste canal. Teste enviado por '+(S.nick||'admin')+'.'}]})
           .then(r=>toast(r.ok?'Mensagem de teste enviada. Confira o canal no Discord.':'O Discord não aceitou (código '+r.status+'). Confira o link do webhook.')).finally(()=>{el.disabled=false})}
       else toast(c.url?'Alertas do Discord salvos':'Alertas do Discord desligados');if(el.id==='whOff')renderWh()}).catch(()=>toast('Não foi possível salvar'));return}
   if(el.id==='whSave'){const c=whRead();apiCall('discord_set',c).then(()=>toast(c.url?'Alertas do Discord salvos':'Alertas do Discord desligados')).catch(err=>toast(err.message));return}
@@ -1908,18 +1941,18 @@ document.addEventListener('drop',e=>{const col=e.target.closest?.('.col');if(!co
 var IL={obligs:new Map(),oblocc:new Map(),boards:new Map(),roles:new Map(),staff:new Map(),notifs:new Map(),vq:'',vAll:false,orgs:new Map(),occ:new Map(),qgs:new Map(),imports:new Map(),audit:new Map(),metrics:new Map(),periods:new Map(),goals:new Map(),loaded:{},mPer:'',mView:'dias',mSeg:'',mQ:'',db:null,attached:false,
   q:'',fSeg:'',fStatus:'',fClass:'',hq:'',hOrg:'',qq:'',qSeg:'',modal:null,imp:null,busy:false};
 var IL_MODS=[
- {id:'org',name:'Organizações',ab:'ORG',c:'#dcc7a1',d:'Facções, vagas, Zero e lideranças'},
- {id:'qg',name:'QGs e CDS',ab:'CDS',c:'#b9b3a5',d:'QGs, fotos e coordenadas'},
- {id:'itens',name:'Itens e Craft',ab:'ITM',c:'#c8b6bd',d:'Catálogo, receitas, materiais e armas'},
- {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#d1bfae',d:'Preços, custos, margens e ações'},
- {id:'vip',name:'VIPs e Benefícios',ab:'VIP',c:'#b8aa9c',d:'VIP ativo, rádio personalizada, baú, craft, feirão e vencimentos'},
- {id:'hist',name:'Histórico (Entradas/Saídas)',ab:'HIS',c:'#cdb7a3',d:'Ocupações e trocas de liderança'},
- {id:'metas',name:'Metas e Monitoramento',ab:'MET',c:'#d8c3b0',d:'Jogadores online por facção, dia e horário, mês a mês'},
- {id:'fin',name:'Financeiro e Ranking',ab:'FIN',c:'#c9b8a6',d:'Dinheiro no painel e banco, ranking',soon:'DINHEIRO PAINEL, Ranking'},
- {id:'rel',name:'Relatórios',ab:'REL',c:'#e0cdb8',d:'Resumos por organização, segmento e período',soon:'todas as anteriores'}];
-var IL_MODX=[{id:'minha',name:'Minha Área',ab:'EU',c:'#cfa99a',d:'Seu perfil, responsabilidades, tarefas e avisos'},{id:'func',name:'Funcionários',ab:'FUN',c:'#d6b49c',d:'Equipe do ilegal: cargos, status, perfis e carreira'},{id:'hier',name:'Hierarquia',ab:'HIE',c:'#bfb2a8',d:'Organograma do CLEVEL ao HI'},{id:'mobl',name:'Minhas Obrigações',ab:'OBR',c:'#dcc7a1',d:'Obrigações do seu cargo e individuais, com comprovação'},{id:'mtar',name:'Minhas Tarefas',ab:'TAR',c:'#b9b3a5',d:'Tudo o que está atribuído a você, com prazos'},{id:'cargos',name:'Cargos e Funções',ab:'CRG',c:'#c8b6bd',d:'Funções, responsabilidades e obrigações de cada cargo'},{id:'oblig',name:'Controle de Obrigações',ab:'CTL',c:'#d1bfae',d:'Cumprimento das obrigações da equipe'},{id:'desemp',name:'Desempenho',ab:'DES',c:'#b8aa9c',d:'Entregas e obrigações por funcionário e período'},{id:'quadros',name:'Quadros de Tarefas',ab:'QDR',c:'#cdb7a3',d:'Vários quadros estilo Trello para as demandas da equipe'},{id:'calendario',name:'Calendário de Entregas',ab:'CAL',c:'#d8c3b0',d:'Prazos de tarefas e obrigações no mês'},{id:'perm',name:'Cargos e Permissões',ab:'PER',c:'#c9b8a6',d:'Defina o que cada cargo pode ver e fazer'},{id:'logs',name:'Logs e Auditoria',ab:'LOG',c:'#e0cdb8',d:'Registro de todas as alterações importantes'}];
+ {id:'org',name:'Organizações',ab:'ORG',c:'#9FB4C3',d:'Facções, vagas, Zero e lideranças'},
+ {id:'qg',name:'QGs e CDS',ab:'CDS',c:'#8EA6B8',d:'QGs, fotos e coordenadas'},
+ {id:'itens',name:'Itens e Craft',ab:'ITM',c:'#B4C3CE',d:'Catálogo, receitas, materiais e armas'},
+ {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#A3B8C7',d:'Preços, custos, margens e ações'},
+ {id:'vip',name:'VIPs e Benefícios',ab:'VIP',c:'#93ABBD',d:'VIP ativo, rádio personalizada, baú, craft, feirão e vencimentos'},
+ {id:'hist',name:'Histórico (Entradas/Saídas)',ab:'HIS',c:'#BCC8D1',d:'Ocupações e trocas de liderança'},
+ {id:'metas',name:'Metas e Monitoramento',ab:'MET',c:'#9FB4C3',d:'Jogadores online por facção, dia e horário, mês a mês'},
+ {id:'fin',name:'Financeiro e Ranking',ab:'FIN',c:'#8EA6B8',d:'Dinheiro no painel e banco, ranking',soon:'DINHEIRO PAINEL, Ranking'},
+ {id:'rel',name:'Relatórios',ab:'REL',c:'#B4C3CE',d:'Resumos por organização, segmento e período',soon:'todas as anteriores'}];
+var IL_MODX=[{id:'minha',name:'Minha Área',ab:'EU',c:'#A3B8C7',d:'Seu perfil, responsabilidades, tarefas e avisos'},{id:'func',name:'Funcionários',ab:'FUN',c:'#93ABBD',d:'Equipe do ilegal: cargos, status, perfis e carreira'},{id:'hier',name:'Hierarquia',ab:'HIE',c:'#BCC8D1',d:'Organograma do CLEVEL ao HI'},{id:'mobl',name:'Minhas Obrigações',ab:'OBR',c:'#9FB4C3',d:'Obrigações do seu cargo e individuais, com comprovação'},{id:'mtar',name:'Minhas Tarefas',ab:'TAR',c:'#8EA6B8',d:'Tudo o que está atribuído a você, com prazos'},{id:'cargos',name:'Cargos e Funções',ab:'CRG',c:'#B4C3CE',d:'Funções, responsabilidades e obrigações de cada cargo'},{id:'oblig',name:'Controle de Obrigações',ab:'CTL',c:'#A3B8C7',d:'Cumprimento das obrigações da equipe'},{id:'desemp',name:'Desempenho',ab:'DES',c:'#93ABBD',d:'Entregas e obrigações por funcionário e período'},{id:'quadros',name:'Quadros de Tarefas',ab:'QDR',c:'#BCC8D1',d:'Vários quadros estilo Trello para as demandas da equipe'},{id:'calendario',name:'Calendário de Entregas',ab:'CAL',c:'#9FB4C3',d:'Prazos de tarefas e obrigações no mês'},{id:'perm',name:'Cargos e Permissões',ab:'PER',c:'#8EA6B8',d:'Defina o que cada cargo pode ver e fazer'},{id:'logs',name:'Logs e Auditoria',ab:'LOG',c:'#B4C3CE',d:'Registro de todas as alterações importantes'}];
 var IL_MOD=Object.fromEntries([...IL_MODS,...IL_MODX].map(m=>[m.id,m]));
-var IL_ST=[{id:'ativa',name:'Ativa',c:'#cfa99a'},{id:'disponivel',name:'Disponível',c:'#d6b49c'},{id:'reservada',name:'Reservada',c:'#bfb2a8'},{id:'transicao',name:'Em transição',c:'#dcc7a1'},{id:'suspensa',name:'Suspensa',c:'#b9b3a5'}];
+var IL_ST=[{id:'ativa',name:'Ativa',c:'#A3B8C7'},{id:'disponivel',name:'Disponível',c:'#93ABBD'},{id:'reservada',name:'Reservada',c:'#BCC8D1'},{id:'transicao',name:'Em transição',c:'#9FB4C3'},{id:'suspensa',name:'Suspensa',c:'#8EA6B8'}];
 var IL_STM=Object.fromEntries(IL_ST.map(s=>[s.id,s]));
 var IL_SEGN={armas:'Armas',municao:'Munição',lavagem:'Lavagem',drogas:'Drogas',contrabando:'Contrabando',gueto:'Gueto',desmanche:'Desmanche',mercadooculto:'Mercado Oculto',medicoilegal:'Médico Ilegal'};
 var IL_PT=['Local','Craft','Farm','Armazém','Baú','Baú extra','Pneus (Microondas)','Início drogas/desmanche/lavagem','Lavagem +18','Academia','Barbearia','Tattoo','Telão (Hall)','Loja de roupas','Preset','Shopping','Garagem pessoal','Garagem veículos fac','Outro'];
@@ -1964,7 +1997,7 @@ function ilSide(){
   const me=ilPeople().find(p=>p.key===k);const myOcc=me?ilOccsFor(k,0).filter(o=>!['cumprida','aguardando'].includes(o.st)).length:0;const myT=me?[...S.tasks.values()].filter(t=>t.status!=='feito'&&ilIsMine(t,me)).length:0;
   const dem=['quadros','calendario'].filter(ilSee).map(id=>IL_MOD[id]);
   const adm=['perm','logs'].filter(ilSee).map(id=>IL_MOD[id]);
-  el.innerHTML=`<button class="side-item" data-ilhome="1" aria-pressed="${!cur&&S.cat==='all'&&S.area==='all'&&!S.ilBoard}"><span class="aic" style="background:#c9ced6">ALL</span>Início<span class="n tnum">${all.length}</span></button>`+
+  el.innerHTML=`<button class="side-item" data-ilhome="1" aria-pressed="${!cur&&S.cat==='all'&&S.area==='all'&&!S.ilBoard}"><span class="aic" style="background:#43C4E5">ALL</span>Início<span class="n tnum">${all.length}</span></button>`+
    `<h4 class="il-h">Área individual</h4>`+it({...IL_MOD.minha,n:unread||null})+it({...IL_MOD.mobl,n:myOcc||null})+it({...IL_MOD.mtar,n:myT||null})+
    `<h4 class="il-h">Gestão do Ilegal</h4>`+IL_MODS.filter(m=>ilSee(m.id)).map(m=>it({...m,n:ilCount(m.id)})).join('')+
    (typeof WP_MODS!=='undefined'&&ilCanP('w_plan','view')?`<h4 class="il-h">Planejamento de Wipe</h4>`+WP_MODS.map(it).join(''):'')+
@@ -1999,7 +2032,7 @@ function renderOverview(){
   const events=all.flatMap(t=>(t.history||[]).map(h=>({...h,t}))).sort((a,b)=>b.at-a.at).slice(0,6);
   $('#view').innerHTML=`
   <div class="il-top">
-    ${card('#c9ced6','Organizações',orgPct,orgs.length?`${act.length} de ${orgs.length} vagas ativas${trans?` • ${trans} em transição`:''}`:'Nenhuma organização cadastrada ainda','data-ilmod="org"')}
+    ${card('#43C4E5','Organizações',orgPct,orgs.length?`${act.length} de ${orgs.length} vagas ativas${trans?` • ${trans} em transição`:''}`:'Nenhuma organização cadastrada ainda','data-ilmod="org"')}
     ${card('#6d8bff','Tarefas do Ilegal',avg,`${all.length} tarefas • desenvolvimento, ajustes e implantações`,'data-ilview="board"')}
     ${card('#22c55e','QGs e CDS',qgPct,qgs.length?`${qgs.length} QGs • ${pts} pontos cadastrados • ${qgOk} com CDS completas`:'Nenhum QG cadastrado ainda','data-ilmod="qg"')}
   </div>
@@ -2649,7 +2682,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ilvflt],[d
   ilPut('orgs',id,next).then(()=>ilAudit('orgs',id,'vip',{},`Benefício vencido marcado como regularizado (${type})`)).then(()=>{toast('Marcado como regularizado');render()}).catch(er=>toast('Não foi possível salvar: '+(er.message||er)))},true);
 
 /* ---------- Metas e Monitoramento: novo layout ---------- */
-var IL_SEGC={'Armas':'#4f8cff','Munição':'#c9ced6','Contrabando':'#a78bfa','Drogas':'#f0527e','Desmanche':'#22c55e','Lavagem':'#f2b01e','Mercado Oculto':'#fb7a2c','Médico Ilegal':'#14b8a6','Gueto':'#8e96bd'};
+var IL_SEGC={'Armas':'#4f8cff','Munição':'#43C4E5','Contrabando':'#a78bfa','Drogas':'#f0527e','Desmanche':'#22c55e','Lavagem':'#f2b01e','Mercado Oculto':'#fb7a2c','Médico Ilegal':'#14b8a6','Gueto':'#8e96bd'};
 var IL_NEAR=0.8; /* "próxima da meta": média a partir de 80% da meta mínima */
 function ilPrevPer(ym){const pers=[...IL.periods.keys()].sort();const i=pers.indexOf(ym);return i>0?pers[i-1]:null}
 function ilVals(doc,days){if(!doc)return[];const out=[];for(const [d,h] of Object.entries(doc.days||{})){if(days&&!days.has(d))continue;for(const v of Object.values(h))if(typeof v==='number')out.push(v)}return out}
@@ -2691,7 +2724,7 @@ function ilMetPage(m){
   const kc=(c,ic,t,v,d,extra)=>`<div class="il-kpi" style="--c:${c}"><div class="ic">${ic}</div><div style="flex:1"><small>${t}</small><b class="tnum">${v}</b></div>${d||''}${extra||''}</div>`;
   const I=p=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const kp=`<div class="il-kpis il-k4">${kc('#5b8def',I('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .3 5.5 2.7 5.5 5.8"/>'),'Facções monitoradas',k.mon,pk&&pk.mon?ilDelta(k.mon,pk.mon,'n',true):'')}
-   ${kc('#c9ced6',I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),'Média geral',k.avg==null?'—':k.avg.toLocaleString('pt-BR'),pk&&pk.avg!=null?ilDelta(k.avg,pk.avg,'n',true):'')}
+   ${kc('#43C4E5',I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),'Média geral',k.avg==null?'—':k.avg.toLocaleString('pt-BR'),pk&&pk.avg!=null?ilDelta(k.avg,pk.avg,'n',true):'')}
    ${kc('#f0525b',I('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'),'Abaixo da meta',k.below,pk&&pk.mon?ilDelta(k.below,pk.below,'n',false):'')}
    ${kc('#14b8a6',I('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),'Leituras realizadas',k.reads.toLocaleString('pt-BR'),pk&&pk.reads?ilDelta(k.reads,pk.reads,'pct',true):'')}</div>`;
   const mode=IL.mChart||'semana';
@@ -2750,7 +2783,7 @@ function ilMetDetail(code){const ym=IL.mPer;const r=ilOrgStats(ym).find(x=>x.cod
    <div class="il-sec"><h3>Leituras por horário</h3><div class="il-tw"><table class="il-tbl il-met"><thead><tr><th>Dia</th>${hours.map(h=>`<th class="tnum">${h}</th>`).join('')}<th>Média</th></tr></thead><tbody>${days.filter(d=>doc?.days?.[d]).map(d=>{const x=doc.days[d];return `<tr><td>${ilFmtD(d)}${ilCan('metas')?` <button class="btn sm ghost" data-ilmday="${esc(code)}|${d}" title="Corrigir">✎</button>`:''}</td>${hours.map(h=>`<td class="tnum">${x[h]??'<span class="il-muted" title="Sem leitura">·</span>'}</td>`).join('')}<td class="tnum" style="font-weight:700">${ilAvg(Object.values(x))}</td></tr>`}).join('')||`<tr><td colspan="${hours.length+2}" class="il-muted">Sem leituras neste mês.</td></tr>`}</tbody></table></div>
    ${missing.length?`<p class="il-muted" style="font-size:12.5px">Dias sem leitura até hoje: ${missing.map(d=>d.slice(8)).join(', ')}.</p>`:''}</div>
    <div class="il-sec"><h3>Metas — histórico de cumprimento</h3><div class="il-tl">${hist.map(h=>`<div class="it" style="--c:${h.s.c}"><b>${ilPerLabel(h.p)}</b> · média ${h.a??'—'} · ${h.s.n}</div>`).join('')||'<span class="il-muted">Sem histórico.</span>'}</div></div>
-   <div class="il-sec"><h3>Observações da fiscalização</h3><div class="il-tl">${notes.map(n=>`<div class="it" style="--c:#c9ced6">${esc(n.note)}<br><small>${new Date(n.at).toLocaleString('pt-BR')} · ${esc(n.by?.nick||'—')}</small></div>`).join('')||'<span class="il-muted">Nenhuma observação.</span>'}</div>
+   <div class="il-sec"><h3>Observações da fiscalização</h3><div class="il-tl">${notes.map(n=>`<div class="it" style="--c:#43C4E5">${esc(n.note)}<br><small>${new Date(n.at).toLocaleString('pt-BR')} · ${esc(n.by?.nick||'—')}</small></div>`).join('')||'<span class="il-muted">Nenhuma observação.</span>'}</div>
    ${S.canWrite?`<div style="display:flex;gap:8px;margin-top:8px"><input id="ilMNote" placeholder="Nova observação…" style="flex:1;background:var(--bg);border:1px solid var(--line-2);border-radius:8px;padding:8px;color:var(--fg);font:inherit"><button class="btn sm primary" data-ilmnote="${esc(code)}">Registrar</button></div>`:''}</div>
    ${o?`<button class="btn" data-il="org:${esc(o.id)}">Abrir ficha da organização</button>`:''}</div></div>`}
 async function ilExportMet(){const ym=IL.mPer;const rows=ilSortRows(ilFiltRows(ym));
@@ -2761,7 +2794,7 @@ async function ilExportMet(){const ym=IL.mPer;const rows=ilSortRows(ilFiltRows(y
 
 /* ================= Hierarquia, permissões, equipe e Minha Área ================= */
 var IL_ROLES_DEF=[
- {id:'clevel',lvl:8,tag:'CLEVEL',name:'CLEVEL',color:'#c9ced6',desc:'Diretoria da Oasis. Autoridade administrativa máxima.',resp:['Acesso a todas as áreas do painel','Gerenciamento completo da equipe, da hierarquia e das permissões','Aprovação de mudanças estruturais','Promoções, rebaixamentos e desligamentos','Supervisão de toda a operação']},
+ {id:'clevel',lvl:8,tag:'CLEVEL',name:'CLEVEL',color:'#43C4E5',desc:'Diretoria da Oasis. Autoridade administrativa máxima.',resp:['Acesso a todas as áreas do painel','Gerenciamento completo da equipe, da hierarquia e das permissões','Aprovação de mudanças estruturais','Promoções, rebaixamentos e desligamentos','Supervisão de toda a operação']},
  {id:'ig',lvl:7,tag:'IG',name:'Responsavel Geral',color:'#22c55e',desc:'Gerenciamento geral do ilegal.',resp:['Gerenciamento geral do ilegal','Definição de estratégias e diretrizes','Gerenciamento da equipe operacional','Gerenciamento das permissões dos cargos inferiores','Distribuição de responsabilidades','Acompanhamento da economia do ilegal','Avaliação dos membros da equipe','Supervisão de projetos e demandas','Apresentação de resultados ao CLEVEL']},
  {id:'im',lvl:6,tag:'IM',name:'Ilegal Manager',color:'#4f8cff',desc:'Gerenciamento operacional do ilegal.',resp:['Gerenciamento operacional do ilegal','Acompanhamento dos responsáveis','Distribuição de demandas','Monitoramento de metas e resultados','Organização de reuniões e alinhamentos','Acompanhamento dos projetos','Apresentação de resultados ao IG']},
  {id:'ri',lvl:5,tag:'RI',name:'Resp Ilegal',color:'#14b8a6',desc:'Acompanhamento das organizações.',resp:['Acompanhamento das organizações','Monitoramento das atividades do ilegal','Identificação de problemas operacionais','Acompanhamento das demandas das organizações','Supervisão dos moderadores e assistentes','Monitoramento das metas']},
@@ -2800,7 +2833,7 @@ function ilDefPerms(id){const p={};const set=(ids,acts)=>ids.forEach(i=>{const a
   else if(id==='ai'){set(['org','qg','hist','metas'],['view']);set(['org','metas'],['edit']);set(['tarefas'],['create','edit'])}
   else{set(['org','metas'],['view']);set(['tarefas'],['create'])}
   return p}
-var IL_STF=[['ativo','Ativo','#22c55e'],['exp','Em experiência','#c9ced6'],['afastado','Afastado','#f2b01e'],['inativo','Inativo','#8e96bd'],['desligado','Desligado','#f0525b']];
+var IL_STF=[['ativo','Ativo','#22c55e'],['exp','Em experiência','#43C4E5'],['afastado','Afastado','#f2b01e'],['inativo','Inativo','#8e96bd'],['desligado','Desligado','#f0525b']];
 function ilStfSt(k){const s=IL_STF.find(x=>x[0]===k)||IL_STF[0];return `<span class="il-st" style="--c:${s[2]}">${s[1]}</span>`}
 function ilRole(id){return IL.roles.get(id)||IL_ROLES_DEF.find(r=>r.id===id)||null}
 function ilRolesSorted(){const ids=new Set([...IL_ROLES_DEF.map(r=>r.id),...IL.roles.keys()]);return [...ids].map(ilRole).filter(Boolean).sort((a,b)=>b.lvl-a.lvl)}
@@ -2848,7 +2881,7 @@ function ilPermPage(m){
    <div class="il-tw"><table class="il-tbl il-perm"><thead><tr><th>Área</th>${IL_ACTS.map(([,n])=>`<th class="c">${n}</th>`).join('')}<th class="c">Atalhos</th></tr></thead><tbody>${groups.map(g=>{const rr=rows(g);return rr?`<tr class="il-grp"><td colspan="${IL_ACTS.length+2}">${g}</td></tr>${rr}`:''}).join('')}
     <tr class="il-grp"><td colspan="${IL_ACTS.length+2}">Administração (fixo)</td></tr><tr><td><b>Cargos e Permissões</b></td><td colspan="${IL_ACTS.length+1}" class="il-muted">Somente CLEVEL e IG. Não pode ser liberado para outros cargos.</td></tr></tbody></table></div>
    <p class="il-muted" style="font-size:12.5px">Áreas novas entram bloqueadas para os cargos operacionais até serem liberadas aqui. As mudanças valem na hora para quem está conectado.</p>`
-  :tab==='cargo'?ilRoleForm(r,ed):`<div class="il-tl">${hist.map(h=>`<div class="it" style="--c:#c9ced6"><small>${new Date(h.at).toLocaleString('pt-BR')} · ${esc(h.by?.nick||'—')}</small><br>${esc(h.note||'')}</div>`).join('')||'<div class="il-muted">Sem alterações registradas.</div>'}</div>`}
+  :tab==='cargo'?ilRoleForm(r,ed):`<div class="il-tl">${hist.map(h=>`<div class="it" style="--c:#43C4E5"><small>${new Date(h.at).toLocaleString('pt-BR')} · ${esc(h.by?.nick||'—')}</small><br>${esc(h.note||'')}</div>`).join('')||'<div class="il-muted">Sem alterações registradas.</div>'}</div>`}
   </div></div></div>`}
 function ilRoleForm(r,ed){const dis=ed||ilMyRank()==='clevel'?'':'disabled';const lines=a=>esc((a||[]).join('\n'));
   return `<form id="ilRoleF" class="il-form" data-role="${r.id}"><label>Nome<input name="name" value="${esc(r.name)}" ${dis}></label><label>Tag<input name="tag" value="${esc(r.tag)}" ${r.id==='clevel'?'disabled':dis}></label><label>Cor<input name="color" type="color" value="${esc(r.color)}" ${dis}></label>
@@ -2895,7 +2928,7 @@ function ilPersonModal(k){const p=ilPeople().find(x=>x.key===k);if(!p)return '';
   else if(tab==='tarefas')body=tasks.length?tasks.map(t=>`<button class="il-link" data-iltask="${t.id}"><span class="il-st" style="--c:${ST[t.status].c}">${ST[t.status].short}</span>#${t.num} ${esc(t.title)}${t.due?` <span class="il-muted">· prazo ${ilFmtD(t.due)}</span>`:''}</button>`).join(' '):'<div class="il-muted">Nenhuma tarefa atribuída.</div>';
   else if(tab==='desemp'){const n=s=>tasks.filter(t=>t.status===s).length;const done=tasks.filter(t=>t.status==='feito');const late=tasks.filter(t=>t.status!=='feito'&&t.due&&t.due<todayISO());
     body=`<div class="il-mini"><span>Atribuídas<b>${tasks.length}</b></span><span>Concluídas<b style="color:var(--ok)">${done.length}</b></span><span>Em andamento<b>${n('dev')}</b></span><span>Em testes<b>${n('teste')}</b></span><span>Pendentes<b>${n('backlog')}</b></span><span>Atrasadas<b style="color:${late.length?'var(--bad)':'inherit'}">${late.length}</b></span></div><p class="il-muted" style="font-size:12.5px">Indicadores de apoio — não substituem a avaliação da gestão.</p>`}
-  else if(tab==='hist'){const c=(p.s.career||[]).slice().sort((a,b)=>b.at-a.at);body=`<div class="il-tl">${c.map(x=>`<div class="it" style="--c:${x.type==='promo'?'#22c55e':x.type==='rebaix'||x.type==='deslig'?'#f0525b':'#c9ced6'}"><b>${{entrada:'Entrada',promo:'Promoção',rebaix:'Rebaixamento',status:'Mudança de status',deslig:'Desligamento',dept:'Mudança de departamento',cargo:'Cargo definido'}[x.type]||x.type}</b>${x.from||x.to?` · ${x.from?esc(ilRole(x.from)?.tag||x.from)+' → ':''}${esc(ilRole(x.to)?.tag||x.to||'')}`:''}${x.st?` · ${esc((IL_STF.find(s=>s[0]===x.st)||[])[1]||x.st)}`:''}<br><small>${new Date(x.at).toLocaleString('pt-BR')} · ${esc(x.by?.nick||'—')}${x.reason?' · '+esc(x.reason):''}</small></div>`).join('')||'<div class="il-muted">Sem registros.</div>'}</div>`}
+  else if(tab==='hist'){const c=(p.s.career||[]).slice().sort((a,b)=>b.at-a.at);body=`<div class="il-tl">${c.map(x=>`<div class="it" style="--c:${x.type==='promo'?'#22c55e':x.type==='rebaix'||x.type==='deslig'?'#f0525b':'#43C4E5'}"><b>${{entrada:'Entrada',promo:'Promoção',rebaix:'Rebaixamento',status:'Mudança de status',deslig:'Desligamento',dept:'Mudança de departamento',cargo:'Cargo definido'}[x.type]||x.type}</b>${x.from||x.to?` · ${x.from?esc(ilRole(x.from)?.tag||x.from)+' → ':''}${esc(ilRole(x.to)?.tag||x.to||'')}`:''}${x.st?` · ${esc((IL_STF.find(s=>s[0]===x.st)||[])[1]||x.st)}`:''}<br><small>${new Date(x.at).toLocaleString('pt-BR')} · ${esc(x.by?.nick||'—')}${x.reason?' · '+esc(x.reason):''}</small></div>`).join('')||'<div class="il-muted">Sem registros.</div>'}</div>`}
   else if(tab==='aval'){const ev=(p.s.evals||[]).slice().sort((a,b)=>b.at-a.at);body=`${ev.map(e=>`<div class="il-sub"><b>${new Date(e.at).toLocaleDateString('pt-BR')}</b> · ${esc(e.by?.nick||'')} ${e.shared?'<span class="il-st" style="--c:#22c55e">compartilhada</span>':'<span class="il-st" style="--c:#8e96bd">privada</span>'}${e.pos?`<div><small class="il-muted">Pontos positivos</small><br>${esc(e.pos)}</div>`:''}${e.neg?`<div><small class="il-muted">Pontos de melhoria</small><br>${esc(e.neg)}</div>`:''}${e.goals?`<div><small class="il-muted">Metas / orientações</small><br>${esc(e.goals)}</div>`:''}${e.next?`<small class="il-muted">Próxima avaliação: ${ilFmtD(e.next)}</small>`:''}</div>`).join('')||'<div class="il-muted">Nenhuma avaliação.</div>'}
     ${ilCanP('aval','create')?`<form id="ilEvalF" class="il-form" data-k="${esc(k)}" style="margin-top:12px"><label class="w3">Pontos positivos<textarea name="pos"></textarea></label><label class="w3">Pontos de melhoria<textarea name="neg"></textarea></label><label class="w3">Orientações e metas individuais<textarea name="goals"></textarea></label><label>Próxima avaliação<input type="date" name="next"></label><label class="switch" style="flex-direction:row;align-self:end"><input type="checkbox" name="shared"> Compartilhar com o funcionário</label><div class="w3"><button class="btn primary">Registrar avaliação</button></div></form>`:''}`}
   else if(tab==='obs'){const ob=(p.s.notes||[]).slice().sort((a,b)=>b.at-a.at);body=`<div class="il-tl">${ob.map(n=>`<div class="it" style="--c:#f2b01e">${esc(n.text)}<br><small>${new Date(n.at).toLocaleString('pt-BR')} · ${esc(n.by?.nick||'')}</small></div>`).join('')||'<div class="il-muted">Nenhuma observação privada.</div>'}</div>${ilCanP('aval','create')?`<div class="il-addrow"><input id="ilPNote" placeholder="Observação administrativa privada…" style="flex:1"><button class="btn sm primary" data-ilpnote="${esc(k)}">Registrar</button></div>`:''}`}
@@ -2947,7 +2980,7 @@ function ilMinhaPage(m){const p=ilAsPerson();const k=p?.key;const adm=!!(p&&IL.a
     <div class="il-card"><h3 class="il-h3">Obrigações deste período <button class="btn sm ghost" data-ilmod="mobl">ver todas</button></h3>${occ.map(o=>`<div class="il-li"><span>${esc(o.ob.title)}</span> <small class="il-muted">prazo ${ilFmtD(o.per.end)}</small> ${ilOSt(o.st)}</div>`).join('')||'<div class="il-muted">Nenhuma obrigação.</div>'}
     <h3 class="il-h3" style="margin-top:14px">Avisos e notificações</h3>${notes.map(n=>`<div class="il-li"><span>${n.read?'':'● '}${esc(n.text)}</span> <small class="il-muted">${fmtWhen(n.at)}</small></div>`).join('')||'<div class="il-muted">Nada novo.</div>'}</div></div>
    <div class="il-card" style="margin-top:14px"><h3 class="il-h3">Minhas tarefas ${late.length?`<span class="il-st" style="--c:#f0525b">${late.length} atrasada${late.length>1?'s':''}</span>`:''}</h3><div class="il-kan">${grp.map(([s,n])=>{const ts=tasks.filter(t=>t.status===s);return `<div><h4>${n} <span class="il-muted">${ts.length}</span></h4>${ts.map(t=>`<button class="il-link" data-iltask="${t.id}" style="display:flex;width:100%">#${t.num} ${esc(t.title)}${t.due?` <span class="il-muted" style="margin-left:auto">${ilFmtD(t.due)}</span>`:''}</button>`).join('')||'<span class="il-muted" style="font-size:13px">—</span>'}</div>`}).join('')}</div><small class="il-muted">As tarefas são as mesmas do Quadro — qualquer mudança aparece nos dois lugares.</small></div>
-   <div class="il-two" style="margin-top:14px"><div class="il-card"><h3 class="il-h3">Meu histórico</h3><div class="il-tl">${career.map(x=>`<div class="it" style="--c:#c9ced6">${esc({entrada:'Entrada',promo:'Promoção',rebaix:'Rebaixamento',status:'Mudança de status',deslig:'Desligamento',cargo:'Cargo definido'}[x.type]||x.type)} ${x.to?'· '+esc(ilRole(x.to)?.tag||''):''}<br><small>${new Date(x.at).toLocaleDateString('pt-BR')}</small></div>`).join('')||'<span class="il-muted">Sem registros.</span>'}</div></div>
+   <div class="il-two" style="margin-top:14px"><div class="il-card"><h3 class="il-h3">Meu histórico</h3><div class="il-tl">${career.map(x=>`<div class="it" style="--c:#43C4E5">${esc({entrada:'Entrada',promo:'Promoção',rebaix:'Rebaixamento',status:'Mudança de status',deslig:'Desligamento',cargo:'Cargo definido'}[x.type]||x.type)} ${x.to?'· '+esc(ilRole(x.to)?.tag||''):''}<br><small>${new Date(x.at).toLocaleDateString('pt-BR')}</small></div>`).join('')||'<span class="il-muted">Sem registros.</span>'}</div></div>
     <div class="il-card"><h3 class="il-h3">Feedbacks da gestão</h3>${evs.map(e=>`<div class="il-sub"><b>${new Date(e.at).toLocaleDateString('pt-BR')}</b>${e.pos?`<div>✓ ${esc(e.pos)}</div>`:''}${e.neg?`<div>→ ${esc(e.neg)}</div>`:''}${e.goals?`<div>◎ ${esc(e.goals)}</div>`:''}</div>`).join('')||'<span class="il-muted">Nenhum feedback compartilhado.</span>'}</div></div></div>`}
 
 /* ---------- Logs ---------- */
@@ -2962,7 +2995,7 @@ async function ilNotify(to,kind,text,go){try{await ilPut('notifs',ilNewId('n'),{
 
 /* ================= Obrigações, área do funcionário, quadros, calendário, desempenho ================= */
 var IL_FREQ=[['diaria','Diária'],['semanal','Semanal'],['quinzenal','Quinzenal'],['mensal','Mensal'],['custom','Personalizada']];
-var IL_OST={pendente:['Pendente','#8e96bd'],andamento:['Em andamento','#c9ced6'],aguardando:['Aguardando aprovação','#a78bfa'],cumprida:['Cumprida','#22c55e'],atrasada:['Atrasada','#f0525b'],correcao:['Correção solicitada','#f2b01e'],nao:['Não cumprida','#f0525b']};
+var IL_OST={pendente:['Pendente','#8e96bd'],andamento:['Em andamento','#43C4E5'],aguardando:['Aguardando aprovação','#a78bfa'],cumprida:['Cumprida','#22c55e'],atrasada:['Atrasada','#f0525b'],correcao:['Correção solicitada','#f2b01e'],nao:['Não cumprida','#f0525b']};
 function ilOSt(k){const s=IL_OST[k]||IL_OST.pendente;return `<span class="il-st" style="--c:${s[1]}">${s[0]}</span>`}
 function ilAddD(iso,n){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function ilDiffD(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5)}
@@ -3059,7 +3092,7 @@ function ilDesempPage(m){const k=IL.dpK||'mes';const [a,b]=ilRange(k);const ppl=
 
 /* ---- Quadros (vários) ---- */
 function ilBoardOk(bd){if(!bd)return false;const rk=ilMyRank();if(rk==='clevel'||rk==='ig')return true;if(!bd.private)return !(bd.roles||[]).length||(bd.roles||[]).includes(rk);const me=ilMyKey();return bd.owner===me||(bd.members||[]).includes(me)||(bd.roles||[]).includes(rk)}
-function ilBoards(){const g={id:'geral',name:'Gestão Geral do Ilegal',desc:'Todas as tarefas que não estão em outro quadro',color:'#c9ced6',fixed:true};return [g,...[...IL.boards.values()].filter(b=>b.status!=='arquivado'&&ilBoardOk(b))]}
+function ilBoards(){const g={id:'geral',name:'Gestão Geral do Ilegal',desc:'Todas as tarefas que não estão em outro quadro',color:'#43C4E5',fixed:true};return [g,...[...IL.boards.values()].filter(b=>b.status!=='arquivado'&&ilBoardOk(b))]}
 function ilQuadrosPage(m){const bs=ilBoards();const arch=[...IL.boards.values()].filter(b=>b.status==='arquivado');const can=ilCanP('quadros','create');
   return `<div class="il-page">${ilHead(m,can?`<button class="btn primary" data-ilbdnew="1">+ Novo quadro</button>`:'')}${IL.bdEdit!==undefined&&IL.bdEdit!==null?ilBoardForm():''}
    <div class="il-pcards">${bs.map(b=>{const ts=[...S.tasks.values()].filter(t=>(t.board||'geral')===b.id&&isVis(t.area));const open=ts.filter(t=>t.status!=='feito').length;
@@ -3082,7 +3115,7 @@ function ilCalPage(m){const ym=IL.calM||todayISO().slice(0,7);const days=ilMonth
   const [y,mo]=ym.split('-').map(Number);const prev=mo===1?`${y-1}-12`:`${y}-${String(mo-1).padStart(2,'0')}`,next=mo===12?`${y+1}-01`:`${y}-${String(mo+1).padStart(2,'0')}`;
   return `<div class="il-page">${ilHead(m)}<div class="il-flt"><button class="btn ghost" data-ilcal="${prev}">‹</button><b style="align-self:center;font-size:17px;min-width:150px;text-align:center">${ilPerLabel(ym)}</b><button class="btn ghost" data-ilcal="${next}">›</button><button class="btn ghost" data-ilcal="${todayISO().slice(0,7)}">Hoje</button><label class="switch" style="align-self:center"><input type="checkbox" id="ilCalMine" ${mine?'checked':''}> Só as minhas</label></div>
    <div class="il-cal">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<div class="il-calh">${d}</div>`).join('')}${'<div></div>'.repeat(first)}${days.map(d=>{const dt=ts.filter(t=>t.due===d);const do_=occ.filter(o=>o.per.end===d);
-    return `<div class="il-cald ${d===todayISO()?'today':''}"><span class="n">${+d.slice(8)}</span>${dt.map(t=>`<button class="il-ce" data-iltask="${t.id}" style="--c:${t.status==='feito'?'#22c55e':t.due<todayISO()?'#f0525b':(AREA[t.area]||{}).c||'#c9ced6'}" title="${esc(t.title)}">#${t.num} ${esc(t.title)}</button>`).join('')}${do_.slice(0,4).map(o=>`<div class="il-ce ob" style="--c:${(IL_OST[o.st]||[])[1]}" title="${esc(o.ob.title+' — '+ilPersonName(o.pk))}">◎ ${esc(o.ob.title)}${ppl.length>1?' · '+esc(ilPersonName(o.pk)):''}</div>`).join('')}${do_.length>4?`<small class="il-muted">+${do_.length-4} obrigações</small>`:''}</div>`}).join('')}</div>
+    return `<div class="il-cald ${d===todayISO()?'today':''}"><span class="n">${+d.slice(8)}</span>${dt.map(t=>`<button class="il-ce" data-iltask="${t.id}" style="--c:${t.status==='feito'?'#22c55e':t.due<todayISO()?'#f0525b':(AREA[t.area]||{}).c||'#43C4E5'}" title="${esc(t.title)}">#${t.num} ${esc(t.title)}</button>`).join('')}${do_.slice(0,4).map(o=>`<div class="il-ce ob" style="--c:${(IL_OST[o.st]||[])[1]}" title="${esc(o.ob.title+' — '+ilPersonName(o.pk))}">◎ ${esc(o.ob.title)}${ppl.length>1?' · '+esc(ilPersonName(o.pk)):''}</div>`).join('')}${do_.length>4?`<small class="il-muted">+${do_.length-4} obrigações</small>`:''}</div>`}).join('')}</div>
    <p class="il-muted" style="font-size:12.5px">Tarefas pelo prazo de entrega (vermelho = atrasada, verde = concluída) e obrigações pelo prazo de cada período (◎).</p></div>`}
 
 /* ---- aprovação de tarefas (no detalhe da tarefa) ---- */
@@ -3274,15 +3307,15 @@ async function ilExportAll(){if(IL.exporting)return;IL.exporting=true;ilModalRen
 /* ================= PLANEJAMENTO DE WIPE ================= */
 function wpQS(s){return [...document.querySelectorAll(s)]}
 var WP_MODS=[
- {id:'wpvis',name:'Visão Geral',ab:'VGW',c:'#c8b6bd',d:'Resumo do planejamento do wipe'},
- {id:'wpmet',name:'Métricas e Histórico',ab:'MHW',c:'#d1bfae',d:'Membros online por organização e mês, com origem e observações'},
- {id:'wprank',name:'Ranking de Prioridade',ab:'RNK',c:'#b8aa9c',d:'Classificação automática e final pelas métricas ponderadas'},
- {id:'wpqg',name:'Catálogo de QGs',ab:'QGW',c:'#cdb7a3',d:'QGs da nova temporada, reservas e confirmações'},
- {id:'wpprod',name:'Distribuição de Produtos',ab:'PRD',c:'#d8c3b0',d:'Vagas por produto, reservas e lista de espera'},
- {id:'wporg',name:'Definição das Organizações',ab:'DEF',c:'#c9b8a6',d:'Ficha de planejamento, preferências e negociação'},
- {id:'wpfila',name:'Fila de Escolha',ab:'FIL',c:'#e0cdb8',d:'Ordem de atendimento pelo ranking final'},
- {id:'wpcfg',name:'Configurações do Wipe',ab:'CFG',c:'#cfa99a',d:'Períodos, pesos, desempate, temporadas e finalização'}];
-WP_MODS.push({id:'wps4',name:'Season 4',ab:'S4',c:'#d1bfae',d:'Facções da Season 4: contrato, segmentos, favela ou QG e entrega'});
+ {id:'wpvis',name:'Visão Geral',ab:'VGW',c:'#B4C3CE',d:'Resumo do planejamento do wipe'},
+ {id:'wpmet',name:'Métricas e Histórico',ab:'MHW',c:'#A3B8C7',d:'Membros online por organização e mês, com origem e observações'},
+ {id:'wprank',name:'Ranking de Prioridade',ab:'RNK',c:'#93ABBD',d:'Classificação automática e final pelas métricas ponderadas'},
+ {id:'wpqg',name:'Catálogo de QGs',ab:'QGW',c:'#BCC8D1',d:'QGs da nova temporada, reservas e confirmações'},
+ {id:'wpprod',name:'Distribuição de Produtos',ab:'PRD',c:'#9FB4C3',d:'Vagas por produto, reservas e lista de espera'},
+ {id:'wporg',name:'Definição das Organizações',ab:'DEF',c:'#8EA6B8',d:'Ficha de planejamento, preferências e negociação'},
+ {id:'wpfila',name:'Fila de Escolha',ab:'FIL',c:'#B4C3CE',d:'Ordem de atendimento pelo ranking final'},
+ {id:'wpcfg',name:'Configurações do Wipe',ab:'CFG',c:'#A3B8C7',d:'Períodos, pesos, desempate, temporadas e finalização'}];
+WP_MODS.push({id:'wps4',name:'Season 4',ab:'S4',c:'#A3B8C7',d:'Facções da Season 4: contrato, segmentos, favela ou QG e entrega'});
 WP_MODS.forEach(m=>{IL_MOD[m.id]=m});
 /* menu do Planejamento de Wipe: só Fila de Escolha e Season 4 (as demais subáreas continuam no código, ocultas) */
 var WP_ALL=WP_MODS;WP_MODS=['wpfila','wps4'].map(id=>WP_ALL.find(m=>m.id===id));
@@ -3514,7 +3547,7 @@ function wpFichaView(w,org,tab){const i=wpOrgInfo(org);const f=wpFicha(w,org)||{
   const dis=ed?'':'disabled';tab=tab||'ficha';const im=i.img?ilImgSrc(i.img):null;const myQg=qgs.find(q=>q.holder===org&&['reservado','confirmado','negociacao'].includes(q.state));
   return `<div class="il-box"><div class="il-bh">${im?`<img class="wp-logo" src="${esc(im)}" alt="">`:`<span class="wp-lg">${esc(i.code.slice(0,2))}</span>`}<div><h2>${esc(i.code)}${i.fac?' — '+esc(i.fac):''}</h2><small class="il-muted">#${s.pos||'—'} no ranking · pontuação ${wpN(s.score)}</small></div>${wpChip(WP_OST,f.status||'aguardando')}<span class="sp"></span><button class="btn ghost" data-ilclose="1">✕</button></div>
   <div class="il-bb"><div class="il-tabs">${[['ficha','Ficha'],['pts','Ranking e histórico'],['log','Andamento']].map(([k,n])=>`<button data-wptab="${org}|${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div>
-  ${tab==='pts'?wpDetail(w,org):tab==='log'?`<div class="il-tl">${[...(f.log||[])].reverse().map(l=>`<div class="it" style="--c:#c9a991"><small>${new Date(l.at).toLocaleString('pt-BR')} · ${esc(l.by?.nick||'—')}</small><br>${esc(l.t)}</div>`).join('')||'<div class="il-muted">Sem registros.</div>'}</div>${ed?`<div class="il-form" style="margin-top:10px"><label class="w3">Registrar andamento<textarea id="wpLogT" placeholder="Ex.: falei com o líder, retorna amanhã…"></textarea></label></div><div class="il-acts" style="margin-top:8px"><button class="btn primary" data-wplog="${esc(org)}">Registrar</button></div>`:''}`
+  ${tab==='pts'?wpDetail(w,org):tab==='log'?`<div class="il-tl">${[...(f.log||[])].reverse().map(l=>`<div class="it" style="--c:#43C4E5"><small>${new Date(l.at).toLocaleString('pt-BR')} · ${esc(l.by?.nick||'—')}</small><br>${esc(l.t)}</div>`).join('')||'<div class="il-muted">Sem registros.</div>'}</div>${ed?`<div class="il-form" style="margin-top:10px"><label class="w3">Registrar andamento<textarea id="wpLogT" placeholder="Ex.: falei com o líder, retorna amanhã…"></textarea></label></div><div class="il-acts" style="margin-top:8px"><button class="btn primary" data-wplog="${esc(org)}">Registrar</button></div>`:''}`
   :`<form id="wpFichaF" data-org="${esc(org)}">
    <div class="wp-kv"><span>Líder atual</span><b>${esc(i.leader||'—')} <small class="il-muted">ID ${esc(i.leaderId||'—')}</small></b><span>Produto / QG atual</span><b>${esc(i.seg)} · ${esc(i.qg||'—')}</b><span>Atividade</span><b>${wpSpark(s.vals||[],160,30)} ${wpTr(s.tr)}</b></div>
    <div class="il-form" style="margin-top:10px"><label>Status<select name="status" ${dis}>${WP_OST.map(o=>`<option value="${o[0]}" ${(f.status||'aguardando')===o[0]?'selected':''} ${o[0]==='confirmada'&&!wpCan('w_org','approve')?'disabled':''}>${o[1]}</option>`).join('')}</select></label>
@@ -3554,7 +3587,7 @@ function wpFilaInner(w){const {rk,cur,done}=wpQueue(w);const ed=!wpLocked(w)&&(w
   return `<div class="il-card wp-now">${c?`<small class="il-muted">Vez de escolher</small><div class="wp-nowb"><b class="tnum">#${c.qpos}</b><div><h3>${esc(wpOrgLbl(c.org))}</h3><small class="il-muted">Pontuação ${wpN(c.score)} · ${esc(wpOrgInfo(c.org).seg)}</small></div><span class="sp"></span>${wpChip(WP_OST,cf?.status||'aguardando')}
     <button class="btn" data-wpficha="${esc(c.org)}">Abrir ficha</button>${ed?`<button class="btn primary" data-wpnext="1">Próxima organização ➜</button>`:''}</div>`:'<b>Todas as organizações já escolheram.</b>'}</div>
   <div class="wp-g3">${grp('Aguardando atendimento',s=>(s.org===cur||!done(s.org))&&!['retorno'].includes(wpFicha(w,s.org)?.status),true)}${grp('Aguardando retorno',s=>wpFicha(w,s.org)?.status==='retorno')}${grp('Já escolheram',s=>done(s.org)&&wpFicha(w,s.org)?.status!=='confirmada')}${grp('Escolha confirmada',s=>wpFicha(w,s.org)?.status==='confirmada')}</div>
-  ${(()=>{const r=[...wpQRemoved(w)].filter(o=>IL.orgs.has(o)||wpFicha(w,o));return r.length?`<div class="il-card" style="margin-top:12px"><h3 class="il-h3">Fora desta fila <span class="il-muted tnum">${r.length}</span></h3>${r.map(o=>`<div class="wp-qi" data-wpficha="${esc(o)}">${esc(wpOrgLbl(o))}<span class="sp"></span>${mv?`<button class="btn sm ghost" data-wpqback="${esc(o)}">↩ Voltar para a fila</button>`:''}</div>`).join('')}</div>`:''})()}${mv?'<p class="il-muted" style="font-size:12.5px;margin:8px 0 0">Arraste ⋮⋮ ou use ↑ ↓ para mudar a ordem de atendimento. A ordem do ranking não muda. '+(w[wpQK()]&&w[wpQK()].order&&w[wpQK()].order.length?'<button class="btn sm ghost" data-wpqreset="1">Voltar à ordem do ranking</button>':'')+'</p>':''}${log.length?`<h3 class="il-h3">Histórico da fila</h3><div class="il-tl">${[...log].reverse().slice(0,40).map(l=>`<div class="it" style="--c:#c9a991"><small>${new Date(l.at).toLocaleString('pt-BR')} · ${esc(l.by?.nick||'—')}</small><br>${esc(l.t)}</div>`).join('')}</div>`:''}`}
+  ${(()=>{const r=[...wpQRemoved(w)].filter(o=>IL.orgs.has(o)||wpFicha(w,o));return r.length?`<div class="il-card" style="margin-top:12px"><h3 class="il-h3">Fora desta fila <span class="il-muted tnum">${r.length}</span></h3>${r.map(o=>`<div class="wp-qi" data-wpficha="${esc(o)}">${esc(wpOrgLbl(o))}<span class="sp"></span>${mv?`<button class="btn sm ghost" data-wpqback="${esc(o)}">↩ Voltar para a fila</button>`:''}</div>`).join('')}</div>`:''})()}${mv?'<p class="il-muted" style="font-size:12.5px;margin:8px 0 0">Arraste ⋮⋮ ou use ↑ ↓ para mudar a ordem de atendimento. A ordem do ranking não muda. '+(w[wpQK()]&&w[wpQK()].order&&w[wpQK()].order.length?'<button class="btn sm ghost" data-wpqreset="1">Voltar à ordem do ranking</button>':'')+'</p>':''}${log.length?`<h3 class="il-h3">Histórico da fila</h3><div class="il-tl">${[...log].reverse().slice(0,40).map(l=>`<div class="it" style="--c:#43C4E5"><small>${new Date(l.at).toLocaleString('pt-BR')} · ${esc(l.by?.nick||'—')}</small><br>${esc(l.t)}</div>`).join('')}</div>`:''}`}
 
 /* Configurações */
 function wpCfgPage(w){const ed=wpCan('w_pesos','manage')&&!wpLocked(w);const D=IL.wp.cfg&&IL.wp.cfg.id===w.id?IL.wp.cfg:(IL.wp.cfg={id:w.id,periods:wpPeriods(w).map(p=>({...p})),tie:[...(w.tie||['last','prev','cons'])],name:w.name,due:w.due||'',metric:w.metric||'media',minMonths:w.minMonths||3,sameRule:w.sameRule||'fac'});
