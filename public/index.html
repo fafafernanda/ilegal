@@ -834,6 +834,15 @@ input:focus,select:focus,textarea:focus{border-color:rgba(67,196,229,.7)!importa
 a{color:var(--o-blue)}
 /* topo */
 .topbar,header.top,.hdr{background:rgba(12,16,19,.82)!important;border-bottom:1px solid var(--line)!important}
+
+/* ===== fundo global único (corrige cortes/emendas da textura antiga) ===== */
+html,body{min-height:100%;background:var(--o-bg)!important;background-image:none!important}
+body{background-attachment:fixed!important}
+html::before{background:none!important}
+.shell,.main,main,#view,.view,.il-page,.page{background:transparent!important}
+.side{background:linear-gradient(180deg,rgba(21,25,29,.86),rgba(21,25,29,.78))!important;backdrop-filter:blur(6px)}
+:root{--dim:#8291A5;--muted:#A5B3C5}
+.il-muted,.muted,small,.sub,.hint{color:var(--muted)}
 </style>
 
 <header class="top">
