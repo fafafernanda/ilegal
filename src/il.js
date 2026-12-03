@@ -5,7 +5,8 @@ var IL_MODS=[
  {id:'org',name:'Organizações',ab:'ORG',c:'#5b8def',d:'Facções, vagas, Zero e lideranças'},
  {id:'qg',name:'QGs e CDS',ab:'CDS',c:'#22c55e',d:'QGs, fotos e coordenadas'},
  {id:'itens',name:'Itens e Craft',ab:'ITM',c:'#f2b01e',d:'Catálogo, receitas, materiais e armas'},
- {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#ec4899',d:'Preços, custos, margens e ações'},
+ {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#ec4899',d:'Preços, custos e margens'},
+ {id:'acoes',name:'Ações Blipadas',ab:'ACT',c:'#f0525b',d:'Roubos e ações: policiais, rádio, cooldown, pagamento e item'},
  {id:'vip',name:'VIPs e Benefícios',ab:'VIP',c:'#fb7a2c',d:'VIP ativo, rádio personalizada, baú, craft, feirão e vencimentos'},
  {id:'hist',name:'Histórico (Entradas/Saídas)',ab:'HIS',c:'#8e96bd',d:'Ocupações e trocas de liderança'},
  {id:'metas',name:'Metas e Monitoramento',ab:'MET',c:'#eab308',d:'Jogadores online por facção, dia e horário, mês a mês'},
@@ -21,7 +22,7 @@ var IL_PT=['Local','Craft','Farm','Armazém','Baú','Baú extra','Pneus (Microon
 function ilKey(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
 function ilSegOf(code){const k=ilKey(String(code||'').replace(/\d+$/,''));return IL_SEGN[k]||String(code||'').replace(/\d+$/,'')}
 function ilCan(mod){return !!(S.canWrite&&ilCanP(mod,'edit'))}
-function ilSee(mod){if(String(mod).startsWith('wp'))return ilCanP('w_plan','view');if(['minha','mobl','mtar'].includes(mod))return true;if(mod==='cargos'||mod==='oblig')return ilPermEditor()||ilCanP(mod,'view');if(mod==='perm')return ilPermEditor();return ilCanP(mod,'view')}
+function ilSee(mod){if(mod==='acoes')return ilCanP('eco','view');if(String(mod).startsWith('wp'))return ilCanP('w_plan','view');if(['minha','mobl','mtar'].includes(mod))return true;if(mod==='cargos'||mod==='oblig')return ilPermEditor()||ilCanP(mod,'view');if(mod==='perm')return ilPermEditor();return ilCanP(mod,'view')}
 function ilFmtD(iso){return iso?fmtDate(String(iso).slice(0,10)):'—'}
 function ilOrgName(id){const o=IL.orgs.get(id);return o?(o.code+(o.fac?' — '+o.fac:'')):id}
 function ilSt(id){const s=IL_STM[id]||{name:id||'—',c:'#8e96bd'};return `<span class="il-st" style="--c:${s.c}">${esc(s.name)}</span>`}
