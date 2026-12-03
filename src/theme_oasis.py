@@ -24,7 +24,8 @@ html::after{content:"";position:fixed;inset:0;z-index:2147483000;pointer-events:
 /* menu lateral */
 .side{background:rgba(21,25,29,.92)!important;border-right:1px solid var(--line)!important}
 .side-item[aria-pressed="true"]{background:rgba(67,196,229,.12)!important;box-shadow:inset 2px 0 0 var(--o-blue);color:var(--fg)}
-.side-item:hover{background:rgba(148,163,184,.07)}
+.side-item{transition:background-color 180ms ease,box-shadow 180ms ease,color 180ms ease}
+.side-item:hover,.side-item:focus-visible{background:rgba(67,196,229,.12)!important;box-shadow:inset 2px 0 0 var(--o-blue);color:var(--fg)}
 /* cartões e superfícies */
 .col,.il-card,.wp-k,.tb-sec,.wp-qc,.il-valert,.il-box,.il-tw,.il-mini span,.il-mpsum span{background:var(--o-card)!important;border-color:var(--line-2)!important}
 .card{background:var(--o-card2)!important;border-color:var(--line-2)!important}
