@@ -4,8 +4,8 @@ var IL={obligs:new Map(),oblocc:new Map(),boards:new Map(),roles:new Map(),staff
 var IL_MODS=[
  {id:'org',name:'Organizações',ab:'ORG',c:'#5b8def',d:'Facções, vagas, Zero e lideranças'},
  {id:'qg',name:'QGs e CDS',ab:'CDS',c:'#22c55e',d:'QGs, fotos e coordenadas'},
- {id:'itens',name:'Itens e Craft',ab:'ITM',c:'#f2b01e',d:'Catálogo, receitas e materiais',soon:'Itens, Armas, Segmentos'},
- {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#ec4899',d:'Preços, custos e margens',soon:'Economia, Ações'},
+ {id:'itens',name:'Itens e Craft',ab:'ITM',c:'#f2b01e',d:'Catálogo, receitas, materiais e armas'},
+ {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#ec4899',d:'Preços, custos, margens e ações'},
  {id:'vip',name:'VIPs e Benefícios',ab:'VIP',c:'#fb7a2c',d:'VIP ativo, rádio personalizada, baú, craft, feirão e vencimentos'},
  {id:'hist',name:'Histórico (Entradas/Saídas)',ab:'HIS',c:'#8e96bd',d:'Ocupações e trocas de liderança'},
  {id:'metas',name:'Metas e Monitoramento',ab:'MET',c:'#eab308',d:'Jogadores online por facção, dia e horário, mês a mês'},
@@ -37,12 +37,12 @@ function ilMemDb(){const data={},ls=[];
 function ilAttach(db){
   if(IL.attached&&db===IL.db)return;IL.attached=true;IL.db=db||ilMemDb();
   const sub=(col,key)=>{try{IL.db.collection(col).onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v)m.set(d.id,{...JSON.parse(JSON.stringify(v)),id:d.id})}IL[key]=m;IL.loaded[col]=true;IL.live=true;ilRerender();ilAutoSeed()},()=>{IL.loaded[col]='err'})}catch(e){}};
-  sub('orgs','orgs');sub('occ','occ');sub('qgs','qgs');sub('imports','imports');sub('audit','audit');sub('metrics','metrics');sub('metperiods','periods');sub('metgoals','goals');sub('roles','roles');sub('obligs','obligs');sub('oblocc','oblocc');sub('boards','boards');sub('staff','staff');sub('notifs','notifs');sub('wipes','wipes');sub('wpmet','wpmet');sub('wpqgs','wpqgs');sub('wporgs','wporgs');sub('wps4','wps4');
+  sub('orgs','orgs');sub('occ','occ');sub('qgs','qgs');sub('imports','imports');sub('audit','audit');sub('metrics','metrics');sub('metperiods','periods');sub('metgoals','goals');sub('roles','roles');sub('obligs','obligs');sub('oblocc','oblocc');sub('boards','boards');sub('staff','staff');sub('notifs','notifs');sub('wipes','wipes');sub('wpmet','wpmet');sub('wpqgs','wpqgs');sub('wporgs','wporgs');sub('wps4','wps4');sub('iltab','iltab');
 }
 var ilRT=null;
 function ilRerender(){clearTimeout(ilRT);ilRT=setTimeout(()=>{try{if(S.session&&ilMyStaff()?.status==='desligado'){endSession('Seu acesso ao painel foi encerrado.');render();return}}catch(_){}const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#ilModal')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ilSideOnly();return}render();if(IL.modal)ilModalRender()},40)}
 async function ilPut(col,id,data){const clean=ilClean(data);delete clean.id;await IL.db.doc(col+'/'+id).set(clean);
-  const m=IL[{orgs:'orgs',occ:'occ',qgs:'qgs',imports:'imports',audit:'audit',metrics:'metrics',metperiods:'periods',metgoals:'goals',roles:'roles',staff:'staff',notifs:'notifs',obligs:'obligs',oblocc:'oblocc',boards:'boards',wipes:'wipes',wpmet:'wpmet',wpqgs:'wpqgs',wporgs:'wporgs',wps4:'wps4'}[col]];if(m&&IL.db.mem!==true){m.set(id,{...clean,id})}}
+  const m=IL[{orgs:'orgs',occ:'occ',qgs:'qgs',imports:'imports',audit:'audit',metrics:'metrics',metperiods:'periods',metgoals:'goals',roles:'roles',staff:'staff',notifs:'notifs',obligs:'obligs',oblocc:'oblocc',boards:'boards',wipes:'wipes',wpmet:'wpmet',wpqgs:'wpqgs',wporgs:'wporgs',wps4:'wps4',iltab:'iltab'}[col]];if(m&&IL.db.mem!==true){m.set(id,{...clean,id})}}
 async function ilDel(col,id){await IL.db.doc(col+'/'+id).delete();const m=IL[{metperiods:'periods',metgoals:'goals'}[col]||col];if(m&&m.delete)m.delete(id)}
 function ilDiff(a,b,keys){const ch={};for(const k of keys){const x=JSON.stringify(a?a[k]??null:null),y=JSON.stringify(b?b[k]??null:null);if(x!==y)ch[k]=[a?a[k]??null:null,b?b[k]??null:null]}return ch}
 async function ilAudit(col,docId,action,changes,note){try{const id=ilNewId('a');await ilPut('audit',id,{at:Date.now(),by:actor(),col,docId,action,changes:changes||{},note:note||''})}catch(e){}}
@@ -125,6 +125,7 @@ function ilRender(mod){
   else if(mod==='hist')v.innerHTML=ilHistPage(m);
   else if(mod==='metas')v.innerHTML=ilMetPage(m);
   else if(mod==='vip')v.innerHTML=ilVipPage(m);
+  else if(typeof IL_TAB_MODS!=='undefined'&&IL_TAB_MODS[mod]){v.innerHTML=ilTbPage(m);ilTbSeed(mod)}
   else if(mod==='perm')v.innerHTML=ilPermPage(m);else if(mod==='func')v.innerHTML=ilFuncPage(m);else if(mod==='hier')v.innerHTML=ilHierPage(m);else if(mod==='logs')v.innerHTML=ilLogsPage(m);else if(mod==='mobl')v.innerHTML=ilMOblPage(m);else if(mod==='mtar')v.innerHTML=ilMTarPage(m);else if(mod==='cargos')v.innerHTML=ilCargosPage(m);else if(mod==='oblig')v.innerHTML=ilOblPage(m);else if(mod==='desemp')v.innerHTML=ilDesempPage(m);else if(mod==='quadros')v.innerHTML=ilQuadrosPage(m);else if(mod==='calendario')v.innerHTML=ilCalPage(m);
   else if(mod==='minha'){v.innerHTML=ilMinhaPage(m);const k=ilMyKey();[...IL.notifs.values()].filter(n=>n.to===k&&!n.read).forEach(n=>{const x={...n};delete x.id;ilPut('notifs',n.id,{...x,read:true}).catch(()=>{})})}
   else v.innerHTML=`<div class="il-page">${ilHead(m)}<div class="il-note"><b style="color:var(--fg)">Este módulo entra numa das próximas etapas.</b><br>Vai usar as abas da planilha: ${esc(m.soon||'')}.${mod==='metas'?'<br>As métricas de jogadores vão cobrir das 14h às 23h, guardadas por organização, dia e hora, sem misturar períodos.':''}<br><br>Enquanto isso, as tarefas desta área já funcionam no Quadro.</div></div>`;
