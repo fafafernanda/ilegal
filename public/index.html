@@ -2805,7 +2805,12 @@ async function ilExportMet(){const ym=IL.mPer;const rows=ilSortRows(ilFiltRows(y
   try{const u=URL.createObjectURL(new Blob([bytes],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Planilha exportada')}catch(e){try{await navigator.clipboard.writeText(csv);toast('Copiado para a área de transferência')}catch(_){toast('Não foi possível exportar aqui')}}}
 
 /* ================= Hierarquia, permissões, equipe e Minha Área ================= */
+var IL_STAFFG=['creator','dir','tl','manager']; /* staff geral da Oasis: acesso de consulta */
 var IL_ROLES_DEF=[
+ {id:'creator',lvl:12,tag:'CREATOR',name:'Creator',color:'#94A3B8',group:'Staff geral',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
+ {id:'dir',lvl:11,tag:'DIR',name:'DIR',color:'#94A3B8',group:'Staff geral',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
+ {id:'tl',lvl:10,tag:'TL',name:'TL',color:'#94A3B8',group:'Staff geral',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
+ {id:'manager',lvl:9,tag:'MANAGER',name:'Manager',color:'#94A3B8',group:'Staff geral',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
  {id:'clevel',lvl:8,tag:'CLEVEL',name:'CLEVEL',color:'#43C4E5',desc:'Diretoria da Oasis. Autoridade administrativa máxima.',resp:['Acesso a todas as áreas do painel','Gerenciamento completo da equipe, da hierarquia e das permissões','Aprovação de mudanças estruturais','Promoções, rebaixamentos e desligamentos','Supervisão de toda a operação']},
  {id:'ig',lvl:7,tag:'IG',name:'Responsavel Geral',color:'#22c55e',desc:'Gerenciamento geral do ilegal.',resp:['Gerenciamento geral do ilegal','Definição de estratégias e diretrizes','Gerenciamento da equipe operacional','Gerenciamento das permissões dos cargos inferiores','Distribuição de responsabilidades','Acompanhamento da economia do ilegal','Avaliação dos membros da equipe','Supervisão de projetos e demandas','Apresentação de resultados ao CLEVEL']},
  {id:'im',lvl:6,tag:'IM',name:'Ilegal Manager',color:'#4f8cff',desc:'Gerenciamento operacional do ilegal.',resp:['Gerenciamento operacional do ilegal','Acompanhamento dos responsáveis','Distribuição de demandas','Monitoramento de metas e resultados','Organização de reuniões e alinhamentos','Acompanhamento dos projetos','Apresentação de resultados ao IG']},
@@ -2835,6 +2840,7 @@ function ilAllPerms(){const p={};IL_PAREAS.forEach(a=>{p[a.id]={};a.a.forEach(x=
 function ilDefPerms(id){const p={};const set=(ids,acts)=>ids.forEach(i=>{const ar=IL_PAREAS.find(a=>a.id===i);p[i]=p[i]||{};acts.forEach(x=>{if(ar.a.includes(x))p[i][x]=true})});
   const ops=['org','qg','itens','eco','vip','hist','metas','fin','rel'];
   if(id==='clevel'||id==='ig')return ilAllPerms();
+  if(IL_STAFFG.includes(id)){IL_PAREAS.forEach(a=>{if(a.a.includes('view')){p[a.id]={view:true}}});return p}
   set(['inicio','tarefas','hier','quadros','calendario'],['view']);set(['quadros'],['create']);
   if(id==='im'){set(['w_plan','w_met','w_rank'],['view']);set(['w_met'],['create','edit','import']);set(['w_qg'],['create','edit']);set(['w_org'],['edit','reserve','cancel'])}
   else if(id==='ri'){set(['w_plan','w_met','w_rank'],['view']);set(['w_met'],['create','edit']);set(['w_org'],['edit','reserve'])}
