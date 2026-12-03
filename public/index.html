@@ -795,6 +795,7 @@ body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 .tb .tb-h,.tb .tb-c{width:auto;min-width:0;box-sizing:content-box}.tb-sec .il-tw{overflow-x:auto}
 body.il-pboard #cats{display:none}
 body.il-pobl .add-inline,body.il-pobl .qadd{display:none!important}
+.il-rsep{margin:14px 2px 6px;padding-top:10px;border-top:1px solid var(--line-2);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
 
 /* ===== tema escuro (preto) ===== */
@@ -2807,10 +2808,10 @@ async function ilExportMet(){const ym=IL.mPer;const rows=ilSortRows(ilFiltRows(y
 /* ================= Hierarquia, permissões, equipe e Minha Área ================= */
 var IL_STAFFG=['creator','dir','tl','manager']; /* staff geral da Oasis: acesso de consulta */
 var IL_ROLES_DEF=[
- {id:'creator',lvl:12,tag:'CREATOR',name:'Creator',color:'#94A3B8',group:'Staff geral',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
- {id:'dir',lvl:11,tag:'DIR',name:'DIR',color:'#94A3B8',group:'Staff geral',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
- {id:'tl',lvl:10,tag:'TL',name:'TL',color:'#94A3B8',group:'Staff geral',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
- {id:'manager',lvl:9,tag:'MANAGER',name:'Manager',color:'#94A3B8',group:'Staff geral',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
+ {id:'creator',lvl:12,tag:'CREATOR',name:'Creator',color:'#94A3B8',group:'Convidados',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
+ {id:'dir',lvl:11,tag:'DIR',name:'DIR',color:'#94A3B8',group:'Convidados',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
+ {id:'tl',lvl:10,tag:'TL',name:'TL',color:'#94A3B8',group:'Convidados',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
+ {id:'manager',lvl:9,tag:'MANAGER',name:'Manager',color:'#94A3B8',group:'Convidados',desc:'Staff geral da Oasis. Acesso de consulta ao painel do ilegal.',resp:['Consultar qualquer área do painel','Conferir informações, métricas e registros','Acompanhar a operação do ilegal']},
  {id:'clevel',lvl:8,tag:'CLEVEL',name:'CLEVEL',color:'#43C4E5',desc:'Diretoria da Oasis. Autoridade administrativa máxima.',resp:['Acesso a todas as áreas do painel','Gerenciamento completo da equipe, da hierarquia e das permissões','Aprovação de mudanças estruturais','Promoções, rebaixamentos e desligamentos','Supervisão de toda a operação']},
  {id:'ig',lvl:7,tag:'IG',name:'Responsavel Geral',color:'#22c55e',desc:'Gerenciamento geral do ilegal.',resp:['Gerenciamento geral do ilegal','Definição de estratégias e diretrizes','Gerenciamento da equipe operacional','Gerenciamento das permissões dos cargos inferiores','Distribuição de responsabilidades','Acompanhamento da economia do ilegal','Avaliação dos membros da equipe','Supervisão de projetos e demandas','Apresentação de resultados ao CLEVEL']},
  {id:'im',lvl:6,tag:'IM',name:'Ilegal Manager',color:'#4f8cff',desc:'Gerenciamento operacional do ilegal.',resp:['Gerenciamento operacional do ilegal','Acompanhamento dos responsáveis','Distribuição de demandas','Monitoramento de metas e resultados','Organização de reuniões e alinhamentos','Acompanhamento dos projetos','Apresentação de resultados ao IG']},
@@ -2854,7 +2855,9 @@ function ilDefPerms(id){const p={};const set=(ids,acts)=>ids.forEach(i=>{const a
 var IL_STF=[['ativo','Ativo','#22c55e'],['exp','Em experiência','#43C4E5'],['afastado','Afastado','#f2b01e'],['inativo','Inativo','#8e96bd'],['desligado','Desligado','#f0525b']];
 function ilStfSt(k){const s=IL_STF.find(x=>x[0]===k)||IL_STF[0];return `<span class="il-st" style="--c:${s[2]}">${s[1]}</span>`}
 function ilRole(id){return IL.roles.get(id)||IL_ROLES_DEF.find(r=>r.id===id)||null}
-function ilRolesSorted(){const ids=new Set([...IL_ROLES_DEF.map(r=>r.id),...IL.roles.keys()]);return [...ids].map(ilRole).filter(Boolean).sort((a,b)=>b.lvl-a.lvl)}
+function ilIsGuestRole(r){return !!r&&(IL_STAFFG.includes(r.id)||r.group==='Convidados')}
+function ilRolesSorted(){const ids=new Set([...IL_ROLES_DEF.map(r=>r.id),...IL.roles.keys()]);return [...ids].map(ilRole).filter(Boolean).sort((a,b)=>(ilIsGuestRole(a)-ilIsGuestRole(b))||(b.lvl-a.lvl))}
+function ilRoleSep(list,i){return ilIsGuestRole(list[i])&&!list.slice(0,i).some(ilIsGuestRole)?'<div class="il-rsep">Convidados</div>':''}
 function ilMyKey(){return S.session||(IL.db&&IL.db.mem?'local':null)}
 function ilMyStaff(){const k=ilMyKey();return k?IL.staff.get(k):null}
 function ilMyRank(){if(IL.db&&IL.db.mem)return 'clevel';const s=ilMyStaff();if(s&&s.rank)return s.rank;if(S.isAdmin)return 'clevel';return null}
@@ -2891,7 +2894,7 @@ function ilPermPage(m){
      <td class="c">${ed&&r.id!=='clevel'?`<div class="il-mini2"><button data-ilprall="${a.id}|1" title="Liberar tudo">Tudo</button><button data-ilprall="${a.id}|v" title="Só visualizar">Ver</button><button data-ilprall="${a.id}|0" title="Bloquear">✕</button></div>`:''}</td></tr>`}).join('');
   const hist=[...IL.audit.values()].filter(a=>a.col==='roles').sort((a,b)=>b.at-a.at).slice(0,30);
   return `<div class="il-page">${ilHead(m)}
-  <div class="il-permwrap"><div class="il-rolelist">${roles.map(x=>`<button data-ilprole="${x.id}" aria-pressed="${x.id===r.id}" style="--c:${x.color}"><span class="il-tagb" style="--c:${x.color}">${esc(x.tag)}</span><span>${esc(x.name)}<small>Nível ${x.lvl}${ilCanEditRole(x.id)?'':' · somente leitura'}</small></span></button>`).join('')}</div>
+  <div class="il-permwrap"><div class="il-rolelist">${roles.map((x,i)=>`${ilRoleSep(roles,i)}<button data-ilprole="${x.id}" aria-pressed="${x.id===r.id}" style="--c:${x.color}"><span class="il-tagb" style="--c:${x.color}">${esc(x.tag)}</span><span>${esc(x.name)}<small>Nível ${x.lvl}${ilCanEditRole(x.id)?'':' · somente leitura'}</small></span></button>`).join('')}</div>
   <div class="il-permmain"><div class="il-ph" style="margin-bottom:8px"><div><h2 class="t" style="font-size:19px"><span class="il-tagb" style="--c:${r.color}">${esc(r.tag)}</span> ${esc(r.name)}</h2><p>${esc(r.desc||'')}</p></div><span class="sp"></span>
    <div class="il-tabs" style="margin:0"><button data-ilprtab="perms" aria-pressed="${tab==='perms'}">Permissões</button><button data-ilprtab="cargo" aria-pressed="${tab==='cargo'}">Dados do cargo</button><button data-ilprtab="hist" aria-pressed="${tab==='hist'}">Histórico</button></div></div>
   ${r.id==='clevel'?'<div class="il-note" style="margin-bottom:10px">O CLEVEL é protegido: tem acesso total e ninguém pode alterar suas permissões.</div>':!ed?'<div class="il-note" style="margin-bottom:10px">Você pode consultar, mas não alterar este cargo (mesmo nível ou acima do seu).</div>':''}
@@ -2959,7 +2962,7 @@ function ilPersonForm(k){const p=ilPeople().find(x=>x.key===k);const sups=ilPeop
    <label>Discord (usuário)<input name="discord" value="${esc(p.discord)}"></label><label>Discord ID<input name="discordId" value="${esc(p.discordId)}"></label>
    ${(()=>{const can=!p.rank||ilCanManage(p);const opts=ilRolesSorted().filter(r=>ilMyRank()==='clevel'||r.lvl<ilMyLvl());const cur=ilRole(p.rank);
      if(!can)return `<label>Cargo<input value="${esc(cur?cur.tag+' — '+cur.name:'—')}" disabled></label>`;
-     return `<label>Cargo<select name="rank">${!p.rank?'':''}${cur&&!opts.some(r=>r.id===cur.id)?`<option value="${cur.id}" selected>${esc(cur.tag+' — '+cur.name)}</option>`:''}${opts.map(r=>`<option value="${r.id}" ${p.rank===r.id?'selected':''}>${esc(r.tag+' — '+r.name)}</option>`).join('')}</select></label>`})()}
+     return `<label>Cargo<select name="rank">${!p.rank?'':''}${cur&&!opts.some(r=>r.id===cur.id)?`<option value="${cur.id}" selected>${esc(cur.tag+' — '+cur.name)}</option>`:''}${opts.map((r,i)=>`${ilRoleSep(opts,i)?'<option disabled>── Convidados ──</option>':''}<option value="${r.id}" ${p.rank===r.id?'selected':''}>${esc(r.tag+' — '+r.name)}</option>`).join('')}</select></label>`})()}
   </div></div><div class="il-acts"><button type="button" class="btn ghost" data-ilclose="1">Cancelar</button><button class="btn primary">Salvar</button></div></form>`}
 function ilCareerForm(md){const p=ilPeople().find(x=>x.key===md.key);const r=ilRole(p.rank);const myL=ilMyLvl();const isC=ilMyRank()==='clevel';
   const opts=ilRolesSorted().filter(x=>md.kind==='promo'?(x.lvl>(r?.lvl||0)&&(isC||x.lvl<myL)):x.lvl<(r?.lvl||9));
@@ -2984,7 +2987,7 @@ async function ilSaveCareer(form){const md=IL.modal;const fd=Object.fromEntries(
 
 /* ---------- Hierarquia (organograma) ---------- */
 function ilHierPage(m){const ppl=ilPeople().filter(p=>p.status!=='desligado');
-  return `<div class="il-page">${ilHead(m)}<div class="il-org">${ilRolesSorted().map(r=>{const ps=ppl.filter(p=>p.rank===r.id);return `<div class="il-lvl" style="--c:${r.color}"><div class="il-lvlh"><span class="il-tagb" style="--c:${r.color}">${esc(r.tag)}</span><b>${esc(r.name)}</b><span class="il-muted">Nível ${r.lvl} · ${ps.length} pessoa${ps.length===1?'':'s'}</span></div>
+  return `<div class="il-page">${ilHead(m)}<div class="il-org">${ilRolesSorted().map((r,i,L)=>{const ps=ppl.filter(p=>p.rank===r.id);return `${ilRoleSep(L,i)}<div class="il-lvl" style="--c:${r.color}"><div class="il-lvlh"><span class="il-tagb" style="--c:${r.color}">${esc(r.tag)}</span><b>${esc(r.name)}</b><span class="il-muted">Nível ${r.lvl} · ${ps.length} pessoa${ps.length===1?'':'s'}</span></div>
    <div class="il-lvlp">${ps.map(p=>`<button class="il-pcard sm" data-ilperson="${esc(p.key)}">${ilAv(p,38)}<div><b>${esc(p.nick||p.name)}</b><small>Equipe: ${ilDur(p.joined)} · cargo: ${ilDur(p.rankSince)}</small>${p.status!=='ativo'?ilStfSt(p.status):''}</div></button>`).join('')||'<span class="il-muted" style="font-size:13px">Vago</span>'}</div></div>`}).join('')}
    ${ppl.filter(p=>!p.rank).length?`<div class="il-lvl" style="--c:#64748b"><div class="il-lvlh"><b>Sem cargo definido</b></div><div class="il-lvlp">${ppl.filter(p=>!p.rank).map(p=>`<button class="il-pcard sm" data-ilperson="${esc(p.key)}">${ilAv(p,38)}<div><b>${esc(p.nick||p.name)}</b></div></button>`).join('')}</div></div>`:''}</div></div>`}
 
@@ -3078,7 +3081,7 @@ function ilMTarPage(m){const p=ilAsPerson();if(!p)return `<div class="il-page">$
 
 /* ---- Cargos e Funções ---- */
 function ilCargosPage(m){const roles=ilRolesSorted();if(!IL.cgRole||!ilRole(IL.cgRole))IL.cgRole=roles[1]?.id||roles[0].id;const r=ilRole(IL.cgRole);const ed=ilCanEditRole(r.id)||ilMyRank()==='clevel';const n=ilPeople().filter(p=>p.rank===r.id&&p.status!=='desligado').length;
-  return `<div class="il-page">${ilHead(m)}<div class="il-permwrap"><div class="il-rolelist">${roles.map(x=>`<button data-ilcgrole="${x.id}" aria-pressed="${x.id===r.id}" style="--c:${x.color}"><span class="il-tagb" style="--c:${x.color}">${esc(x.tag)}</span><span>${esc(x.name)}<small>${ilPeople().filter(p=>p.rank===x.id&&p.status!=='desligado').length} pessoa(s)</small></span></button>`).join('')}</div>
+  return `<div class="il-page">${ilHead(m)}<div class="il-permwrap"><div class="il-rolelist">${roles.map((x,i)=>`${ilRoleSep(roles,i)}<button data-ilcgrole="${x.id}" aria-pressed="${x.id===r.id}" style="--c:${x.color}"><span class="il-tagb" style="--c:${x.color}">${esc(x.tag)}</span><span>${esc(x.name)}<small>${ilPeople().filter(p=>p.rank===x.id&&p.status!=='desligado').length} pessoa(s)</small></span></button>`).join('')}</div>
    <div class="il-permmain"><div class="il-card"><h3 class="il-h3"><span class="il-tagb" style="--c:${r.color}">${esc(r.tag)}</span> ${esc(r.name)} <span class="il-muted" style="font-size:13px">· aparece no perfil de ${n} funcionário(s)</span></h3>${ilRoleForm(r,ed)}</div>
    <div class="il-card" style="margin-top:14px"><div class="il-ch"><h3 class="il-h3" style="margin:0">Obrigações recorrentes do cargo</h3>${ed?`<button class="btn sm" data-ilobnew="${IL.obNew?'':'1'}">${IL.obNew?'Cancelar':'+ Nova obrigação'}</button>`:''}</div>${IL.obNew&&ed?ilObForm('role:'+r.id):''}${ilObList(o=>o.target?.type==='role'&&o.target.id===r.id)}
    <small class="il-muted">Cada obrigação gera automaticamente um registro por funcionário do cargo em cada período, sem duplicar.</small></div></div></div></div>`}
