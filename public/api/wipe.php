@@ -115,6 +115,9 @@ function il_wipe_guard($me, $col, $id, $data, $op) {
       }
     }
     return;
+  case 'wps4':
+    if (!in_array(il_rank($me), array('clevel', 'ig'), true)) il_wneed($me, array(array('w_org', 'edit')));
+    return;
   case 'wpbackup':
     if ($op === 'del') il_fail('Backups não podem ser excluídos.', 'forbidden', 403);
     if ($old) il_fail('Backups não podem ser alterados.', 'forbidden', 403);
