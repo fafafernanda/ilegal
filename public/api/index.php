@@ -37,7 +37,10 @@ case 'sync':
   $st = $pdo->prepare("SELECT col,id,data,deleted,rev FROM il_docs WHERE rev>? AND col NOT IN ($ph) ORDER BY rev LIMIT 5000");
   $st->execute(array_merge(array($since), $BIG, $HIDDEN));
   $docs = array(); $cur = $since;
-  foreach ($st as $r) { $cur = max($cur, (int)$r['rev']); $docs[] = array('col' => $r['col'], 'id' => $r['id'], 'deleted' => (bool)$r['deleted'], 'data' => $r['deleted'] ? null : json_decode($r['data'], true)); }
+  $seeAll = ($me['role'] === 'admin' || il_rank($me) === 'clevel');
+  foreach ($st as $r) { $cur = max($cur, (int)$r['rev']);
+    if (!$seeAll && $r['col'] === 'tasks' && !$r['deleted']) { $td = json_decode($r['data'], true); $bd = isset($td['board']) ? (string)$td['board'] : ''; if (strpos($bd, 'pessoal:') === 0 && $bd !== 'pessoal:' . $me['id']) continue; } // quadro individual de outra pessoa
+    $docs[] = array('col' => $r['col'], 'id' => $r['id'], 'deleted' => (bool)$r['deleted'], 'data' => $r['deleted'] ? null : json_decode($r['data'], true)); }
   if (!$docs) { $cur = max($since, (int)$pdo->query("SELECT v FROM il_meta WHERE k='rev'")->fetchColumn()); }
   $users = array(); $people = array();
   foreach ($pdo->query('SELECT * FROM il_users ORDER BY at') as $u) { $users[] = il_user_pub($u); $people[] = array('id' => $u['id'], 'nick' => $u['nick'] ?: $u['user'], 'avatar' => $u['avatar'] ?: null); }

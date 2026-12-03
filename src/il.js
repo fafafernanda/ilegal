@@ -115,7 +115,7 @@ function renderOverview(){
 
 /* ---------- páginas dos módulos ---------- */
 function ilHead(m,extra){const n=areaStats(m.id).n;return `<div class="il-ph"><span class="aic" style="background:${m.c}">${m.ab}</span><div><h2 class="t">${esc(m.name)}</h2><p>${esc(m.d)}</p></div><span class="sp"></span>${extra||''}<button class="btn ghost" data-iltasks="${m.id}">📋 Tarefas desta área <b class="tnum">${n}</b></button></div>`}
-function ilRender(mod){
+function ilRender(mod){if((mod==='mtar'||mod==='mobl')&&typeof ilPersonalBoard==='function')return ilPersonalBoard(mod);
   const m=IL_MOD[mod];if(!m){S.view='overview';return renderOverview()}
   if(String(mod).startsWith('wp')&&typeof wpRender==='function')return wpRender(mod);
   if(!ilSee(mod)){$('#view').innerHTML=`<div class="il-note">Você não tem acesso a este módulo.</div>`;return}

@@ -1,6 +1,6 @@
 import re,sys
 f=open('orig.html').read()
-css=open('il.css').read(); js=open('il.js').read()+'\n'+open('wipe.js').read()+'\n'+open('side.js').read()+'\n'+open('cols.js').read()+'\n'+open('metpaste.js').read()+'\n'+open('tables.js').read()
+css=open('il.css').read(); js=open('il.js').read()+'\n'+open('wipe.js').read()+'\n'+open('side.js').read()+'\n'+open('cols.js').read()+'\n'+open('metpaste.js').read()+'\n'+open('tables.js').read()+'\n'+open('personal.js').read()
 def rep(old,new,count=1):
     global f
     n=f.count(old)
@@ -50,6 +50,11 @@ rep("$('#drBody').innerHTML=`","$('#drBody').innerHTML=`${ilLinkHtml(t)}")
 f=re.sub(r"(localStorage|sessionStorage)\.(getItem|setItem|removeItem)\('wo-",r"\1.\2('il-",f)
 rep('${denied.length?`<h5 style="margin:18px 0 8px;font-size:13px">Recusados','${false&&denied.length?`<h5 style="margin:18px 0 8px;font-size:13px">Recusados')  # lista de recusados oculta
 rep('class="col-h"><div class="row"><b>${s.name}</b>','class="col-h"><div class="row"><b>${esc(s.name)}</b>${ilCanEdSt()?`<button class="col-ed" data-coled="${s.id}" title="Editar nome da coluna">✎</button>`:\'\'}')  # nomes editáveis
+f=f.replace("S.tasks=m;if(S.sel&&!m.has(S.sel))S.sel=null;","S.allTasks=m;ilTaskScope();if(S.sel&&!m.has(S.sel))S.sel=null;")  # quadros individuais
+rep("if(!S.tasks.size&&!S.adding){return emptyState()}","if(!S.tasks.size&&!S.adding&&!/^(pessoal|obl):/.test(String(S.ilBoard||''))){return emptyState()}")
+rep("case 'newBtn':S.view='board';S.adding='backlog';","case 'newBtn':if(S.view!=='mod:mtar')S.view='board';S.adding='backlog';")
+rep("function isVis(id){","function isVis(id){if(/^(pessoal|obl):/.test(String(S.ilBoard||'')))return true;")
+rep("function allowed(id){","function allowed(id){if(/^(pessoal|obl):/.test(String(S.ilBoard||'')))return true;")
 rep("/* ---------- boot ---------- */","\n"+js+"\n/* ---------- boot ---------- */")
 rep("C.innerHTML=logo+'<h2>Painel Oasis</h2>","C.innerHTML=logo+'<h2>Painel Oasis — Ilegal</h2>")
 rep("'https://claude.ai/artifact/VakYPyFk5mpzJ3dojTbgHp'","'https://claude.ai/artifact/BQBMRHs3odzyGnrNbgK4s8'")
@@ -60,12 +65,12 @@ if os.path.exists('seed.json'):
 rep("S.loginsReady=true;render();renderTeam()}","S.loginsReady=true;render();renderTeam();ilAutoSeed()}")
 rep('function renderBanner(){','function renderBanner(){return;')
 rep('function discordRelay(){','function discordRelay(){return;')
-rep("return [...S.tasks.values()].filter(t=>{\n    if(!ignoreArea&&S.area!=='all'&&t.area!==S.area)return false;","return [...S.tasks.values()].filter(t=>{\n    if(S.ilBoard&&(t.board||'geral')!==S.ilBoard)return false;\n    if(!ignoreArea&&S.area!=='all'&&t.area!==S.area)return false;")
+rep("return [...S.tasks.values()].filter(t=>{\n    if(!ignoreArea&&S.area!=='all'&&t.area!==S.area)return false;","return [...S.tasks.values()].filter(t=>{\n    if(S.ilBoard&&!String(S.ilBoard).startsWith('obl:')&&(t.board||'geral')!==S.ilBoard)return false;\n    if(!ignoreArea&&S.area!=='all'&&t.area!==S.area)return false;")
 rep('<label>Vínculo<select id="f-link">','<label>Quadro<select id="f-board"></select></label>\n      <label>Vínculo<select id="f-link">')
-rep("ilFillLink(t);","ilFillLink(t);try{$('#f-board').innerHTML=ilBoards().map(b=>`<option value=\"${b.id}\">${esc(b.name)}</option>`).join('');$('#f-board').value=t?.board||S.ilBoard||'geral'}catch(_){}")
+rep("ilFillLink(t);","ilFillLink(t);try{const _pb=[t?.board,S.ilBoard].find(x=>ilIsPersonalBoard(x));$('#f-board').innerHTML=(_pb?`<option value=\"${_pb}\">Quadro individual</option>`:'')+ilBoards().map(b=>`<option value=\"${b.id}\">${esc(b.name)}</option>`).join('');$('#f-board').value=t?.board||ilNewBoardId();if(!t&&ilIsPersonalBoard(S.ilBoard)){const _p=ilPbPerson();if(_p)$('#f-owner').value=_p.nick||_p.name}}catch(_){}")
 rep("link:ilLinkVal()};","link:ilLinkVal(),board:($('#f-board')?.value||'geral')};")
 rep("$('#pageTitle').textContent=ilm?'Ilegal Oasis':","$('#pageTitle').textContent=ilm?'Ilegal Oasis':S.ilBoard&&S.view!=='overview'?((ilBoards().find(b=>b.id===S.ilBoard)||{}).name||'Quadro'):")
-rep("discord:false,testNotes:'',createdBy:actor()};","discord:false,testNotes:'',createdBy:actor(),board:S.ilBoard||'geral'};/*qb-board*/")
+rep("discord:false,testNotes:'',createdBy:actor()};","discord:false,testNotes:'',createdBy:actor(),board:ilNewBoardId()};if(ilIsPersonalBoard(t.board)){const _p=ilPbPerson();if(_p)t.owner=_p.nick||_p.name}/*qb-board*/")
 rep("const Store={cache:{tasks:new Map(),config:new Map()},","const Store={/*hosted-generic*/cache:{tasks:new Map(),config:new Map()},")
 rep("const local=(col,id,v)=>{if(!Store.cache[col])return;","const local=(col,id,v)=>{if(!Store.cache[col])Store.cache[col]=new Map();")
 rep("get:async()=>{if(col==='images'){const r=await apiCall('img',null,'&id='+encodeURIComponent(id));","get:async()=>{if(col==='images'||col==='ilimgs'){const r=await apiCall('img',null,'&col='+col+'&id='+encodeURIComponent(id));")

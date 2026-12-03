@@ -342,3 +342,5 @@ body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 .tb td:not(:has(input)){padding:6px 8px}
 .tb{width:auto;min-width:100%}
 .tb .tb-h,.tb .tb-c{width:auto;min-width:0;box-sizing:content-box}.tb-sec .il-tw{overflow-x:auto}
+body.il-pboard #cats{display:none}
+body.il-pobl .add-inline,body.il-pobl .qadd{display:none!important}

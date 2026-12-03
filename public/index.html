@@ -793,6 +793,8 @@ body.il-sidemini .dc-box,body.il-sidemini .side>h4{display:none}
 .tb td:not(:has(input)){padding:6px 8px}
 .tb{width:auto;min-width:100%}
 .tb .tb-h,.tb .tb-c{width:auto;min-width:0;box-sizing:content-box}.tb-sec .il-tw{overflow-x:auto}
+body.il-pboard #cats{display:none}
+body.il-pobl .add-inline,body.il-pobl .qadd{display:none!important}
 
 
 /* ===== tema escuro (preto) ===== */
@@ -1082,8 +1084,8 @@ function actor(){return{id:S.me?.id||null,user:S.session||null,nick:S.nick||'',a
 function whoName(a){if(!a)return '—';const id=a.id||(typeof a.by==='string'?a.by:null);const p=id&&S.profiles[id];
   const cur=(a.user&&S.people[a.user]&&S.people[a.user].nick)||(a.user&&S.session&&a.user===S.session&&S.nick)||(!a.user&&id&&S.me&&id===S.me.id&&S.session&&S.nick);if(cur)return cur;
   return a.nick||(id&&S.members[id]?.nick)||(p&&p.name)||'Alguém'}
-function isVis(id){if(S.myAreas)return S.myAreas.includes(id);const v=S.cfg.visibleAreas;return !Array.isArray(v)||v.includes(id)}
-function allowed(id){return !S.myAreas||S.myAreas.includes(id)}
+function isVis(id){if(/^(pessoal|obl):/.test(String(S.ilBoard||'')))return true;if(S.myAreas)return S.myAreas.includes(id);const v=S.cfg.visibleAreas;return !Array.isArray(v)||v.includes(id)}
+function allowed(id){if(/^(pessoal|obl):/.test(String(S.ilBoard||'')))return true;return !S.myAreas||S.myAreas.includes(id)}
 function hashEmail(e){e=(e||'').trim().toLowerCase();const f=(s)=>{let h1=0xdeadbeef^s,h2=0x41c6ce57^s;for(let i=0;i<e.length;i++){const c=e.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')};return 'e'+f(1)+f(7)}
 function nickKey(n){return 'n-'+slug(n)}
@@ -1157,7 +1159,7 @@ function dueHtml(t){if(!t.due)return '<span>Sem data</span>';const td=todayISO()
 function filtered(ignoreArea){
   const q=(S.q||'').toLowerCase().trim();
   return [...S.tasks.values()].filter(t=>{
-    if(S.ilBoard&&(t.board||'geral')!==S.ilBoard)return false;
+    if(S.ilBoard&&!String(S.ilBoard).startsWith('obl:')&&(t.board||'geral')!==S.ilBoard)return false;
     if(!ignoreArea&&S.area!=='all'&&t.area!==S.area)return false;
     if(S.area==='all'&&!isVis(t.area))return false;
     if(!ignoreArea&&S.area==='all'&&S.cat!=='all'&&AREA[t.area]?.cat!==S.cat)return false;
@@ -1347,12 +1349,12 @@ function quickAddHtml(st){const ch=addAreaChoices();const def=ch.includes(S.last
   <button class="btn primary sm">Adicionar</button><button type="button" class="btn ghost sm" data-qcancel="1">✕</button></div></form>`}
 function quickCreate(){const f=$('#qadd');if(!f)return;const title=$('#qTitle').value.trim();if(!title){$('#qTitle').focus();return}
   const area=$('#qArea').value,st=f.dataset.st;S.lastArea=area;const qsub=S.sub&&S.sub.startsWith(area+'::')?S.sub.slice(area.length+2):'';
-  const t={id:newId(),num:nextNum(),createdAt:Date.now(),comments:[],history:[],title,area,sub:qsub,status:st,priority:'media',due:'',owner:'',team:[],desc:'',checklist:[],progress:0,related:[],discord:false,testNotes:'',createdBy:actor(),board:S.ilBoard||'geral'};/*qb-board*/
+  const t={id:newId(),num:nextNum(),createdAt:Date.now(),comments:[],history:[],title,area,sub:qsub,status:st,priority:'media',due:'',owner:'',team:[],desc:'',checklist:[],progress:0,related:[],discord:false,testNotes:'',createdBy:actor(),board:ilNewBoardId()};if(ilIsPersonalBoard(t.board)){const _p=ilPbPerson();if(_p)t.owner=_p.nick||_p.name}/*qb-board*/
   applyStatusActors(t,null);save(t,'Tarefa criada em '+ST[st].name,ST[st].c);
   const q=$('#qTitle');if(q){q.value='';q.focus()}}
 function renderBoard(){
   const ts=filtered();
-  if(!S.tasks.size&&!S.adding){return emptyState()}
+  if(!S.tasks.size&&!S.adding&&!/^(pessoal|obl):/.test(String(S.ilBoard||''))){return emptyState()}
   $('#view').innerHTML=`<div class="board-wrap"><div class="board">${STATUS.map(s=>{const items=ts.filter(t=>t.status===s.id);return `
     <div class="col" data-status="${s.id}" style="--c:${s.c}">
       <div class="col-h"><div class="row"><b>${esc(s.name)}</b>${ilCanEdSt()?`<button class="col-ed" data-coled="${s.id}" title="Editar nome da coluna">✎</button>`:''}<span class="cnt tnum">${items.length}</span></div><small>${s.d}</small></div>
@@ -1624,7 +1626,7 @@ function openForm(t,status){
   $('#f-prog').value=t?.progress||0;
   $('#f-rel').value=(t?.related||[]).join(', ');
   $('#f-dc').checked=!!t?.discord;
-  $('#f-test').value=t?.testNotes||'';ilFillLink(t);try{$('#f-board').innerHTML=ilBoards().map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');$('#f-board').value=t?.board||S.ilBoard||'geral'}catch(_){}
+  $('#f-test').value=t?.testNotes||'';ilFillLink(t);try{const _pb=[t?.board,S.ilBoard].find(x=>ilIsPersonalBoard(x));$('#f-board').innerHTML=(_pb?`<option value="${_pb}">Quadro individual</option>`:'')+ilBoards().map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');$('#f-board').value=t?.board||ilNewBoardId();if(!t&&ilIsPersonalBoard(S.ilBoard)){const _p=ilPbPerson();if(_p)$('#f-owner').value=_p.nick||_p.name}}catch(_){}
   S.pending=[];renderPending();
   $('#modal').hidden=false;$('#f-title').focus();
 }
@@ -1849,7 +1851,7 @@ document.addEventListener('click',e=>{
     case 'delYes':remove(t.id);toast('Tarefa excluída');break;
     case 'copyOne':copy(dcText([t]));break;
     case 'bnCopy':copy(dcText([...S.tasks.values()].filter(x=>x.discord&&x.status!=='feito'&&allowed(x.area)&&isVis(x.area))));break;
-    case 'newBtn':S.view='board';S.adding='backlog';S.focusAdd=true;render();break;
+    case 'newBtn':if(S.view!=='mod:mtar')S.view='board';S.adding='backlog';S.focusAdd=true;render();break;
     case 'fClear':S.q=S.prio=S.owner=S.status=S.dc=S.sub='';S.area='all';$('#q').value=$('#fq').value='';['#fPrio','#fStatus','#fDc'].forEach(s=>$(s).value='');render();break;
   }
 });
@@ -2063,7 +2065,7 @@ function renderOverview(){
 
 /* ---------- páginas dos módulos ---------- */
 function ilHead(m,extra){const n=areaStats(m.id).n;return `<div class="il-ph"><span class="aic" style="background:${m.c}">${m.ab}</span><div><h2 class="t">${esc(m.name)}</h2><p>${esc(m.d)}</p></div><span class="sp"></span>${extra||''}<button class="btn ghost" data-iltasks="${m.id}">📋 Tarefas desta área <b class="tnum">${n}</b></button></div>`}
-function ilRender(mod){
+function ilRender(mod){if((mod==='mtar'||mod==='mobl')&&typeof ilPersonalBoard==='function')return ilPersonalBoard(mod);
   const m=IL_MOD[mod];if(!m){S.view='overview';return renderOverview()}
   if(String(mod).startsWith('wp')&&typeof wpRender==='function')return wpRender(mod);
   if(!ilSee(mod)){$('#view').innerHTML=`<div class="il-note">Você não tem acesso a este módulo.</div>`;return}
@@ -4026,6 +4028,29 @@ function ilTbExport(mod){const tab=IL.tb.tab[mod]||ilTbTabs(mod)[0];const secs=i
    secs.map(d=>`<Row><Cell ss:StyleID="h"><Data ss:Type="String">${X(d.title)}</Data></Cell></Row><Row>${d.cols.map(c=>`<Cell ss:StyleID="h"><Data ss:Type="String">${X(c)}</Data></Cell>`).join('')}</Row>${d.rows.map(r=>`<Row>${d.cols.map((c,i)=>cell(r[i]??'')).join('')}</Row>`).join('')}<Row></Row>`).join('')+`</Table></Worksheet></Workbook>`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/vnd.ms-excel'}));a.download=`${IL_MOD[mod].name} - ${tab}.xls`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
+/* ================= Quadros individuais (Minhas Tarefas / Minhas Obrigações) — reaproveitam o quadro Kanban existente ================= */
+function ilIsPersonalBoard(b){return String(b||'').startsWith('pessoal:')}
+function ilPbKey(){return String(S.ilBoard||'').replace(/^(pessoal|obl):/,'')}
+function ilPbPerson(){const k=ilPbKey();return ilPeople().find(x=>x.key===k)||null}
+/* tarefa da equipe que cita a pessoa: responsável, equipe ou @nick na descrição/comentários */
+function ilMentions(t,p){const ns=[p.nick,p.name].filter(Boolean).map(ilKey);if(ilIsMine(t,p))return true;
+  const txt=[t.desc||'',...((t.comments||[]).map(c=>c.text||c.body||''))].join(' ');const at=(txt.match(/@([\wÀ-ú.\-]+)/g)||[]).map(x=>ilKey(x.slice(1)));return at.some(a=>ns.includes(a))}
+function ilTaskScope(){const all=S.allTasks||S.tasks||new Map();S.allTasks=all;const B=String(S.ilBoard||'');let f;
+  if(B.startsWith('pessoal:'))f=t=>t.board===B;
+  else if(B.startsWith('obl:')){const p=ilPbPerson();f=t=>!ilIsPersonalBoard(t.board)&&!!p&&ilMentions(t,p)}
+  else f=t=>!ilIsPersonalBoard(t.board);
+  S.tasks=new Map([...all].filter(([,t])=>f(t)))}
+function ilNewBoardId(){const B=String(S.ilBoard||'');return B.startsWith('obl:')?'geral':(B||'geral')}
+function ilCanPersonal(p){if(!p)return false;return p.key===ilMyKey()||ilMyRank()==='clevel'||!!S.isAdmin}
+function ilPersonalBoard(mod){const p=ilAsPerson();const v=$('#view');
+  if(!p||!ilCanPersonal(p)){S.ilBoard=null;v.innerHTML=`<div class="il-note">Somente o próprio funcionário e o C-Level podem ver este quadro.</div>`;return}
+  S.ilBoard=(mod==='mtar'?'pessoal:':'obl:')+p.key;ilTaskScope();document.body.classList.add('il-pboard');document.body.classList.toggle('il-pobl',mod==='mobl');renderBoard();
+  const m=IL_MOD[mod];const other=p.key!==ilMyKey();const nick=esc(p.nick||p.name);
+  v.insertAdjacentHTML('afterbegin',`${typeof ilAsBanner==='function'?ilAsBanner(p):''}<div class="il-ph"><span class="aic" style="background:${m.c}">${m.ab}</span><div><h2 class="t">${esc(m.name)}${other?' · '+nick:''}</h2><p>${mod==='mtar'?`Quadro individual de ${nick}. Tarefas criadas aqui ficam só neste quadro e não entram nos quadros gerais nem nas métricas.`:`Tarefas gerais em que ${nick} é responsável, está na equipe ou foi marcado com @${nick}. Ficam no quadro de origem — tudo sincronizado.`}</p></div><span class="sp"></span>${mod==='mtar'&&S.canWrite?`<button class="btn primary" data-ilpbnew="1">+ Nova tarefa</button>`:''}</div>`)}
+(function(){const orig=render;render=function(){const B=String(S.ilBoard||'');if(/^(pessoal|obl):/.test(B)&&!/^mod:(mtar|mobl)$/.test(S.view))S.ilBoard=null;
+  if(!/^mod:(mtar|mobl)$/.test(S.view))document.body.classList.remove('il-pboard','il-pobl');try{ilTaskScope()}catch(_){}return orig.apply(this,arguments)}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ilpbnew]');if(!b)return;e.preventDefault();e.stopPropagation();const nb=document.getElementById('newBtn')||[...document.querySelectorAll('button')].find(x=>/Nova tarefa/.test(x.textContent)&&!x.dataset.ilpbnew);if(nb)nb.click()},true);
+
 /* ---------- boot ---------- */
 (function init(){
   $('#f-area').innerHTML=AREAS.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
@@ -4110,7 +4135,7 @@ async function connectHosted(){
   db.collection('tasks').onSnapshot(snap=>{
     S.live=true;const m=new Map();
     for(const d of snap.docs){const v=d.data();if(v)m.set(d.id,{...JSON.parse(JSON.stringify(v)),id:d.id})}
-    S.tasks=m;if(S.sel&&!m.has(S.sel))S.sel=null;
+    S.allTasks=m;ilTaskScope();if(S.sel&&!m.has(S.sel))S.sel=null;
     computeAlerts(true);renderAlerts();renderKeep()});
   reqPoll=setInterval(async()=>{if(S.myReq&&S.myReq.status==='pending'&&!S.session){await hostedReqStatus();render()}},15000);
   render();
@@ -4134,7 +4159,7 @@ async function connect(){
   db.collection('tasks').onSnapshot(snap=>{
     S.live=true;const m=new Map();
     for(const d of snap.docs){const v=d.data();if(v)m.set(d.id,{...JSON.parse(JSON.stringify(v)),id:d.id})}
-    S.tasks=m;if(S.sel&&!m.has(S.sel))S.sel=null;
+    S.allTasks=m;ilTaskScope();if(S.sel&&!m.has(S.sel))S.sel=null;
     if(S.membersReady||S.isAdmin)computeAlerts(true);renderAlerts();
     const ae=document.activeElement;if(ae&&ae.id&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=='checkbox'){const id=ae.id,val=ae.value,s0=ae.selectionStart,s1=ae.selectionEnd;render();const el=document.getElementById(id);if(el){el.value=val;el.focus();try{el.setSelectionRange(s0,s1)}catch{}}}else render();
   discordRelay();
