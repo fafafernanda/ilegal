@@ -12,7 +12,8 @@ var WP_MODS=[
 WP_MODS.push({id:'wps4',name:'Season 4',ab:'S4',c:'#d1bfae',d:'Facções da Season 4: contrato, segmentos, favela ou QG e entrega'});
 WP_MODS.forEach(m=>{IL_MOD[m.id]=m});
 /* menu do Planejamento de Wipe: só Fila de Escolha e Season 4 (as demais subáreas continuam no código, ocultas) */
-var WP_ALL=WP_MODS;WP_MODS=['wpfila','wps4'].map(id=>WP_ALL.find(m=>m.id===id));
+WP_MODS.push({id:'wpsol',name:'Solicitações S4',ab:'SOL',c:'#c8b6bd',d:'Solicitações da Season 4: contrato, segmentos, favela ou QG e entrega'});IL_MOD.wpsol=WP_MODS[WP_MODS.length-1];
+var WP_ALL=WP_MODS;WP_MODS=['wpfila','wps4','wpsol'].map(id=>WP_ALL.find(m=>m.id===id));
 var WP_PRODS=[['armas','Armas',7],['municao','Munições',6],['lavagem','Lavagem',6],['contrabando','Contrabando',5],['drogas','Drogas',6],['medicoilegal','Médico Ilegal',2],['gueto','Gueto',5],['mercadooculto','Mercado Oculto',4],['desmanche','Desmanche',5]];
 var WP_PN=Object.fromEntries(WP_PRODS.map(p=>[p[0],p[1]]));
 var WP_OST=[['aguardando','Aguardando contato','#8e96bd'],['contato','Em contato','#7aa7d9'],['retorno','Aguardando retorno','#e0b04f'],['prefs','Preferências registradas','#a99bd6'],['negociacao','Em negociação','#d9a25f'],['aprovacao','Aguardando aprovação','#e0b04f'],['confirmada','Confirmada','#4fbf7f'],['desistiu','Desistiu','#9a8f87'],['naoaprovada','Não aprovada','#e06a6a']];
@@ -103,7 +104,7 @@ function wpSpark(vals,wd,ht){wd=wd||120;ht=ht||28;const pts=vals.map((v,i)=>[i,v
   return `<svg width="${wd}" height="${ht}" class="wp-spark"><polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="${pts.map(p=>(p[0]/n*(wd-4)+2).toFixed(1)+','+(ht-3-p[1]/mx*(ht-6)).toFixed(1)).join(' ')}"/></svg>`}
 
 /* ================= páginas ================= */
-function wpRender(mod){const m=IL_MOD[mod];const v=$('#view');if(mod==='wps4'){if(!wpSeeAny()){v.innerHTML=`<div class="il-note">Você não tem acesso ao Planejamento de Wipe.</div>`;return}v.innerHTML=`<div class="il-page wp">${wpS4Head(m)}${wpTabs(mod)}${wpS4Page()}</div>`;wpS4Seed();return}
+function wpRender(mod){const m=IL_MOD[mod];const v=$('#view');if(mod==='wps4'||mod==='wpsol'){IL.wp.s4list=mod==='wpsol'?'sol':'s4';if(!wpSeeAny()){v.innerHTML=`<div class="il-note">Você não tem acesso ao Planejamento de Wipe.</div>`;return}v.innerHTML=`<div class="il-page wp">${wpS4Head(m)}${wpTabs(mod)}${wpS4Page()}</div>`;if(mod==='wps4')wpS4Seed();return}
   if(!wpSeeAny()){v.innerHTML=`<div class="il-note">Você não tem acesso ao Planejamento de Wipe.</div>`;return}
   const w=wpCur();if(!w){v.innerHTML=wpEmpty(m);return}
   const f={wpvis:wpVis,wpmet:wpMetPage,wprank:wpRankPage,wpqg:wpQgPage,wpprod:wpProdPage,wporg:wpOrgPage,wpfila:wpFilaPage,wpcfg:wpCfgPage}[mod];
@@ -519,8 +520,9 @@ IL.wps4=new Map();IL.wp.s4q='';IL.wp.s4f='';
 function wpS4Can(){return S.canWrite!==false&&(ilCanP('w_org','edit')||['clevel','ig'].includes(ilMyRank()))}
 function wpS4Head(m){return `<div class="il-ph"><span class="aic" style="background:${m.c}">${m.ab}</span><div><h2 class="t">${esc(m.name)}</h2><p>${esc(m.d)}</p></div><span class="sp"></span><a class="btn ghost" href="${WP_S4_STORE}" target="_blank" rel="noopener">🛒 Loja Central Cart</a></div>`}
 var WP_S4_SEG=['Armas','Munição','Lavagem','Contrabando','Drogas','Desmanche','Médico Ilegal','Gueto','Mercado Oculto'];
-function wpS4Rows(){return [...IL.wps4.values()].sort((a,b)=>(a.ord||0)-(b.ord||0)||String(a.fac).localeCompare(b.fac,'pt'))}
-async function wpS4Seed(){if(IL.wps4.size||!wpS4Can()||IL.wp.s4seeding||IL.loaded.wps4!==true)return;IL.wp.s4seeding=true;
+function wpS4L(){return IL.wp.s4list||'s4'}
+function wpS4Rows(){return [...IL.wps4.values()].filter(r=>(r.list||'s4')===wpS4L()).sort((a,b)=>(a.ord||0)-(b.ord||0)||String(a.fac).localeCompare(b.fac,'pt'))}
+async function wpS4Seed(){if([...IL.wps4.values()].some(r=>(r.list||'s4')==='s4')||!wpS4Can()||IL.wp.s4seeding||IL.loaded.wps4!==true)return;IL.wp.s4seeding=true;
   try{for(let i=0;i<WP_S4_SEED.length;i++){const id='s4_'+String(i+1).padStart(2,'0');if(!IL.wps4.has(id))await ilPut('wps4',id,{...WP_S4_SEED[i],ord:i+1,createdAt:Date.now()})}await ilAudit('wps4','s4','importar',{},'Season 4: '+WP_S4_SEED.length+' facções carregadas da planilha')}catch(e){wpErr(e)}IL.wp.s4seeding=false}
 function wpS4Page(){const can=wpS4Can();const q=ilKey(IL.wp.s4q);const f=IL.wp.s4f;const all=wpS4Rows();
   const list=all.filter(r=>(!q||ilKey([r.fac,r.lider,r.s1,r.s2,r.s3].join(' ')).includes(q))&&(!f||(f==='favela'&&r.tipo==='Favela')||(f==='qg'&&r.tipo==='QG')||(f==='semtipo'&&!r.tipo)||(f==='contrato'&&r.contrato==='Sim')||(f==='pend'&&r.entregue!=='Sim')));
@@ -534,7 +536,7 @@ function wpS4Page(){const can=wpS4Can();const q=ilKey(IL.wp.s4q);const f=IL.wp.s
    ${can?'<button class="btn primary" data-s4add="1">+ Adicionar facção</button>':''}</div>
   <div class="il-tw"><table class="il-tbl wp-s4"><thead><tr><th>Facção</th><th>Ticket</th><th>Líder</th><th>Existente</th><th>Contrato</th><th>Segmento 1</th><th>Segmento 2</th><th>Segmento 3</th><th>Favela ou QG</th><th>Contingente</th><th>Entregue</th>${can?'<th></th>':''}</tr></thead><tbody>
   ${list.map(r=>`<tr class="${r.entregue==='Sim'?'wp-s4done':''}"><td>${txt(r,'fac','150px')}</td><td>${r.ticket?`<a class="btn sm ghost" href="${esc(r.ticket)}" target="_blank" rel="noopener" title="${esc(r.ticket)}">Abrir ticket</a>`:''}${can?` <button class="btn sm ghost" data-s4tk="${r.id}" title="Editar link do ticket">✎</button>`:''}</td><td>${txt(r,'lider','110px')}</td><td>${yn(r,'existente')}</td><td>${yn(r,'contrato')}</td>
-   <td>${sel(r,'s1',WP_S4_SEG,'—')}</td><td>${sel(r,'s2',WP_S4_SEG,'—')}</td><td>${sel(r,'s3',WP_S4_SEG,'—')}</td><td>${sel(r,'tipo',['Favela','QG'],'—')}</td><td>${txt(r,'cont','70px','number')}</td><td>${yn(r,'entregue')}</td>${can?`<td><button class="btn sm ghost wp-qx" data-s4del="${r.id}" title="Remover">✕</button></td>`:''}</tr>`).join('')||`<tr><td colspan="12" class="il-muted">${IL.wps4.size?'Nada neste filtro.':'Carregando facções da planilha…'}</td></tr>`}</tbody></table></div>
+   <td>${sel(r,'s1',WP_S4_SEG,'—')}</td><td>${sel(r,'s2',WP_S4_SEG,'—')}</td><td>${sel(r,'s3',WP_S4_SEG,'—')}</td><td>${sel(r,'tipo',['Favela','QG'],'—')}</td><td>${txt(r,'cont','70px','number')}</td><td>${yn(r,'entregue')}</td>${can?`<td><button class="btn sm ghost wp-qx" data-s4del="${r.id}" title="Remover">✕</button></td>`:''}</tr>`).join('')||`<tr><td colspan="12" class="il-muted">${all.length?'Nada neste filtro.':(wpS4L()==='sol'?'Nenhuma solicitação ainda. Use “+ Adicionar facção”.':'Carregando facções da planilha…')}</td></tr>`}</tbody></table></div>
   <p class="il-muted" style="font-size:12.5px">As alterações são salvas automaticamente ao sair do campo.</p>`}
 async function wpS4Set(id,key,val){const o=IL.wps4.get(id);if(!o||!wpS4Can())return;if(key==='cont')val=val===''?null:Math.max(0,+val||0);if((o[key]??'')===(val??''))return;
   const next={...o,[key]:val,updatedAt:Date.now(),by:actor()};delete next.id;try{await ilPut('wps4',id,next);await ilAudit('wps4',id,'editar',{[key]:[o[key]??null,val]},`Season 4 · ${o.fac||'facção'}: ${key}`);toast('Salvo')}catch(e){wpErr(e)}render()}
@@ -543,6 +545,6 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.matches&&t.matches
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s4f],[data-s4add],[data-s4del],[data-s4tk]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.s4f!==undefined){IL.wp.s4f=b.dataset.s4f;render();return}if(!wpS4Can())return toast('Sem permissão');
   if(b.dataset.s4add){const fac=prompt('Nome da facção:');if(!fac)return;const id=ilNewId('s4');const ord=Math.max(0,...wpS4Rows().map(r=>r.ord||0))+1;
-    ilPut('wps4',id,{fac:fac.trim(),ticket:'',lider:'',existente:'Não',contrato:'Não',s1:'',s2:'',s3:'',tipo:'',cont:null,entregue:'Não',ord,createdAt:Date.now(),by:actor()}).then(()=>ilAudit('wps4',id,'criar',{},'Season 4: facção adicionada '+fac)).then(()=>{toast('Facção adicionada');render()}).catch(wpErr);return}
+    ilPut('wps4',id,{list:wpS4L(),fac:fac.trim(),ticket:'',lider:'',existente:'Não',contrato:'Não',s1:'',s2:'',s3:'',tipo:'',cont:null,entregue:'Não',ord,createdAt:Date.now(),by:actor()}).then(()=>ilAudit('wps4',id,'criar',{},(wpS4L()==='sol'?'Solicitações S4':'Season 4')+': facção adicionada '+fac)).then(()=>{toast('Facção adicionada');render()}).catch(wpErr);return}
   if(b.dataset.s4tk){const o=IL.wps4.get(b.dataset.s4tk);const v=prompt('Link do ticket (Discord):',o.ticket||'');if(v===null)return;wpS4Set(o.id,'ticket',v.trim());return}
   if(b.dataset.s4del){const o=IL.wps4.get(b.dataset.s4del);if(!confirm(`Remover ${o.fac||'esta facção'} da Season 4?`))return;ilDel('wps4',o.id).then(()=>ilAudit('wps4',o.id,'excluir',{},'Season 4: facção removida '+(o.fac||''))).then(()=>{toast('Removida');render()}).catch(wpErr)}},true);
