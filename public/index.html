@@ -3460,7 +3460,7 @@ function wpSpark(vals,wd,ht){wd=wd||120;ht=ht||28;const pts=vals.map((v,i)=>[i,v
   return `<svg width="${wd}" height="${ht}" class="wp-spark"><polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="${pts.map(p=>(p[0]/n*(wd-4)+2).toFixed(1)+','+(ht-3-p[1]/mx*(ht-6)).toFixed(1)).join(' ')}"/></svg>`}
 
 /* ================= páginas ================= */
-function wpRender(mod){const m=IL_MOD[mod];const v=$('#view');if(mod==='wps4'||mod==='wpsol'){IL.wp.s4list=mod==='wpsol'?'sol':'s4';if(!wpSeeAny()){v.innerHTML=`<div class="il-note">Você não tem acesso ao Planejamento de Wipe.</div>`;return}v.innerHTML=`<div class="il-page wp">${wpS4Head(m)}${wpTabs(mod)}${wpS4Page()}</div>`;if(mod==='wps4')wpS4Seed();return}
+function wpRender(mod){const m=IL_MOD[mod];const v=$('#view');if(mod==='wps4'||mod==='wpsol'){IL.wp.s4list=mod==='wpsol'?'sol':'s4';if(!wpSeeAny()){v.innerHTML=`<div class="il-note">Você não tem acesso ao Planejamento de Wipe.</div>`;return}v.innerHTML=`<div class="il-page wp">${wpS4Head(m)}${wpTabs(mod)}${wpS4Page()}</div>`;if(mod==='wps4')wpS4Seed();const F=IL.wp.s4focus;if(F&&Date.now()<F.until){const i=document.querySelector(`[data-s4="${F.id}|fac"]`);if(i&&document.activeElement?.dataset?.s4!==i.dataset.s4){i.scrollIntoView({block:'center'});i.focus()}}return}
   if(!wpSeeAny()){v.innerHTML=`<div class="il-note">Você não tem acesso ao Planejamento de Wipe.</div>`;return}
   const w=wpCur();if(!w){v.innerHTML=wpEmpty(m);return}
   const f={wpvis:wpVis,wpmet:wpMetPage,wprank:wpRankPage,wpqg:wpQgPage,wpprod:wpProdPage,wporg:wpOrgPage,wpfila:wpFilaPage,wpcfg:wpCfgPage}[mod];
@@ -3900,8 +3900,8 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matche
 document.addEventListener('keydown',e=>{const t=e.target;if(t.matches&&t.matches('input[data-s4]')&&e.key==='Enter'){e.preventDefault();t.blur()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-s4f],[data-s4add],[data-s4del],[data-s4tk]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.s4f!==undefined){IL.wp.s4f=b.dataset.s4f;render();return}if(!wpS4Can())return toast('Sem permissão');
-  if(b.dataset.s4add){const fac=prompt('Nome da facção:');if(!fac)return;const id=ilNewId('s4');const ord=Math.max(0,...wpS4Rows().map(r=>r.ord||0))+1;
-    ilPut('wps4',id,{list:wpS4L(),fac:fac.trim(),ticket:'',lider:'',existente:'Não',contrato:'Não',s1:'',s2:'',s3:'',tipo:'',cont:null,entregue:'Não',ord,createdAt:Date.now(),by:actor()}).then(()=>ilAudit('wps4',id,'criar',{},(wpS4L()==='sol'?'Solicitações S4':'Season 4')+': facção adicionada '+fac)).then(()=>{toast('Facção adicionada');render()}).catch(wpErr);return}
+  if(b.dataset.s4add){const fac='';const id=ilNewId('s4');IL.wp.s4q='';IL.wp.s4f='';const ord=Math.max(0,...wpS4Rows().map(r=>r.ord||0))+1;
+    ilPut('wps4',id,{list:wpS4L(),fac:fac.trim(),ticket:'',lider:'',existente:'Não',contrato:'Não',s1:'',s2:'',s3:'',tipo:'',cont:null,entregue:'Não',ord,createdAt:Date.now(),by:actor()}).then(()=>ilAudit('wps4',id,'criar',{},(wpS4L()==='sol'?'Solicitações S4':'Season 4')+': linha adicionada')).then(()=>{render();IL.wp.s4focus={id,until:Date.now()+3000};render()}).catch(wpErr);return}
   if(b.dataset.s4tk){const o=IL.wps4.get(b.dataset.s4tk);const v=prompt('Link do ticket (Discord):',o.ticket||'');if(v===null)return;wpS4Set(o.id,'ticket',v.trim());return}
   if(b.dataset.s4del){const o=IL.wps4.get(b.dataset.s4del);if(!confirm(`Remover ${o.fac||'esta facção'} da Season 4?`))return;ilDel('wps4',o.id).then(()=>ilAudit('wps4',o.id,'excluir',{},'Season 4: facção removida '+(o.fac||''))).then(()=>{toast('Removida');render()}).catch(wpErr)}},true);
 
