@@ -2091,9 +2091,9 @@ function ilRender(mod){if((mod==='qg'||mod==='org')&&typeof ilQgFix1==='function
 function ilImpBtn(){return S.isAdmin&&S.canWrite?'<button class="btn" data-ilimport="1">⬆ Importar planilha</button>':''}
 
 /* Organizações */
-function ilOrgList(){const q=ilKey(IL.q);return [...IL.orgs.values()].filter(o=>(!IL.fSeg||o.seg===IL.fSeg)&&(!IL.fStatus||o.status===IL.fStatus)&&(!IL.fClass||o.cls===IL.fClass)&&
-  (!q||ilKey([o.code,o.fac,ilQgNameOf(o),o.local,o.zero?.name,o.zero?.id,o.zero?.discord,o.staff,(o.leaders||[]).map(l=>l.name+l.id).join(' ')].join(' ')).includes(q)))
-  .sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}))}
+function ilOrgList(){const q=ilKey(IL.q);return [...IL.orgs.values()].filter(o=>(!IL.fSeg||ilKey(ilQgF(o,'segx'))===ilKey(IL.fSeg))&&(!IL.fStatus||o.status===IL.fStatus)&&(!IL.fClass||o.cls===IL.fClass)&&
+  (!q||ilKey([o.code,ilQgF(o,'vaga'),ilQgByIdName(o),ilQgF(o,'segx'),o.fac,ilQgF(o,'local'),o.zero?.name,o.zero?.id,o.zero?.discord,o.staff,(o.leaders||[]).map(l=>l.name+l.id).join(' ')].join(' ')).includes(q)))
+  .sort((a,b)=>(ilQgF(a,'vaga')||'\uffff'+a.code).localeCompare(ilQgF(b,'vaga')||'\uffff'+b.code,'pt',{numeric:true}))}
 function ilOrgsPage(m){
   const all=[...IL.orgs.values()];const segs=[...new Set(all.map(o=>o.seg).filter(Boolean))].sort();const cls=[...new Set(all.map(o=>o.cls).filter(Boolean))].sort();
   const list=ilOrgList();const c=id=>all.filter(o=>o.status===id).length;
@@ -2105,7 +2105,7 @@ function ilOrgsPage(m){
     <select id="ilCls"><option value="">Free e Donate</option>${cls.map(s=>`<option ${IL.fClass===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
     ${IL.q||IL.fSeg||IL.fStatus||IL.fClass?'<button class="btn ghost" data-ilclear="1">Limpar</button>':''}</div>
   ${all.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Código</th><th>Segmento</th><th>Facção</th><th>QG</th><th>Local</th><th>Classe</th><th>Status</th><th>VIP</th><th>Zero</th><th>ID</th><th>Contingente</th><th>Entrada</th><th>Responsável</th></tr></thead><tbody>
-  ${list.map(o=>`<tr data-il="org:${esc(o.id)}"><td class="il-code">${esc(o.code)}</td><td>${esc(o.seg||'')}</td><td><b>${esc(o.fac||'')}</b>${o.fac?'':'<span class="il-muted">—</span>'}</td><td>${esc(ilQgNameOf(o)||'—')}</td><td>${esc(ilLocalOf(o)||'—')}</td><td>${esc(o.cls||'—')}</td><td>${ilSt(o.status)}</td><td>${ilHasVip(o.vip)?esc(o.vip.main.replace(/^vip\s*/i,'')):'<span class="il-muted">—</span>'}</td><td>${esc(o.zero?.name||'—')}</td><td class="tnum">${esc(o.zero?.id||'—')}</td><td class="tnum">${o.contingent??'—'}</td><td>${ilFmtD(o.since)}</td><td>${esc(o.staff||'—')}</td></tr>`).join('')||'<tr><td colspan="13" class="il-muted">Nenhuma organização com esses filtros.</td></tr>'}
+  ${list.map(o=>`<tr data-il="org:${esc(o.id)}"><td class="il-code" title="ID interno: ${esc(o.id)}">${esc(ilQgF(o,'vaga')||'—')}</td><td>${esc(ilQgF(o,'segx')||'—')}</td><td><b>${esc(o.fac||'')}</b>${o.fac?'':'<span class="il-muted">—</span>'}</td><td>${esc(ilQgByIdName(o)||'—')}</td><td>${esc(ilQgF(o,'local')||'—')}</td><td>${esc(o.cls||'—')}</td><td>${ilSt(o.status)}</td><td>${ilHasVip(o.vip)?esc(o.vip.main.replace(/^vip\s*/i,'')):'<span class="il-muted">—</span>'}</td><td>${esc(o.zero?.name||'—')}</td><td class="tnum">${esc(o.zero?.id||'—')}</td><td class="tnum">${o.contingent??'—'}</td><td>${ilFmtD(o.since)}</td><td>${esc(o.staff||'—')}</td></tr>`).join('')||'<tr><td colspan="13" class="il-muted">Nenhuma organização com esses filtros.</td></tr>'}
   </tbody></table></div>`:`<div class="il-note"><b style="color:var(--fg)">Nenhuma organização cadastrada ainda.</b><br>${S.isAdmin?'Use “Importar planilha” para trazer as abas Facs em Geral, QGs Geral, Vips, Geral e Entregas, com prévia antes de gravar.':'Peça a um administrador para importar a planilha.'}</div>`}</div>`}
 
 /* QGs */
@@ -2521,7 +2521,7 @@ function ilSeedBar(){let el=$('#ilSeedBar');const st=IL.imp;if(!IL.seeding||!st|
   el.innerHTML=`<b>Carregando os dados da planilha…</b> <span class="il-muted tnum">${st.done||0} de ${st.total||0}</span><div class="il-prog"><i style="width:${st.total?Math.round(st.done/st.total*100):0}%"></i></div><small class="il-muted">Só acontece uma vez. Pode continuar usando o painel.</small>`}
 
 /* ---------- edição direta (ficha, coordenadas, roupas, métricas) ---------- */
-var IL_OF={fac:{l:'Nome da facção'},status:{l:'Status',t:'st'},seg:{l:'Segmento / produto',t:'seg'},cls:{l:'Classificação',t:'sel',o:['','Free','Donate']},local:{l:'Localidade',ro:1},qg:{l:'QG vinculado',ro:1},
+var IL_OF={fac:{l:'Nome da facção'},status:{l:'Status',t:'st'},seg:{l:'Segmento / produto',t:'seg',ro:1},cls:{l:'Classificação',t:'sel',o:['','Free','Donate']},local:{l:'Localidade',ro:1},qg:{l:'QG vinculado',ro:1},
   contingent:{l:'Contingente',t:'num'},since:{l:'Data de entrada',t:'date'},staff:{l:'Responsável da equipe'},streamer:{l:'Streamer',t:'bool'},missions:{l:'Missões'},
   'zero.name':{l:'Nome do Zero'},'zero.id':{l:'ID do Zero'},'zero.discord':{l:'Discord do Zero'},leaders:{l:'Lideranças adicionais',t:'leaders'},
   uniform:{l:'Uniforme'},backpack:{l:'Mochila'},color:{l:'Cor'},carColor:{l:'Cor do veículo'},notes:{l:'Observações',t:'area'},
@@ -2543,8 +2543,8 @@ function ilField(o,k,cls){const d=IL_OF[k];const md=IL.modal;const w=ilCan('org'
     else if(d.t==='area'||d.t==='leaders')inp=`<textarea id="ilEdIn" rows="3" placeholder="${d.t==='leaders'?'Uma por linha: Nome; ID; Discord':''}">${esc(d.t==='leaders'?(v||[]).map(l=>[l.name,l.id,l.discord].join('; ')).join('\n'):(v||''))}</textarea>`;
     else inp=`<input id="ilEdIn" type="${d.t==='num'?'number':d.t==='date'?'date':'text'}" value="${esc(d.t==='date'?String(v||'').slice(0,10):v??'')}">`;
     return `<div class="${cls||''} il-editing"><small>${d.l}</small>${inp}<div class="il-edb"><button class="btn sm primary" data-ilsavef="1">Salvar</button><button class="btn sm ghost" data-ilcancelf="1">Cancelar</button>${/^zero\./.test(k)?'<span class="il-muted" style="font-size:11.5px">Correção de dados. Para trocar o Zero use “Entrada / saída / troca”.</span>':''}</div></div>`}
-  const show=k==='qg'?esc(ilQgNameOf(o)||'—'):k==='local'?esc(ilLocalOf(o)||'—'):ilShow(o,k);
-  if(d.ro)return `<div class="${cls||''}" title="Vem de QGs e CDS (coluna Vaga). Edite lá."><small>${d.l} <span class="il-muted" style="font-size:10.5px">· de QGs e CDS</span></small>${show||'<span class="il-muted">—</span>'}</div>`;
+  const show=k==='qg'?esc(ilQgByIdName(o)||'—'):k==='local'?esc(ilQgF(o,'local')||'—'):k==='seg'?esc(ilQgF(o,'segx')||'—'):ilShow(o,k);
+  if(d.ro)return `<div class="${cls||''}" title="Vem de QGs e CDS. Edite lá."><small>${d.l} <span class="il-muted" style="font-size:10.5px">· de QGs e CDS</span></small>${show||'<span class="il-muted">—</span>'}</div>`;
   return `<div class="${cls||''} ${w?'il-ed':''}" ${w?`data-iled="${k}" title="Clique para editar"`:''}><small>${d.l}${w?' <span class="il-pen">✎</span>':''}</small>${show||'<span class="il-muted">—</span>'}</div>`}
 async function ilSaveField(){
   const md=IL.modal;const o=IL.orgs.get(md.id);const k=md.ed;const d=IL_OF[k];const vb=d&&d.t==='vipn'?$('#ilEdVip'):null;const el=vb?{value:[...vb.querySelectorAll('[data-ilvip]:checked')].map(i=>i.dataset.ilvip).join(', ')}:$('#ilEdIn');if(!o||!el)return;let v=el.value;
@@ -3466,6 +3466,13 @@ async function ilMigApply(){const plan=ilMigPlan();if(!plan.changes.length)retur
   catch(e){toast('Erro: '+(e.message||e))}IL.busy=false;ilModalRender();render()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ilmigbk],[data-ilmiggo]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.ilmigbk)ilMigBackupFile();else ilMigApply()},true);
 function ilMigAuto(){if(!S.isAdmin||!S.cfg||S.cfg.qgMig2||IL.modal||IL.loaded.qgs!==true||IL.loaded.orgs!==true)return;const p=ilMigPlan();if(p.changes.length||p.conflicts.length)ilOpen({k:'qgmig'})}
+
+/* Organizações > Código = QGs e CDS > Nome do QG, ligados pelo ID único do QG (qg_<id da organização>) */
+function ilQgById(o){return o?(IL.qgs.get('qg_'+o.id)||null):null}
+function ilQgByIdName(o){const q=ilQgById(o);return q&&!/^[-—\s]*$/.test(q.name||'')?q.name:''}
+
+/* campos de Organizações que vêm de QGs e CDS (mesmo registro, pelo ID qg_<id da organização>) */
+function ilQgF(o,f){const q=ilQgById(o);const v=q?String(q[f]||'').trim():'';return /^[-—]*$/.test(v)?'':v}
 
 /* ================= PLANEJAMENTO DE WIPE ================= */
 function wpQS(s){return [...document.querySelectorAll(s)]}
