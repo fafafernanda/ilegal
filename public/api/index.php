@@ -3,7 +3,7 @@
 define('IL_ROOT', __DIR__); require IL_ROOT . '/lib.php'; require IL_ROOT . '/wipe.php';
 $a = isset($_GET['a']) ? $_GET['a'] : '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_SERVER['HTTP_X_WO']) || $_SERVER['HTTP_X_WO'] !== '1')) il_fail('Requisição inválida.', 'forbidden', 403);
-$BIG = array('images', 'ilimgs', 'wpbackup');               // vêm sob demanda (action img)
+$BIG = array('images', 'ilimgs', 'wpbackup', 'ilbackup');               // vêm sob demanda (action img)
 $HIDDEN = array('secret', 'invites', 'access', 'logins'); // nunca saem pelo sync
 $ADMIN_W = array('config', 'imports', 'metgoals');      // só administradores gravam
 try {
