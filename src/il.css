@@ -346,3 +346,5 @@ body.il-pboard #cats{display:none}
 body.il-pobl .add-inline,body.il-pobl .qadd{display:none!important}
 .il-rsep{margin:14px 2px 6px;padding-top:10px;border-top:1px solid var(--line-2);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .il-qgin{width:100%;min-width:140px;background:transparent;border:1px solid transparent;border-radius:7px;padding:5px 8px;color:var(--fg);font:inherit;font-weight:600}.il-qgin:hover{border-color:var(--line-2)}.il-qgin:focus{background:var(--bg);border-color:var(--accent);outline:none}
+.wp-qdone{margin-bottom:12px}.wp-qdl{display:flex;flex-wrap:wrap;gap:6px}
+.wp-qdi{display:inline-flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:5px 10px;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}.wp-qdi:hover{border-color:#4fbf7f}
