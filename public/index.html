@@ -797,6 +797,8 @@ body.il-pboard #cats{display:none}
 body.il-pobl .add-inline,body.il-pobl .qadd{display:none!important}
 .il-rsep{margin:14px 2px 6px;padding-top:10px;border-top:1px solid var(--line-2);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .il-qgin{width:100%;min-width:140px;background:transparent;border:1px solid transparent;border-radius:7px;padding:5px 8px;color:var(--fg);font:inherit;font-weight:600}.il-qgin:hover{border-color:var(--line-2)}.il-qgin:focus{background:var(--bg);border-color:var(--accent);outline:none}
+.wp-qdone{margin-bottom:12px}.wp-qdl{display:flex;flex-wrap:wrap;gap:6px}
+.wp-qdi{display:inline-flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:5px 10px;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}.wp-qdi:hover{border-color:#4fbf7f}
 
 
 /* ===== tema escuro (preto) ===== */
@@ -3628,8 +3630,8 @@ function wpQOrder(w,rk){const ord=(w[wpQK()]&&w[wpQK()].order)||[];const by=new 
   /* quem não está na ordem salva entra na posição do ranking */
   [...by.values()].forEach(s=>{let i=out.findIndex(x=>x.pos>s.pos);if(i<0)i=out.length;out.splice(i,0,s)});out.forEach((s,i)=>s.qpos=i+1);return out}
 function wpQRemoved(w){return new Set((w[wpQK()]&&w[wpQK()].removed)||[])}
-function wpQueue(w){const rmv=wpQRemoved(w);const rk=wpQOrder(w,wpRanking(w).filter(s=>wpPart(w,s.org)&&!rmv.has(s.org)));const done=o=>{const f=wpFicha(w,o);if(wpQK()==='queueFav')return !!(f&&f.def&&f.def.favela);return f&&(f.prod||[...IL.wpqgs.values()].some(q=>q.wipe===w.id&&q.holder===o&&['reservado','confirmado'].includes(q.state)))};
-  const cur=w[wpQK()]&&w[wpQK()].cur&&rk.find(s=>s.org===w[wpQK()].cur)?w[wpQK()].cur:(rk.find(s=>!done(s.org))||{}).org||null;return{rk,cur,done}}
+function wpQueue(w){const rmv=wpQRemoved(w);const rk=wpQOrder(w,wpRanking(w).filter(s=>wpPart(w,s.org)&&!rmv.has(s.org)));const done=o=>{const f=wpFicha(w,o);if(f&&f.status==='confirmada')return true;if(wpQK()==='queueFav')return !!(f&&f.def&&f.def.favela);return f&&(f.prod||[...IL.wpqgs.values()].some(q=>q.wipe===w.id&&q.holder===o&&['reservado','confirmado'].includes(q.state)))};
+  const cur=w[wpQK()]&&w[wpQK()].cur&&rk.find(s=>s.org===w[wpQK()].cur)&&!done(w[wpQK()].cur)?w[wpQK()].cur:(rk.find(s=>!done(s.org))||{}).org||null;return{rk,cur,done}}
 function wpFilaPage(w){const tabs=`<div class="il-tabs" style="margin:0 0 12px">${[['qg','Prioridade QG'],['fav','Prioridade Favela']].map(([k,n])=>`<button data-wpfq="${k}" aria-pressed="${(IL.wp.fq||'qg')===k}">${n}</button>`).join('')}</div>`;return tabs+wpFilaInner(w)}
 function wpFilaInner(w){const {rk,cur,done}=wpQueue(w);const ed=!wpLocked(w)&&(wpCan('w_org','reserve')||wpCan('w_org','approve'));
   const mv=!wpLocked(w)&&wpCanMoveQ();
@@ -3637,7 +3639,8 @@ function wpFilaInner(w){const {rk,cur,done}=wpQueue(w);const ed=!wpLocked(w)&&(w
   const c=cur?rk.find(s=>s.org===cur):null;const cf=c?wpFicha(w,c.org):null;const log=(w[wpQK()]&&w[wpQK()].log)||[];
   return `<div class="il-card wp-now">${c?`<small class="il-muted">Vez de escolher</small><div class="wp-nowb"><b class="tnum">#${c.qpos}</b><div><h3>${esc(wpOrgLbl(c.org))}</h3><small class="il-muted">Pontuação ${wpN(c.score)} · ${esc(wpOrgInfo(c.org).seg)}</small></div><span class="sp"></span>${wpChip(WP_OST,cf?.status||'aguardando')}
     <button class="btn" data-wpficha="${esc(c.org)}">Abrir ficha</button>${ed?`<button class="btn primary" data-wpnext="1">Próxima organização ➜</button>`:''}</div>`:'<b>Todas as organizações já escolheram.</b>'}</div>
-  <div class="wp-g3">${grp('Aguardando atendimento',s=>(s.org===cur||!done(s.org))&&!['retorno'].includes(wpFicha(w,s.org)?.status),true)}${grp('Aguardando retorno',s=>wpFicha(w,s.org)?.status==='retorno')}${grp('Já escolheram',s=>done(s.org)&&wpFicha(w,s.org)?.status!=='confirmada')}${grp('Escolha confirmada',s=>wpFicha(w,s.org)?.status==='confirmada')}</div>
+  ${(()=>{const l=rk.filter(s=>done(s.org));return l.length?`<div class="il-card wp-qdone"><h3 class="il-h3">✓ Concluídos <span class="il-muted tnum">${l.length}</span></h3><div class="wp-qdl">${l.map(s=>`<button class="wp-qdi" data-wpficha="${esc(s.org)}" title="Abrir ficha"><b class="tnum">#${s.qpos}</b> ${esc(wpOrgLbl(s.org))}<span class="il-st" style="--c:#4fbf7f">Concluído</span></button>`).join('')}</div></div>`:''})()}
+  <div class="wp-g3">${grp('Aguardando atendimento',s=>!done(s.org)&&!['retorno'].includes(wpFicha(w,s.org)?.status),true)}${grp('Aguardando retorno',s=>!done(s.org)&&wpFicha(w,s.org)?.status==='retorno')}</div>
   ${(()=>{const r=[...wpQRemoved(w)].filter(o=>IL.orgs.has(o)||wpFicha(w,o));return r.length?`<div class="il-card" style="margin-top:12px"><h3 class="il-h3">Fora desta fila <span class="il-muted tnum">${r.length}</span></h3>${r.map(o=>`<div class="wp-qi" data-wpficha="${esc(o)}">${esc(wpOrgLbl(o))}<span class="sp"></span>${mv?`<button class="btn sm ghost" data-wpqback="${esc(o)}">↩ Voltar para a fila</button>`:''}</div>`).join('')}</div>`:''})()}${mv?'<p class="il-muted" style="font-size:12.5px;margin:8px 0 0">Arraste ⋮⋮ ou use ↑ ↓ para mudar a ordem de atendimento. A ordem do ranking não muda. '+(w[wpQK()]&&w[wpQK()].order&&w[wpQK()].order.length?'<button class="btn sm ghost" data-wpqreset="1">Voltar à ordem do ranking</button>':'')+'</p>':''}${log.length?`<h3 class="il-h3">Histórico da fila</h3><div class="il-tl">${[...log].reverse().slice(0,40).map(l=>`<div class="it" style="--c:#43C4E5"><small>${new Date(l.at).toLocaleString('pt-BR')} · ${esc(l.by?.nick||'—')}</small><br>${esc(l.t)}</div>`).join('')}</div>`:''}`}
 
 /* Configurações */
