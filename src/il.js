@@ -135,8 +135,8 @@ function ilImpBtn(){return S.isAdmin&&S.canWrite?'<button class="btn" data-ilimp
 
 /* Organizações */
 function ilOrgList(){const q=ilKey(IL.q);return [...IL.orgs.values()].filter(o=>(!IL.fSeg||ilKey(ilQgF(o,'segx'))===ilKey(IL.fSeg))&&(!IL.fStatus||o.status===IL.fStatus)&&(!IL.fClass||o.cls===IL.fClass)&&
-  (!q||ilKey([o.code,ilQgF(o,'vaga'),ilQgByIdName(o),ilQgF(o,'segx'),ilQgF(o,'ocup'),ilQgF(o,'local'),o.zero?.name,o.zero?.id,o.zero?.discord,o.staff,(o.leaders||[]).map(l=>l.name+l.id).join(' ')].join(' ')).includes(q)))
-  .sort((a,b)=>(ilQgF(a,'vaga')||'\uffff'+a.code).localeCompare(ilQgF(b,'vaga')||'\uffff'+b.code,'pt',{numeric:true}))}
+  (!q||ilKey([o.code,ilQgByIdName(o),ilQgF(o,'segx'),o.fac,ilQgF(o,'local'),o.zero?.name,o.zero?.id,o.zero?.discord,o.staff,(o.leaders||[]).map(l=>l.name+l.id).join(' ')].join(' ')).includes(q)))
+  .sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}))}
 function ilOrgsPage(m){
   const all=[...IL.orgs.values()];const segs=[...new Set(all.map(o=>o.seg).filter(Boolean))].sort();const cls=[...new Set(all.map(o=>o.cls).filter(Boolean))].sort();
   const list=ilOrgList();const c=id=>all.filter(o=>o.status===id).length;
@@ -148,27 +148,28 @@ function ilOrgsPage(m){
     <select id="ilCls"><option value="">Free e Donate</option>${cls.map(s=>`<option ${IL.fClass===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
     ${IL.q||IL.fSeg||IL.fStatus||IL.fClass?'<button class="btn ghost" data-ilclear="1">Limpar</button>':''}</div>
   ${all.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Código</th><th>Segmento</th><th>Facção</th><th>QG</th><th>Local</th><th>Classe</th><th>Status</th><th>VIP</th><th>Zero</th><th>ID</th><th>Contingente</th><th>Entrada</th><th>Responsável</th></tr></thead><tbody>
-  ${list.map(o=>`<tr data-il="org:${esc(o.id)}"><td class="il-code" title="ID interno: ${esc(o.id)}">${esc(ilQgF(o,'vaga')||'—')}</td><td>${esc(ilQgF(o,'segx')||'—')}</td><td>${ilQgF(o,'ocup')?`<b>${esc(ilQgF(o,'ocup'))}</b>`:'<span class="il-muted">—</span>'}</td><td>${esc(ilQgByIdName(o)||'—')}</td><td>${esc(ilQgF(o,'local')||'—')}</td><td>${esc(o.cls||'—')}</td><td>${ilSt(o.status)}</td><td>${ilHasVip(o.vip)?esc(o.vip.main.replace(/^vip\s*/i,'')):'<span class="il-muted">—</span>'}</td><td>${esc(o.zero?.name||'—')}</td><td class="tnum">${esc(o.zero?.id||'—')}</td><td class="tnum">${o.contingent??'—'}</td><td>${ilFmtD(o.since)}</td><td>${esc(o.staff||'—')}</td></tr>`).join('')||'<tr><td colspan="13" class="il-muted">Nenhuma organização com esses filtros.</td></tr>'}
+  ${list.map(o=>`<tr data-il="org:${esc(o.id)}"><td class="il-code">${esc(o.code)}</td><td>${esc(ilQgF(o,'segx')||'—')}</td><td><b>${esc(o.fac||'')}</b>${o.fac?'':'<span class="il-muted">—</span>'}</td><td>${esc(ilQgByIdName(o)||'—')}</td><td>${esc(ilQgF(o,'local')||'—')}</td><td>${esc(o.cls||'—')}</td><td>${ilSt(o.status)}</td><td>${ilHasVip(o.vip)?esc(o.vip.main.replace(/^vip\s*/i,'')):'<span class="il-muted">—</span>'}</td><td>${esc(o.zero?.name||'—')}</td><td class="tnum">${esc(o.zero?.id||'—')}</td><td class="tnum">${o.contingent??'—'}</td><td>${ilFmtD(o.since)}</td><td>${esc(o.staff||'—')}</td></tr>`).join('')||'<tr><td colspan="13" class="il-muted">Nenhuma organização com esses filtros.</td></tr>'}
   </tbody></table></div>`:`<div class="il-note"><b style="color:var(--fg)">Nenhuma organização cadastrada ainda.</b><br>${S.isAdmin?'Use “Importar planilha” para trazer as abas Facs em Geral, QGs Geral, Vips, Geral e Entregas, com prévia antes de gravar.':'Peça a um administrador para importar a planilha.'}</div>`}</div>`}
 
 /* QGs */
 function ilQgsPage(m){
-  const all=[...IL.qgs.values()];const segs=[...new Set(all.map(q=>q.seg).filter(Boolean))].sort();const q=ilKey(IL.qq);
-  const list=all.filter(x=>(!IL.qSeg||x.seg===IL.qSeg)&&(!q||ilKey([x.name,x.code,x.local,ilOrgName(x.org)].join(' ')).includes(q))).sort((a,b)=>{const n=x=>/^[-—\s]*$/.test(x.name||'')?'\uffff':x.name;return n(a).localeCompare(n(b),'pt',{numeric:true,sensitivity:'base'})});
-  return `<div class="il-page">${ilHead(m,`${ilImpBtn()}${ilCan('qg')?'<button class="btn primary" data-ilnewqg="1">+ Novo QG</button>':''}`)}
-  <div class="il-flt"><input id="ilQQ" type="search" placeholder="Buscar QG, código, local ou organização…" value="${esc(IL.qq)}"><select id="ilQSeg"><option value="">Todos os segmentos</option>${segs.map(s=>`<option ${IL.qSeg===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+  const all=[...IL.qgs.values()];const segs=[...new Set(all.map(ilQgSeg).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));if(IL.qSeg&&!segs.includes(IL.qSeg))IL.qSeg='';const q=ilKey(IL.qq);
+  const list=all.filter(x=>(!IL.qSeg||ilQgSeg(x)===IL.qSeg)&&(!q||ilKey([x.name,x.vaga,ilQgSeg(x),x.local,ilQgOrg(x)?.fac].join(' ')).includes(q))).sort((a,b)=>{const n=x=>/^[-—\s]*$/.test(x.name||'')?'\uffff':x.name;return n(a).localeCompare(n(b),'pt',{numeric:true,sensitivity:'base'})});
+  return `<div class="il-page">${ilHead(m,`${ilImpBtn()}${S.isAdmin?'<button class="btn" data-ilclean="1">🧹 Limpeza de dados antigos</button>':''}${ilCan('qg')?'<button class="btn primary" data-ilnewqg="1">+ Novo QG</button>':''}`)}
+  <div class="il-flt"><input id="ilQQ" type="search" placeholder="Buscar QG, vaga, segmento, local ou facção…" value="${esc(IL.qq)}"><select id="ilQSeg"><option value="">Todos os segmentos</option>${segs.map(s=>`<option ${IL.qSeg===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
   ${all.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Nome do QG</th><th>Vaga</th><th>Segmento</th><th>Local (CDS)</th><th>Organização ocupante</th><th>Disponibilidade</th><th>Pontos</th><th>Foto</th></tr></thead><tbody>
-  ${list.map(x=>{const o=IL.orgs.get(x.org);return `<tr data-il="qg:${esc(x.id)}">${(()=>{const ed=ilCan('qg');const nm=/^[-—\s]*$/.test(x.name||'')?'':x.name;const cds=((x.points||[]).find(p=>p.t==='Local')||{}).c||'';return ed?`<td><input class="il-qgin" data-ilqgin="${esc(x.id)}|name" value="${esc(nm)}" placeholder="Nome do QG"></td><td><input class="il-qgin" data-ilqgin="${esc(x.id)}|vaga" value="${esc(x.vaga||'')}" placeholder="—"></td><td><input class="il-qgin" data-ilqgin="${esc(x.id)}|segx" value="${esc(x.segx||'')}" placeholder="—"></td><td><input class="il-qgin mono" style="min-width:280px" data-ilqgin="${esc(x.id)}|cds" value="${esc(cds)}" placeholder="x, y, z"></td>`:`<td><b>${esc(nm||'—')}</b></td><td class="il-code">${esc(x.vaga||'—')}</td><td>${esc(x.segx||'—')}</td><td class="mono">${esc(cds||'—')}</td>`})()}<td>${ilCan('qg')?`<input class="il-qgin" data-ilqgin="${esc(x.id)}|ocup" value="${esc(x.ocup||'')}" placeholder="—">`:esc(x.ocup||'—')}</td><td>${ilSt(x.status==='ocupado'?'ativa':x.status||'disponivel').replace('Ativa','Ocupado')}</td><td class="tnum">${(x.points||[]).length}${(x.points||[]).some(p=>p.bad)?' <span style="color:var(--bad)" title="Coordenada com formato inválido">⚠</span>':''}</td><td>${x.img?'🖼':'<span class="il-muted">—</span>'}</td></tr>`}).join('')}
+  ${list.map(x=>{const o=ilQgOrg(x);return `<tr data-il="qg:${esc(x.id)}">${(()=>{const ed=ilCan('qg');const nm=/^[-—\s]*$/.test(x.name||'')?'':x.name;const cds=((x.points||[]).find(p=>p.t==='Local')||{}).c||'';return ed?`<td><input class="il-qgin" data-ilqgin="${esc(x.id)}|name" value="${esc(nm)}" placeholder="Nome do QG"></td><td><input class="il-qgin" data-ilqgin="${esc(x.id)}|vaga" value="${esc(x.vaga||'')}" placeholder="—"></td><td><input class="il-qgin" data-ilqgin="${esc(x.id)}|segx" value="${esc(x.segx||'')}" placeholder="—"></td><td><input class="il-qgin mono" style="min-width:280px" data-ilqgin="${esc(x.id)}|cds" value="${esc(cds)}" placeholder="x, y, z"></td>`:`<td><b>${esc(nm||'—')}</b></td><td class="il-code">${esc(x.vaga||'—')}</td><td>${esc(x.segx||'—')}</td><td class="mono">${esc(cds||'—')}</td>`})()}<td>${o&&o.fac?`<b>${esc(o.fac)}</b>${o.zero?.name?`<br><small class="il-muted">Zero: ${esc(o.zero.name)}${o.zero.id?' · '+esc(o.zero.id):''}</small>`:''}`:'<span class="il-muted">—</span>'}</td><td>${ilQgDisp(x)==='ocupado'?'<span class="il-st" style="--c:#22c55e">Ocupado</span>':'<span class="il-st" style="--c:#8e96bd">Disponível</span>'}</td><td class="tnum">${(x.points||[]).length}${(x.points||[]).some(p=>p.bad)?' <span style="color:var(--bad)" title="Coordenada com formato inválido">⚠</span>':''}</td><td>${x.img?'🖼':'<span class="il-muted">—</span>'}</td></tr>`}).join('')}
   </tbody></table></div>`:`<div class="il-note"><b style="color:var(--fg)">Nenhum QG cadastrado ainda.</b><br>Os QGs vêm da aba QGs Geral (e os pontos extras da aba Vips) pela importação da planilha.</div>`}</div>`}
 
 /* Histórico */
 function ilHistPage(m){
   const q=ilKey(IL.hq);const list=[...IL.occ.values()].filter(o=>(!IL.hOrg||o.org===IL.hOrg)&&(!q||ilKey([o.org,o.fac,o.zeroName,o.zeroId,o.zeroDiscord,o.reason].join(' ')).includes(q))).sort((a,b)=>(b.start||'').localeCompare(a.start||'')||(b.createdAt||0)-(a.createdAt||0));
   const orgs=[...IL.orgs.values()].sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}));
-  return `<div class="il-page">${ilHead(m)}
+  const hdel=ilCanP('hist','del')&&S.canWrite!==false;
+  return `<div class="il-page">${ilHead(m,hdel&&list.length?`<button class="btn danger" data-ilhclear="${esc(IL.hOrg||'')}">🗑 Limpar histórico${IL.hOrg?' de '+esc(IL.orgs.get(IL.hOrg)?.code||IL.hOrg):''}${q?' (filtrado)':''}</button>`:'')}
   <div class="il-flt"><input id="ilHQ" type="search" placeholder="Buscar facção, Zero, ID, Discord ou motivo…" value="${esc(IL.hq)}"><select id="ilHOrg"><option value="">Todas as vagas</option>${orgs.map(o=>`<option value="${esc(o.id)}" ${IL.hOrg===o.id?'selected':''}>${esc(o.code)}</option>`).join('')}</select></div>
-  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Vaga</th><th>Facção</th><th>Zero</th><th>ID</th><th>Discord</th><th>Entrada</th><th>Saída</th><th>Situação</th><th>Motivo / origem</th><th>Registrado por</th></tr></thead><tbody>
-  ${list.map(o=>`<tr data-il="org:${esc(o.org)}"><td class="il-code">${esc(o.org)}</td><td><b>${esc(o.fac||'—')}</b></td><td>${esc(o.zeroName||'—')}</td><td class="tnum">${esc(o.zeroId||'—')}</td><td class="tnum">${esc(o.zeroDiscord||'—')}</td><td>${o.start?ilFmtD(o.start):'<span class="il-muted">desconhecida</span>'}</td><td>${o.end?ilFmtD(o.end):o.closed?'<span class="il-muted">desconhecida</span>':'—'}</td><td>${o.closed?'<span class="il-st" style="--c:#8e96bd">Encerrada</span>':'<span class="il-st" style="--c:#22c55e">Atual</span>'}</td><td>${esc(o.reason||o.endReason||'')}</td><td>${esc(o.by?.nick||o.by||'—')}</td></tr>`).join('')}
+  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Vaga</th><th>Facção</th><th>Zero</th><th>ID</th><th>Discord</th><th>Entrada</th><th>Saída</th><th>Situação</th><th>Motivo / origem</th><th>Registrado por</th>${hdel?'<th></th>':''}</tr></thead><tbody>
+  ${list.map(o=>`<tr data-il="org:${esc(o.org)}"><td class="il-code">${esc(o.org)}</td><td><b>${esc(o.fac||'—')}</b></td><td>${esc(o.zeroName||'—')}</td><td class="tnum">${esc(o.zeroId||'—')}</td><td class="tnum">${esc(o.zeroDiscord||'—')}</td><td>${o.start?ilFmtD(o.start):'<span class="il-muted">desconhecida</span>'}</td><td>${o.end?ilFmtD(o.end):o.closed?'<span class="il-muted">desconhecida</span>':'—'}</td><td>${o.closed?'<span class="il-st" style="--c:#8e96bd">Encerrada</span>':'<span class="il-st" style="--c:#22c55e">Atual</span>'}</td><td>${esc(o.reason||o.endReason||'')}</td><td>${esc(o.by?.nick||o.by||'—')}</td>${hdel?`<td><button class="btn sm ghost il-hx" data-ilhdel="${esc(o.id)}" title="Excluir este registro">✕</button></td>`:''}</tr>`).join('')}
   </tbody></table></div>`:'<div class="il-note">Nenhum registro de ocupação ainda.</div>'}</div>`}
 
 /* ---------- modal (ficha, edição, troca, importação) ---------- */
@@ -178,7 +179,7 @@ function ilModalRender(){
   let el=$('#ilModal');const md=IL.modal;if(!md){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='ilModal';el.className='il-modal';document.body.appendChild(el)}
   const scroll=el.scrollTop;
-  el.innerHTML=md.k==='metpaste'&&typeof ilMpView==='function'?ilMpView():String(md.k).startsWith('wp')&&typeof wpModal==='function'?wpModal(md):md.k==='org'?ilOrgCard(md.id):md.k==='orgEdit'?ilOrgForm(md):md.k==='swap'?ilSwapForm(md):md.k==='qg'?ilQgCard(md.id):md.k==='qgEdit'?ilQgForm(md):md.k==='import'?ilImportView():md.k==='metday'?ilMetDayForm(md):md.k==='metdet'?ilMetDetail(md.code):md.k==='person'?ilPersonModal(md.key):md.k==='persEdit'?ilPersonForm(md.key):md.k==='career'?ilCareerForm(md):'';el.classList.toggle('il-sidebox',md.k==='metdet'||md.k==='person'||md.k==='wpficha');
+  el.innerHTML=md.k==='clean'?ilCleanView():md.k==='metpaste'&&typeof ilMpView==='function'?ilMpView():String(md.k).startsWith('wp')&&typeof wpModal==='function'?wpModal(md):md.k==='org'?ilOrgCard(md.id):md.k==='orgEdit'?ilOrgForm(md):md.k==='swap'?ilSwapForm(md):md.k==='qg'?ilQgCard(md.id):md.k==='qgEdit'?ilQgForm(md):md.k==='import'?ilImportView():md.k==='metday'?ilMetDayForm(md):md.k==='metdet'?ilMetDetail(md.code):md.k==='person'?ilPersonModal(md.key):md.k==='persEdit'?ilPersonForm(md.key):md.k==='career'?ilCareerForm(md):'';el.classList.toggle('il-sidebox',md.k==='metdet'||md.k==='person'||md.k==='wpficha');
   el.scrollTop=scroll;
 }
 function ilCopyBtn(c){return `<button class="btn sm" data-ilcopy="${esc(c)}" title="Copiar coordenada">⧉ Copiar</button>`}
@@ -196,8 +197,8 @@ function ilOrgCard(id){
    <div class="il-sec"><h3>Liderança</h3><div class="il-grid">${ilField(o,'zero.name')}${ilField(o,'zero.id')}${ilField(o,'zero.discord')}${ilField(o,'leaders','w3')}</div></div>
    <div class="il-sec"><h3>Uniformes</h3><div class="il-grid">${ilField(o,'uniform')}${ilField(o,'backpack')}${ilField(o,'color')}${ilField(o,'carColor')}${ilField(o,'notes','w2')}</div>${ilOutfitHtml(o)}</div>
    ${ilVipHtml(o)}
-   <div class="il-sec"><h3>QG e coordenadas</h3>${qg?`${qg.img?`<img class="il-img" src="${esc(qg.img)}" alt="Foto do QG ${esc(qg.name)}" style="margin-bottom:10px">`:''}<div style="margin-bottom:8px"><b>${esc(qg.name)}</b> <span class="il-muted">· ${esc(qg.local||'')}</span> <button class="btn sm ghost" data-il="qg:${esc(qg.id)}">Abrir QG</button></div>${ilPointsHtml(qg)}`:`<div class="il-muted">Nenhum QG cadastrado para esta vaga.</div>${ilCan('qg')?`<button class="btn sm" data-ilmkqg="${esc(o.id)}" style="margin-top:8px">+ Cadastrar QG e coordenadas</button>`:''}`}</div>
-   <div class="il-sec"><h3>Histórico de ocupação</h3><div class="il-tl">${occ.map(x=>`<div class="it" style="--c:${x.closed?'#8e96bd':'#22c55e'}"><b>${esc(x.fac||'—')}</b> · Zero ${esc(x.zeroName||'—')}${x.zeroId?` (ID ${esc(x.zeroId)})`:''}${x.zeroDiscord?` · Discord ${esc(x.zeroDiscord)}`:''}<br><small>${x.start?'Entrada '+ilFmtD(x.start):'Entrada desconhecida'} · ${x.closed?(x.end?'Saída '+ilFmtD(x.end):'Saída desconhecida'):'atual'}${x.reason?' · '+esc(x.reason):''}${x.endReason?' · Saída: '+esc(x.endReason):''}${x.by?.nick?' · registrado por '+esc(x.by.nick):''}${x.src?` · origem: aba ${esc(x.src.sheet)}${x.src.row?' linha '+x.src.row:''}`:''}</small>${(x.files||[]).length?`<br><small>Anexos: ${x.files.map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u)).join(' · ')}</small>`:''}</div>`).join('')||'<div class="il-muted">Sem registros.</div>'}</div></div>
+   <div class="il-sec"><h3>QG e coordenadas</h3>${qg?`${qg.img?`<img class="il-img" src="${esc(qg.img)}" alt="Foto do QG ${esc(qg.name)}" style="margin-bottom:10px">`:''}<div style="margin-bottom:8px"><b>${esc(qg.name)}</b> <span class="il-muted">· ${esc([ilQgSeg(qg),qg.local].filter(Boolean).join(' · '))}</span> <button class="btn sm ghost" data-il="qg:${esc(qg.id)}">Abrir QG</button></div>${ilPointsHtml(qg)}`:`<div class="il-muted">${ilQgsOfVaga(o).length>1?'⚠ Mais de um QG em QGs e CDS com a vaga '+esc(o.code)+': '+ilQgsOfVaga(o).map(q=>esc(q.name)).join(', '):'Nenhum QG em QGs e CDS com a vaga '+esc(o.code)+'.'}</div>${ilCan('qg')?`<button class="btn sm" data-ilmkqg="${esc(o.id)}" style="margin-top:8px">+ Cadastrar QG e coordenadas</button>`:''}`}</div>
+   <div class="il-sec"><h3>Histórico de ocupação${occ.length&&ilCanP('hist','del')&&S.canWrite!==false?` <button class="btn sm danger" style="float:right" data-ilhclear="${esc(o.id)}">🗑 Limpar histórico</button>`:''}</h3><div class="il-tl">${occ.map(x=>`<div class="it" style="--c:${x.closed?'#8e96bd':'#22c55e'}">${ilCanP('hist','del')&&S.canWrite!==false?`<button class="btn sm ghost il-hx" style="float:right" data-ilhdel="${esc(x.id)}" title="Excluir este registro">✕</button>`:''}<b>${esc(x.fac||'—')}</b> · Zero ${esc(x.zeroName||'—')}${x.zeroId?` (ID ${esc(x.zeroId)})`:''}${x.zeroDiscord?` · Discord ${esc(x.zeroDiscord)}`:''}<br><small>${x.start?'Entrada '+ilFmtD(x.start):'Entrada desconhecida'} · ${x.closed?(x.end?'Saída '+ilFmtD(x.end):'Saída desconhecida'):'atual'}${x.reason?' · '+esc(x.reason):''}${x.endReason?' · Saída: '+esc(x.endReason):''}${x.by?.nick?' · registrado por '+esc(x.by.nick):''}${x.src?` · origem: aba ${esc(x.src.sheet)}${x.src.row?' linha '+x.src.row:''}`:''}</small>${(x.files||[]).length?`<br><small>Anexos: ${x.files.map(u=>/^https?:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`:esc(u)).join(' · ')}</small>`:''}</div>`).join('')||'<div class="il-muted">Sem registros.</div>'}</div></div>
    <div class="il-sec"><h3>Tarefas vinculadas</h3>${tasks.map(t=>`<button class="il-link" data-iltask="${t.id}"><span class="il-st" style="--c:${ST[t.status].c}">${ST[t.status].short}</span>#${t.num} ${esc(t.title)}</button>`).join(' ')||'<div class="il-muted">Nenhuma tarefa vinculada.</div>'}</div>
    ${aud.length?`<div class="il-sec"><h3>Alterações recentes</h3><div class="il-tl">${aud.map(a=>`<div class="it" style="--c:#4f8cff"><small>${new Date(a.at).toLocaleString('pt-BR')} · ${esc(a.by?.nick||'Alguém')}</small><br>${esc(a.note||'')}${Object.keys(a.changes||{}).length?' — '+Object.keys(a.changes).map(k=>FL[k]||k).join(', '):''}</div>`).join('')}</div></div>`:''}
   </div>
@@ -238,9 +239,9 @@ function ilSwapForm(md){
    <label class="w3 switch" style="flex-direction:row;color:var(--fg)"><input type="checkbox" name="task" ${k!=='saida'?'checked':''}> Criar tarefa de transição em Administração (com checklist)</label>
   </div></div><div class="il-acts"><button type="button" class="btn ghost" data-ilclose="1">Cancelar</button><button class="btn primary" ${IL.busy?'disabled':''}>Registrar</button></div></form>`}
 function ilQgCard(id){
-  const q=IL.qgs.get(id);if(!q)return '';const o=IL.orgs.get(q.org);const w=ilCan('qg');
-  return `<div class="il-box"><div class="il-bh">${q.code?`<span class="il-code" style="font-size:15px">${esc(q.code)}</span>`:''}<h2>${esc(q.name)}</h2><span class="sp"></span><button class="btn ghost" data-ilclose="1">✕</button></div>
-  <div class="il-bb"><div class="il-sec"><div class="il-grid"><div><small>Segmento</small>${esc(q.seg||'—')}</div><div><small>Localidade</small>${esc(q.local||'—')}</div><div><small>Organização ocupante</small>${o?`<a href="#" data-il="org:${esc(o.id)}">${esc(ilOrgName(o.id))}</a>`:'—'}</div></div></div>
+  const q=IL.qgs.get(id);if(!q)return '';const o=ilQgOrg(q);const w=ilCan('qg');
+  return `<div class="il-box"><div class="il-bh">${q.vaga?`<span class="il-code" style="font-size:15px">${esc(q.vaga)}</span>`:''}<h2>${esc(q.name)}</h2><span class="sp"></span><button class="btn ghost" data-ilclose="1">✕</button></div>
+  <div class="il-bb"><div class="il-sec"><div class="il-grid"><div><small>Vaga</small>${esc(q.vaga||'—')}</div><div><small>Segmento</small>${esc(ilQgSeg(q)||'—')}</div><div><small>Localidade</small>${esc(q.local||'—')}</div><div><small>Organização ocupante</small>${o?`<a href="#" data-il="org:${esc(o.id)}">${esc(o.fac||o.code)}</a>`:'—'}</div><div><small>Líder (Zero)</small>${esc(o?.zero?.name||'—')}${o?.zero?.id?' · ID '+esc(o.zero.id):''}</div><div><small>Disponibilidade</small>${ilQgDisp(q)==='ocupado'?'Ocupado':'Disponível'}</div></div></div>
   ${q.img?`<div class="il-sec"><h3>Foto</h3><img class="il-img" src="${esc(q.img)}" alt="Foto do QG"></div>`:''}
   <div class="il-sec"><h3>Coordenadas (CDS)</h3>${ilPointsHtml(q)}</div>
   ${q.notes?`<div class="il-sec"><h3>Observações</h3>${esc(q.notes)}</div>`:''}</div>
@@ -250,9 +251,9 @@ function ilQgForm(md){
   return `<form class="il-box" id="ilQgF"><div class="il-bh"><h2>${md.id?'Editar QG':'Novo QG'}</h2><span class="sp"></span><button type="button" class="btn ghost" data-ilclose="1">✕</button></div>
   <div class="il-bb"><div class="il-form">
    <label>Nome do QG<input name="name" required value="${esc(q.name||'')}"></label>
-   <label>Vaga / organização<select name="org"><option value="">—</option>${[...IL.orgs.values()].sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true})).map(o=>`<option value="${esc(o.id)}" ${q.org===o.id?'selected':''}>${esc(ilOrgName(o.id))}</option>`).join('')}</select></label>
+   <label>Vaga<select name="vaga"><option value="">—</option>${[...IL.orgs.values()].sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true})).map(o=>`<option value="${esc(o.code)}" ${ilKey(q.vaga)===ilKey(o.code)?'selected':''}>${esc(o.code)}${o.fac?' — '+esc(o.fac):''}</option>`).join('')}</select></label>
+   <label>Segmento<input name="segx" value="${esc(q.segx||'')}"></label>
    <label>Localidade<input name="local" value="${esc(q.local||'')}"></label>
-   <label>Disponibilidade<select name="status">${[['ocupado','Ocupado'],['disponivel','Disponível'],['reservada','Reservado']].map(([a,b])=>`<option value="${a}" ${q.status===a?'selected':''}>${b}</option>`).join('')}</select></label>
    <label class="w2">Foto do QG<input type="file" accept="image/*" id="ilQgImg"></label>
    ${q.img?`<div class="w3"><img class="il-img" src="${esc(q.img)}" alt=""><button type="button" class="btn sm danger" data-ilrmimg="1" style="margin-top:6px">Remover foto</button></div>`:''}
    <div class="w3"><b style="font-size:13px">Pontos</b> <span class="il-muted" style="font-size:12px">— formato x, y, z (direção opcional). Pode repetir o mesmo tipo quantas vezes precisar.</span></div>
@@ -307,8 +308,9 @@ async function ilSaveSwap(form){
 async function ilSaveQg(form){
   const fd=Object.fromEntries(new FormData(form).entries());const md=IL.modal;const q=md.draft;const old=md.id?IL.qgs.get(md.id):null;
   const pts=(q.points||[]).filter(p=>(p.c||'').trim()).map(p=>{const k=ilCoord(p.c)||{c:p.c,bad:true};return{t:p.t,label:(p.label||'').trim()||k.label||'',c:k.c,bad:k.bad}});
-  const o=IL.orgs.get(fd.org);const id=md.id||('qg_'+(o?o.id:ilNewId('')));
-  const next={...(old||{}),name:fd.name.trim(),org:fd.org||'',code:o?o.code:(old?.code||''),seg:o?o.seg:(old?.seg||''),local:fd.local.trim(),status:fd.status,notes:fd.notes.trim(),img:q.img||'',points:pts,updatedAt:Date.now(),editedAt:Date.now()};
+  if(fd.vaga){const dup=[...IL.qgs.values()].find(x=>x.id!==md.id&&ilKey(x.vaga)===ilKey(fd.vaga));if(dup){toast('A vaga '+fd.vaga+' já está no QG "'+dup.name+'".');return}}
+  const id=md.id||ilNewId('qg');
+  const next={...(old||{}),name:fd.name.trim(),vaga:fd.vaga||'',segx:(fd.segx||'').trim(),local:fd.local.trim(),notes:fd.notes.trim(),img:q.img||'',points:pts,updatedAt:Date.now(),editedAt:Date.now()};
   if(!md.id&&IL.qgs.has(id)){toast('Essa vaga já tem um QG. Edite o existente.');return}
   IL.busy=true;try{await ilPut('qgs',id,next);await ilAudit('qgs',id,old?'editar':'criar',ilDiff(old,next,['name','org','local','status','points','img','notes']),old?'QG editado':'QG criado');toast('QG salvo');IL.modal={k:'qg',id}}catch(e){toast('Não foi possível salvar: '+(e.message||e))}
   IL.busy=false;ilModalRender();render()}
@@ -579,7 +581,6 @@ function ilField(o,k,cls){const d=IL_OF[k];const md=IL.modal;const w=ilCan('org'
     else if(d.t==='seg')inp=`<select id="ilEdIn">${Object.values(IL_SEGN).map(s=>`<option ${v===s?'selected':''}>${s}</option>`).join('')}</select>`;
     else if(d.t==='sel')inp=`<select id="ilEdIn">${d.o.map(s=>`<option value="${s}" ${v===s?'selected':''}>${s||'—'}</option>`).join('')}</select>`;
     else if(d.t==='vipn')inp=ilVipPicker(v);
-    else if(d.t==='qgsel'){const cur=ilLinkedQgId(o.id);inp=`<select id="ilEdIn"><option value="">— Sem QG —</option>${[...IL.qgs.values()].sort((a,b)=>String(a.name).localeCompare(b.name,'pt')).map(q=>{const h=q.org&&q.org!==o.id?IL.orgs.get(q.org):null;return `<option value="${esc(q.id)}" ${cur===q.id?'selected':''} ${h?'disabled':''}>${esc(q.name||q.code)}${h?' — vinculado a '+esc(h.code):''}</option>`}).join('')}</select>`}
     else if(d.t==='vip1'){const cur=String(v||'').trim();const none=!cur||/^sem vip$/i.test(cur);const {sel,extra}=ilVipParse(cur);const one=sel.size===1&&!extra.length?[...sel][0]:null;const exact=IL_VIPN.find(n=>ilKey(n)===ilKey(cur));const pick=none?'Sem VIP':exact||one||cur;
       inp=`<select id="ilEdIn">${pick!=='Sem VIP'&&!IL_VIPN.includes(pick)?`<option value="${esc(pick)}" selected>${esc(pick)} (atual)</option>`:''}${IL_VIPN.map(n=>`<option value="${esc(n)}" ${pick===n?'selected':''}>${esc(n)}</option>`).join('')}<option value="Sem VIP" ${pick==='Sem VIP'?'selected':''}>Nenhum VIP</option></select>`}
     else if(d.t==='bool')inp=`<select id="ilEdIn"><option value="0">Não</option><option value="1" ${v?'selected':''}>Sim</option></select>`;
@@ -594,8 +595,6 @@ async function ilSaveField(){
   if(d.t==='num')v=v===''?null:+v;else if(d.t==='bool')v=v==='1';else if(d.t==='date')v=v||null;
   else if(d.t==='leaders')v=v.split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(a=>a[0]).map(([name,id,discord])=>({name,id:id||'',discord:discord||''}));else v=String(v).trim();
   const next=JSON.parse(JSON.stringify(o));delete next.id;
-  if(d.t==='qgsel'){if((ilLinkedQgId(o.id)||'')===v){md.ed=null;ilModalRender();return}next.qgId=v||null;next.updatedAt=next.editedAt=Date.now();
-    try{await ilPut('orgs',o.id,next);await ilAudit('orgs',o.id,'editar',{qgId:[ilLinkedQgId(o.id),v||null]},v?'QG vinculado: '+(IL.qgs.get(v)?.name||v):'QG desvinculado');toast(v?'QG vinculado':'QG desvinculado')}catch(e){toast(e.message||String(e))}md.ed=null;ilModalRender();render();return}
   const parts=k.split('.');if(parts.length===2){next[parts[0]]={...(next[parts[0]]||{}),[parts[1]]:v}}else next[k]=v;
   if(JSON.stringify(ilGet(o,k)??null)===JSON.stringify(v??null)){md.ed=null;ilModalRender();return}
   next.updatedAt=next.editedAt=Date.now();
@@ -619,8 +618,8 @@ async function ilSavePt(){
   md.pt=null;ilModalRender();render()}
 async function ilDelPt(qid,i){const q=IL.qgs.get(qid);if(!q)return;const pts=JSON.parse(JSON.stringify(q.points||[]));const [rm]=pts.splice(i,1);const next={...q,points:pts,updatedAt:Date.now(),editedAt:Date.now()};delete next.id;
   try{await ilPut('qgs',qid,next);await ilAudit('qgs',qid,'ponto',{[rm.t]:[rm.c,null]},'Coordenada excluída: '+rm.t);toast('Coordenada excluída')}catch(e){toast('Não foi possível excluir')}IL.modal.ptDel=null;ilModalRender();render()}
-async function ilMakeQg(orgId){const o=IL.orgs.get(orgId);if(!o)return;const id='qg_'+o.id;if(IL.qgs.has(id))return;
-  await ilPut('qgs',id,{name:o.qg||('QG '+o.code),code:o.code,org:o.id,seg:o.seg,local:o.local||'',status:o.status==='ativa'?'ocupado':'disponivel',img:'',notes:'',points:[],createdAt:Date.now(),updatedAt:Date.now()});
+async function ilMakeQg(orgId){const o=IL.orgs.get(orgId);if(!o)return;if(ilQgsOfVaga(o).length){toast('Já existe QG com a vaga '+o.code+' em QGs e CDS.');return}const id=ilNewId('qg');
+  await ilPut('qgs',id,{name:'QG '+o.code,vaga:o.code,segx:o.seg||'',local:'',img:'',notes:'',points:[],createdAt:Date.now(),updatedAt:Date.now()});
   await ilAudit('qgs',id,'criar',{},'QG criado pela ficha da '+o.code);IL.modal.pt={qg:id,i:'new'};ilModalRender();render()}
 
 /* roupas: imagens coladas e links */
@@ -879,7 +878,7 @@ var IL_PAREAS=[
  {id:'inicio',n:'Página inicial',g:'Geral',a:['view']},
  {id:'org',n:'Organizações',g:'Operação do Ilegal',a:['view','create','edit','del']},{id:'qg',n:'QGs e Coordenadas (CDS)',g:'Operação do Ilegal',a:['view','create','edit','del']},
  {id:'itens',n:'Itens e Craft',g:'Operação do Ilegal',a:['view','create','edit','del']},{id:'eco',n:'Economia e Valores',g:'Operação do Ilegal',a:['view','create','edit','del']},
- {id:'vip',n:'VIPs e Benefícios',g:'Operação do Ilegal',a:['view','edit']},{id:'hist',n:'Histórico (Entradas/Saídas)',g:'Operação do Ilegal',a:['view','edit']},
+ {id:'vip',n:'VIPs e Benefícios',g:'Operação do Ilegal',a:['view','edit']},{id:'hist',n:'Histórico (Entradas/Saídas)',g:'Operação do Ilegal',a:['view','edit','del']},
  {id:'metas',n:'Metas e Monitoramento',g:'Operação do Ilegal',a:['view','create','edit','manage']},{id:'fin',n:'Financeiro e Ranking',g:'Operação do Ilegal',a:['view','edit']},{id:'rel',n:'Relatórios',g:'Operação do Ilegal',a:['view']},
  {id:'tarefas',n:'Quadro e Tarefas',g:'Planejamento',a:['view','create','edit','del','approve']},
  {id:'func',n:'Funcionários',g:'Gestão de Equipe',a:['view','create','edit','manage']},{id:'hier',n:'Hierarquia',g:'Gestão de Equipe',a:['view']},
@@ -1314,7 +1313,7 @@ document.addEventListener('click',e=>{
   if(d.ilimpgo){ilImportGo();return}
   if(d.ilundo){if(IL.undoAsk!==d.ilundo){IL.undoAsk=d.ilundo;el.textContent='Confirmar: desfazer';return}IL.undoAsk=null;ilUndo(d.ilundo);return}
 },true);
-function ilSyncQgDraft(){const f=$('#ilQgF');if(!f||!IL.modal||!IL.modal.draft)return;const q=IL.modal.draft;const fd=new FormData(f);['name','org','local','status','notes'].forEach(k=>q[k]=fd.get(k)||'');
+function ilSyncQgDraft(){const f=$('#ilQgF');if(!f||!IL.modal||!IL.modal.draft)return;const q=IL.modal.draft;const fd=new FormData(f);['name','vaga','segx','local','notes'].forEach(k=>q[k]=fd.get(k)||'');
   f.querySelectorAll('[data-ilp]').forEach(i=>{const p=q.points[+i.dataset.ilp];if(p)p[i.dataset.f]=i.value})}
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='ilQ'){IL.q=t.value;ilKeep(t)}else if(t.id==='ilMQ'){IL.mQ=t.value;ilKeep(t)}else if(t.id==='ilPrQ'){IL.prQ=t.value;ilKeep(t)}else if(t.id==='ilFQ'){IL.fq=t.value;ilKeep(t)}else if(t.id==='ilLQ'){IL.lq=t.value;ilKeep(t)}else if(t.id==='ilVQ'){IL.vq=t.value;ilKeep(t)}else if(t.id==='ilQQ'){IL.qq=t.value;ilKeep(t)}else if(t.id==='ilHQ'){IL.hq=t.value;ilKeep(t)}},true);
@@ -1388,6 +1387,7 @@ window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data
 document.addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('[data-ilqgin]')&&e.key==='Enter'){e.preventDefault();e.target.blur()}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-ilqgin]'))return;const [id,k]=t.dataset.ilqgin.split('|');const q=IL.qgs.get(id);if(!q||!ilCan('qg'))return;
   const v=t.value.trim();const next=JSON.parse(JSON.stringify(q));delete next.id;let old;
+  if(k==='vaga'&&v&&!ilOrgByVaga(v)){toast('Não existe organização com o código '+v+' em Organizações.');t.value=q.vaga||'';return}
   if(k==='cds'){const pts=next.points||[];const i=pts.findIndex(p=>p.t==='Local');old=i>=0?pts[i].c:'';if(old===v)return;if(i>=0)pts[i]={...pts[i],c:v,bad:false};else pts.unshift({t:'Local',label:'',c:v,bad:false});next.points=pts}
   else{old=q[k]||'';if(old===v)return;if(k==='vaga'&&v){const dup=[...IL.qgs.values()].find(x=>x.id!==id&&x.vaga&&ilKey(x.vaga)===ilKey(v));if(dup){toast('A vaga '+v+' já está no QG "'+dup.name+'". Tire de lá primeiro.');t.value=old;return}}next[k]=v}next.updatedAt=Date.now();
   ilPut('qgs',id,next).then(()=>ilAudit('qgs',id,'editar',{[k]:[old,v]},`QG ${q.code||''}: ${({name:'nome',cds:'CDS',vaga:'vaga',segx:'segmento',ocup:'organização ocupante'})[k]||k} → ${v}`)).then(()=>toast('Salvo')).catch(er=>toast('Não foi possível salvar: '+(er.message||er)))},true);
@@ -1406,113 +1406,69 @@ async function ilQgFix2(){if(IL.qgFixing||!S.isAdmin||S.canWrite===false||IL.loa
   try{for(const [code,from,to] of [['Municao01','Helipa','Favela Helipa'],['Drogas01','Cocaina Favela Posto','Favela Posto']]){const q=[...IL.qgs.values()].find(x=>x.code===code);if(q&&q.name===from){const nx={...q,name:to,updatedAt:Date.now()};delete nx.id;await ilPut('qgs',q.id,nx);await ilAudit('qgs',q.id,'editar',{name:[from,to]},`QG ${code}: nome → ${to}`)}}
     S.cfg={...S.cfg,qgFix2:Date.now()};await S.db.doc('config/settings').set(S.cfg);render()}catch(e){toast('Erro: '+(e.message||e))}IL.qgFixing=false}
 
-/* Organizações <-> QGs e CDS: o nome do QG é o mesmo nos dois lugares */
-function ilQgOfOrg(orgId){const o=IL.orgs.get(orgId);return [...IL.qgs.values()].find(q=>q.org===orgId)||(o&&[...IL.qgs.values()].find(q=>q.code===o.code))||null}
-async function ilSyncQgName(orgId,name,from){name=(name||'').trim();
-  if(from==='org'){const q=ilQgOfOrg(orgId);if(q&&name&&q.name!==name){const nx={...q,name,updatedAt:Date.now()};delete nx.id;await ilPut('qgs',q.id,nx)}}
-  else{const o=IL.orgs.get(orgId);if(o&&(o.qg||'')!==name){const nx={...o,qg:name,updatedAt:Date.now()};delete nx.id;await ilPut('orgs',o.id,nx)}}}
-async function ilQgSync1(){if(IL.qgSyncing||!S.isAdmin||S.canWrite===false||IL.loaded.qgs!==true||IL.loaded.orgs!==true||!S.cfg||S.cfg.qgSync1)return;if(!S.cfg.qgFix1)return;IL.qgSyncing=true;let n=0;
-  try{for(const o of IL.orgs.values()){const q=ilQgOfOrg(o.id);if(!q||/^[-—\s]*$/.test(q.name||''))continue;if((o.qg||'')!==q.name){const nx={...o,qg:q.name,updatedAt:Date.now()};delete nx.id;await ilPut('orgs',o.id,nx);n++}}
-    await ilAudit('orgs','sync','editar',{},`QG das organizações sincronizado com QGs e CDS (${n} atualizadas)`);S.cfg={...S.cfg,qgSync1:Date.now()};await S.db.doc('config/settings').set(S.cfg);if(n)toast(n+' organizações sincronizadas com QGs e CDS');render()}
-  catch(e){toast('Erro ao sincronizar: '+(e.message||e))}IL.qgSyncing=false}
-
-/* segmento: o que for definido em QGs e CDS vale para a organização (e vice-versa) */
-function ilSegNorm(v){const k=ilKey(v);return Object.values(IL_SEGN).find(n=>ilKey(n)===k||ilKey(n).startsWith(k)&&k.length>=4)||String(v||'').trim()}
-async function ilSyncQgSeg(orgId,seg,from){seg=ilSegNorm(seg);if(!seg)return;
-  if(from==='qg'){const o=IL.orgs.get(orgId);if(o&&o.seg!==seg){const nx={...o,seg,updatedAt:Date.now()};delete nx.id;await ilPut('orgs',o.id,nx);await ilAudit('orgs',o.id,'editar',{seg:[o.seg||'',seg]},'Segmento sincronizado de QGs e CDS')}}
-  else{const q=ilQgOfOrg(orgId);if(q&&(q.segx||'')!==seg){const nx={...q,segx:seg,updatedAt:Date.now()};delete nx.id;await ilPut('qgs',q.id,nx)}}}
-
-/* ===== vínculo Organização <-> QG por ID (o servidor mantém os dois lados) ===== */
+/* ===== vínculo Organização <-> QG: Código (Organizações) = Vaga (QGs e CDS) ===== */
 /* QG da organização: fonte = cadastro de QGs e CDS, ligado pelo código (Armas01…) */
 function ilQgsOfVaga(o){if(!o)return [];const k=ilKey(o.code);return [...IL.qgs.values()].filter(q=>q.vaga&&ilKey(q.vaga)===k)}
 function ilQgRecOf(o){const l=ilQgsOfVaga(o);return l.length===1?l[0]:null}
 function ilQgNameOf(o){const l=ilQgsOfVaga(o);if(l.length>1)return '⚠ '+l.length+' QGs com esta vaga: '+l.map(q=>q.name).join(', ');const q=l[0];return q&&!/^[-—\s]*$/.test(q.name||'')?q.name:''}
 function ilLocalOf(o){const q=ilQgRecOf(o);return q?(q.local||''):''}
-function ilLinkedQgId(orgId){const q=ilQgRecOf(IL.orgs.get(orgId));return q?q.id:''}
-function ilVagaSel(x){if(!ilCan('qg'))return esc(IL.orgs.get(x.org)?.code||'—');const orgs=[...IL.orgs.values()].sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}));
-  return `<select class="il-qgin" data-ilqglink="${esc(x.id)}"><option value="">—</option>${orgs.map(o=>{const other=ilLinkedQgId(o.id);const oq=other&&other!==x.id?IL.qgs.get(other):null;return `<option value="${esc(o.id)}" ${x.org===o.id?'selected':''}>${esc(o.code)}${o.fac?' — '+esc(o.fac):''}${oq?' (troca: '+esc(oq.name)+')':''}</option>`}).join('')}</select>`}
-window.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-ilqglink]'))e.stopPropagation()},true);
-document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-ilqglink]'))return;const q=IL.qgs.get(t.dataset.ilqglink);if(!q||!ilCan('qg'))return;const v=t.value||null;
-  const o=v?IL.orgs.get(v):null;const other=o?ilLinkedQgId(o.id):'';
-  if(other&&other!==q.id&&!confirm(`${o.code} está vinculada ao QG "${IL.qgs.get(other)?.name}". Trocar para "${q.name}"? O QG anterior será liberado.`)){t.value=q.org||'';return}
-  if(q.org&&q.org!==v&&!confirm(`Desvincular ${IL.orgs.get(q.org)?.code||q.org} deste QG${v?' e vincular '+o.code:''}?`)){t.value=q.org||'';return}
-  const nx=JSON.parse(JSON.stringify(q));delete nx.id;nx.org=v;nx.updatedAt=Date.now();
-  ilPut('qgs',q.id,nx).then(()=>ilAudit('qgs',q.id,'editar',{org:[q.org||null,v]},v?`QG ${q.name} vinculado a ${o.code}`:`QG ${q.name} liberado`)).then(()=>toast(v?'Vínculo salvo':'QG liberado')).catch(er=>{toast(er.message||String(er));render()})},true);
-
-/* verificação de vínculos: mostra divergências, exige backup e só aplica com aprovação */
-function ilLinkAudit(){const qs=[...IL.qgs.values()],os=[...IL.orgs.values()];const acts=[],info=[];
-  const byOrg=new Map();qs.forEach(q=>{if(q.org){if(!IL.orgs.has(q.org)){acts.push({k:'freeqg',q:q.id,t:`QG "${q.name}" aponta para a vaga ${q.org}, que não existe → liberar o QG`});return}(byOrg.get(q.org)||byOrg.set(q.org,[]).get(q.org)).push(q)}});
-  os.forEach(o=>{const l=byOrg.get(o.id)||[];
-    if(l.length>1){const keep=l.find(q=>q.code===o.code)||l[0];l.filter(q=>q!==keep).forEach(q=>acts.push({k:'freeqg',q:q.id,t:`${o.code} está ligada a ${l.length} QGs (${l.map(x=>x.name).join(', ')}) → manter "${keep.name}" e liberar "${q.name}"`,conf:1}));
-      if(o.qgId!==keep.id)acts.push({k:'link',o:o.id,q:keep.id,t:`${o.code}: gravar vínculo com "${keep.name}" na organização`})}
-    else if(l.length===1){const q=l[0];if(o.qgId!==q.id)acts.push({k:'link',o:o.id,q:q.id,t:`${o.code}${o.fac?' ('+o.fac+')':''}: QG "${q.name}" está ligado só pelo lado do QG → gravar o vínculo na organização`+((o.qg||'')!==q.name?` (nome na organização: "${o.qg||'—'}")`:'')});
-      else if((o.qg||'')!==q.name||(q.ocup||'')!==(o.fac||''))acts.push({k:'link',o:o.id,q:q.id,t:`${o.code}: atualizar nome do QG/facção espelhados ("${o.qg||'—'}" → "${q.name}")`})}
-    else if(o.qgId){const q=IL.qgs.get(o.qgId);if(!q)acts.push({k:'unlink',o:o.id,t:`${o.code}: aponta para um QG que não existe → remover vínculo`});else if(!q.org)acts.push({k:'link',o:o.id,q:q.id,t:`${o.code}: vínculo só na organização → gravar no QG "${q.name}"`})}
-    else if(o.qg&&!/^[-—\s]*$/.test(o.qg))info.push(`${o.code}: tem o texto "${o.qg}" no campo QG, mas nenhum QG ligado. Nada será alterado; vincule manualmente se for o caso.`)});
-  const dn=new Map();qs.forEach(q=>{const k=ilKey(q.name);if(!k||/^[-—]*$/.test(q.name||''))return;(dn.get(k)||dn.set(k,[]).get(k)).push(q)});
-  const dups=[...dn.values()].filter(l=>l.length>1);
-  return{acts,info,dups}}
-function ilLinkView(){const r=ilLinkAudit();const bk=IL.lkBackup;
-  return `<div class="il-box"><div class="il-bh"><h2>🔍 Verificação de vínculos Organização ↔ QG</h2><span class="sp"></span><button class="btn ghost" data-ilclose="1">✕</button></div><div class="il-bb">
-  <p class="il-muted" style="margin-top:0">Nada é alterado sem a sua aprovação. Baixe o backup antes; ao aplicar, uma cópia também é salva no servidor.</p>
-  <h3 class="il-h3">Correções propostas <span class="tnum il-muted">${r.acts.length}</span></h3>${r.acts.length?`<div class="il-lklist">${r.acts.map((a,i)=>`<label class="il-lki ${a.conf?'conf':''}"><input type="checkbox" data-illk="${i}" checked> ${esc(a.t)}</label>`).join('')}</div>`:'<p class="il-muted">Nenhuma divergência de vínculo. ✓</p>'}
-  <h3 class="il-h3">QGs com nome repetido <span class="tnum il-muted">${r.dups.length}</span></h3>${r.dups.length?r.dups.map(l=>`<div class="il-note" style="margin-bottom:6px"><b>${esc(l[0].name)}</b> aparece ${l.length} vezes: ${l.map(q=>`${esc(IL.orgs.get(q.org)?.code||q.code||'sem vaga')} · CDS ${esc(((q.points||[]).find(p=>p.t==='Local')||{}).c||'—')}`).join(' | ')}<br><small class="il-muted">Não é corrigido automaticamente: renomeie ou exclua o QG errado em QGs e CDS.</small></div>`).join(''):'<p class="il-muted">Nenhum.</p>'}
-  ${r.info.length?`<h3 class="il-h3">Para revisar manualmente <span class="tnum il-muted">${r.info.length}</span></h3><ul class="il-muted" style="font-size:12.5px">${r.info.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  </div><div class="il-acts"><button class="btn" data-illkbk="1">⬇ Baixar backup${bk?' ✓':''}</button><span style="flex:1"></span><button class="btn ghost" data-ilclose="1">Fechar</button><button class="btn primary" data-illkgo="1" ${!bk||!r.acts.length||IL.busy?'disabled':''} title="${bk?'':'Baixe o backup primeiro'}">Aplicar correções marcadas</button></div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-illkopen],[data-illkbk],[data-illkgo]');if(!b)return;e.preventDefault();e.stopPropagation();
-  if(b.dataset.illkopen){ilOpen({k:'qgmig'});return}
-  if(b.dataset.illkbk){const snap={at:new Date().toISOString(),by:actor(),orgs:[...IL.orgs.values()],qgs:[...IL.qgs.values()]};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snap,null,1)],{type:'application/json'}));a.download='backup-organizacoes-qgs-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);IL.lkBackup=true;ilModalRender();return}
-  if(b.dataset.illkgo){const r=ilLinkAudit();const sel=[...document.querySelectorAll('[data-illk]:checked')].map(i=>r.acts[+i.dataset.illk]).filter(Boolean);if(!sel.length)return;if(!confirm(`Aplicar ${sel.length} correção(ões)? Um backup também será salvo no servidor.`))return;
-    IL.busy=true;ilModalRender();(async()=>{const bid='lk_'+Date.now();await ilPut('ilbackup',bid,{at:Date.now(),by:actor(),orgs:[...IL.orgs.values()],qgs:[...IL.qgs.values()]});let n=0;
-      for(const a of sel){try{if(a.k==='freeqg'){const q=IL.qgs.get(a.q);if(q){const nx={...q,org:null};delete nx.id;await ilPut('qgs',q.id,nx)}}
-        else if(a.k==='link'){const o=IL.orgs.get(a.o);if(o){const nx={...o,qgId:a.q};delete nx.id;await ilPut('orgs',o.id,nx)}}
-        else if(a.k==='unlink'){const o=IL.orgs.get(a.o);if(o){const nx={...o,qgId:null};delete nx.id;await ilPut('orgs',o.id,nx)}}n++;await new Promise(r=>setTimeout(r,60))}catch(er){toast(a.t.slice(0,40)+'…: '+(er.message||er))}}
-      await ilAudit('orgs','link','editar',{},`Vínculos Organização↔QG corrigidos: ${n} de ${sel.length} (backup ${bid})`);IL.busy=false;toast(n+' correção(ões) aplicada(s)');setTimeout(()=>{ilModalRender();render()},1500)})()}},true);
-
-/* ===== correção dos vínculos usando QGs e CDS como referência oficial =====
-   Na tabela de QGs, o código da vaga foi digitado na coluna "Segmento" (campo segx) ou em "Vaga" (campo vaga).
-   Esse código digitado é o vínculo oficial. O vínculo antigo (campo org vindo da planilha) é substituído. */
-function ilMigOrgByCode(v){const k=ilKey(v);if(!k)return null;return [...IL.orgs.values()].find(o=>ilKey(o.code)===k||ilKey(o.id)===k)||null}
-function ilMigPlan(){const qs=[...IL.qgs.values()];const claim=new Map(),bad=[];const tgt=new Map();
-  qs.forEach(q=>{const vals=[q.vaga,q.segx].filter(v=>v&&String(v).trim());let o=null;for(const v of vals){const m=ilMigOrgByCode(v);if(m){o=m;break}}
-    if(!o&&vals.length&&!vals.every(v=>Object.values(IL_SEGN).some(n=>ilKey(n)===ilKey(v))))bad.push({q,val:vals.join(' / ')});
-    if(o)(claim.get(o.id)||claim.set(o.id,[]).get(o.id)).push(q)});
-  const conflicts=[];claim.forEach((l,oid)=>{if(l.length===1)tgt.set(l[0].id,oid);else conflicts.push({o:IL.orgs.get(oid),qs:l})});
-  const changes=qs.filter(q=>(q.org||null)!==(tgt.get(q.id)||null)).map(q=>({q,from:q.org||null,to:tgt.get(q.id)||null}));
-  const dn=new Map();qs.forEach(q=>{const k=ilKey(q.name);if(k)(dn.get(k)||dn.set(k,[]).get(k)).push(q)});const dups=[...dn.values()].filter(l=>l.length>1);
-  return{tgt,conflicts,bad,changes,dups,typed:qs.filter(q=>q.vaga||q.segx).length}}
-function ilMigRows(plan){const byOrg=new Map();if(plan)plan.tgt.forEach((oid,qid)=>byOrg.set(oid,IL.qgs.get(qid)));
-  return [...IL.orgs.values()].sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true})).map(o=>{const off=plan?byOrg.get(o.id):ilQgRecOf(o);const shown=ilQgNameOf(o);const conf=plan&&plan.conflicts.find(c=>c.o.id===o.id);
-    return{code:o.code,off:off?off.name:'',offLocal:off?off.local||'':'',shown,local:o.local||'',conf,ok:!conf&&(off?off.name:'')===shown}})}
-function ilMigView(){const md=IL.modal;const done=md.done;const plan=done?null:ilMigPlan();const rows=ilMigRows(plan||ilMigPlan());const nOk=rows.filter(r=>r.ok).length;
-  return `<div class="il-box"><div class="il-bh"><h2>${done?'✓ Validação: QGs e CDS × Organizações':'Correção dos vínculos de QG'}</h2><span class="sp"></span><button class="btn ghost" data-ilclose="1">✕</button></div><div class="il-bb">
-  ${done?`<div class="il-note">${md.done}</div>`:`<p style="margin-top:0">Origem do problema: na aba QGs e CDS o código da vaga (ex.: Contrabando03) foi digitado na coluna <b>Segmento</b>, enquanto a ligação usada por Organizações era o vínculo antigo da planilha. Encontrei <b>${plan.typed}</b> QGs com código digitado.</p>
-   <p class="il-muted">Ao aplicar: <b>${plan.changes.length}</b> vínculos mudam para seguir QGs e CDS (o vínculo antigo é removido), o <b>Local</b> do QG passa para a organização. Facções, lideranças, IDs, VIPs, classes e status não são alterados. Um backup é baixado e outro salvo no servidor antes.</p>
-   ${plan.conflicts.length?`<div class="il-note" style="border-color:#e0b04f">⚠ <b>Conflitos — não aplicados, revisar:</b><br>${plan.conflicts.map(c=>`${esc(c.o.code)} está digitado em ${c.qs.length} QGs: ${c.qs.map(q=>esc(q.name)).join(', ')}`).join('<br>')}</div>`:''}
-   ${plan.bad.length?`<div class="il-note" style="border-color:#e0b04f">⚠ <b>Código não reconhecido — revisar:</b><br>${plan.bad.map(b=>`QG ${esc(b.q.name)}: "${esc(b.val)}"`).join('<br>')}</div>`:''}
-   ${plan.dups.length?`<div class="il-note">ℹ QGs com o mesmo nome: ${plan.dups.map(l=>`${esc(l[0].name)} (${l.length}×)`).join(', ')}</div>`:''}`}
-  <h3 class="il-h3">${done?'Resultado gravado':'Prévia'} — ${nOk}/${rows.length} conferem</h3>
-  <div class="il-tw" style="max-height:420px;overflow:auto"><table class="il-tbl"><thead><tr><th>Organização</th><th>QG em QGs e CDS</th><th>QG exibido em Organizações${done?'':' (hoje)'}</th><th>Local</th><th></th></tr></thead><tbody>
-  ${rows.map(r=>`<tr><td class="il-code">${esc(r.code)}</td><td><b>${esc(r.off||'—')}</b></td><td>${esc(r.shown||'—')}</td><td>${esc((done?r.local:r.offLocal||r.local)||'—')}</td><td>${r.conf?'<span class="il-st" style="--c:#e0b04f">conflito</span>':r.ok?'<span class="il-st" style="--c:#4fbf7f">ok</span>':'<span class="il-st" style="--c:#7aa7d9">vai corrigir</span>'}</td></tr>`).join('')}</tbody></table></div>
-  </div><div class="il-acts"><button class="btn" data-ilmigbk="1">⬇ Baixar backup</button><span style="flex:1"></span><button class="btn ghost" data-ilclose="1">Fechar</button>${done?'':`<button class="btn primary" data-ilmiggo="1" ${IL.busy||!plan.changes.length?'disabled':''}>Fazer backup e corrigir ${plan.changes.length} vínculo(s)</button>`}</div></div>`}
-function ilMigBackupFile(){const snap={at:new Date().toISOString(),by:actor(),orgs:[...IL.orgs.values()],qgs:[...IL.qgs.values()]};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snap,null,1)],{type:'application/json'}));a.download='backup-organizacoes-qgs-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-async function ilMigApply(){const plan=ilMigPlan();if(!plan.changes.length)return;IL.busy=true;ilModalRender();
-  try{ilMigBackupFile();const bid='mig_'+Date.now();await ilPut('ilbackup',bid,{at:Date.now(),by:actor(),orgs:[...IL.orgs.values()],qgs:[...IL.qgs.values()]});let n=0,err=[];
-    const put=async(q,org)=>{const cur=IL.qgs.get(q.id)||q;const nx=JSON.parse(JSON.stringify(cur));delete nx.id;nx.org=org;nx.updatedAt=Date.now();await ilPut('qgs',q.id,nx)};
-    for(const c of plan.changes.filter(c=>c.from&&c.to!==c.from)){try{await put(c.q,null);n++}catch(e){err.push(c.q.name+': '+(e.message||e))}}   /* 1º remove vínculos antigos */
-    await new Promise(r=>setTimeout(r,1500));
-    for(const c of plan.changes.filter(c=>c.to)){try{await put(c.q,c.to);n++}catch(e){err.push(c.q.name+': '+(e.message||e))}}                      /* 2º grava os oficiais */
-    await new Promise(r=>setTimeout(r,2500));
-    S.cfg={...S.cfg,qgMig2:Date.now()};await S.db.doc('config/settings').set(S.cfg);
-    await ilAudit('qgs','mig2','editar',{},`Vínculos corrigidos a partir de QGs e CDS: ${plan.changes.length} QGs (backup ${bid})${plan.conflicts.length?' · '+plan.conflicts.length+' conflito(s) para revisar':''}`);
-    IL.modal={k:'qgmig',done:`Backup salvo (arquivo baixado + cópia no servidor <code>${bid}</code>). ${plan.changes.length} vínculo(s) corrigido(s).${err.length?'<br>⚠ Erros: '+err.map(esc).join('<br>'):''}${plan.conflicts.length?'<br>⚠ Conflitos para revisar: '+plan.conflicts.map(c=>esc(c.o.code)).join(', '):''}`}}
-  catch(e){toast('Erro: '+(e.message||e))}IL.busy=false;ilModalRender();render()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ilmigbk],[data-ilmiggo]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.dataset.ilmigbk)ilMigBackupFile();else ilMigApply()},true);
-function ilMigAuto(){if(!S.isAdmin||!S.cfg||S.cfg.qgMig2||IL.modal||IL.loaded.qgs!==true||IL.loaded.orgs!==true)return;const p=ilMigPlan();if(p.changes.length||p.conflicts.length)ilOpen({k:'qgmig'})}
-
 /* Organizações > Código = QGs e CDS > Nome do QG, ligados pelo ID único do QG (qg_<id da organização>) */
-function ilQgById(o){return o?(IL.qgs.get('qg_'+o.id)||null):null}
+function ilQgById(o){return ilQgRecOf(o)}
 function ilQgByIdName(o){const q=ilQgById(o);return q&&!/^[-—\s]*$/.test(q.name||'')?q.name:''}
 
 /* campos de Organizações que vêm de QGs e CDS (mesmo registro, pelo ID qg_<id da organização>) */
 function ilQgF(o,f){const q=ilQgById(o);const v=q?String(q[f]||'').trim():'';return /^[-—]*$/.test(v)?'':v}
+
+function ilOrgByVaga(v){const k=ilKey(v);if(!k)return null;return [...IL.orgs.values()].find(o=>ilKey(o.code)===k)||null}
+function ilQgOrg(q){return q&&q.vaga?ilOrgByVaga(q.vaga):null}
+function ilQgDisp(q){const o=ilQgOrg(q);return o&&o.status==='ativa'?'ocupado':'disponivel'}
+function ilQgSeg(q){const v=String(q.segx||'').trim();return /^[-—]*$/.test(v)?'':v}
+
+/* ===== excluir histórico de ocupação / entradas e saídas (com backup, permissão e auditoria) ===== */
+async function ilHistDelete(ids,label){if(!ilCanP('hist','del')||S.canWrite===false){toast('Sem permissão para excluir histórico');return}
+  const items=ids.map(id=>IL.occ.get(id)).filter(Boolean);if(!items.length)return;
+  const bid='hist_'+Date.now();await ilPut('ilbackup',bid,{at:Date.now(),by:actor(),what:label,occ:items});
+  let n=0;for(const x of items){try{await ilDel('occ',x.id);n++}catch(e){toast('Erro: '+(e.message||e));break}}
+  await ilAudit('occ',items.length===1?items[0].id:'varios','excluir',{},`${label}: ${n} registro(s) excluído(s) · backup ${bid} · ${items.slice(0,5).map(x=>(x.org||'')+' '+(x.fac||'')).join('; ')}${items.length>5?'…':''}`);
+  toast(n+' registro(s) excluído(s)');render();if(IL.modal)ilModalRender()}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ilhdel],[data-ilhclear]');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.ilhdel){const x=IL.occ.get(b.dataset.ilhdel);if(!x)return;if(!confirm(`Excluir este registro do histórico?\n${x.org} · ${x.fac||'—'} · Zero ${x.zeroName||'—'}${x.closed?'':'\n\nAtenção: é a ocupação ATUAL desta vaga.'}`))return;ilHistDelete([x.id],'Histórico: exclusão individual');return}
+  const org=b.dataset.ilhclear;let ids;
+  if(IL.modal&&IL.modal.k==='org'&&org)ids=[...IL.occ.values()].filter(x=>x.org===org).map(x=>x.id);
+  else{const q=ilKey(IL.hq);ids=[...IL.occ.values()].filter(o=>(!org||o.org===org)&&(!q||ilKey([o.org,o.fac,o.zeroName,o.zeroId,o.zeroDiscord,o.reason].join(' ')).includes(q))).map(x=>x.id)}
+  if(!ids.length)return;const t=prompt(`Isso vai excluir ${ids.length} registro(s) do histórico${org?' da vaga '+(IL.orgs.get(org)?.code||org):''}.\nUm backup é salvo antes.\n\nDigite LIMPAR para confirmar:`);if(t!=='LIMPAR'){toast('Cancelado');return}
+  ilHistDelete(ids,'Histórico: limpeza'+(org?' da vaga '+(IL.orgs.get(org)?.code||org):' geral'))},true);
+
+/* ===== limpeza de dados antigos da planilha original (só com backup e aprovação item a item) ===== */
+var IL_OLDQ=['org','code','seg','ocup','status','qgId'],IL_OLDO=['qg','qgId','local'];
+function ilCleanScan(){const qs=[...IL.qgs.values()],os=[...IL.orgs.values()];
+  const blank=v=>/^[-—\s]*$/.test(String(v||''));
+  const badQ=qs.filter(q=>blank(q.name)&&blank(q.vaga)&&!(q.points||[]).some(p=>p.c&&!p.bad)&&!q.img);
+  const oldOcc=[...IL.occ.values()].filter(x=>x.src);
+  const oldQf=qs.filter(q=>IL_OLDQ.some(k=>q[k]!==undefined&&q[k]!==null&&q[k]!==''));
+  const oldOf=os.filter(o=>IL_OLDO.some(k=>o[k]!==undefined&&o[k]!==null&&o[k]!==''));
+  const dupV=new Map();qs.forEach(q=>{if(!blank(q.vaga)){const k=ilKey(q.vaga);(dupV.get(k)||dupV.set(k,[]).get(k)).push(q)}});
+  const noOrg=qs.filter(q=>!blank(q.vaga)&&!ilOrgByVaga(q.vaga));
+  return{badQ,oldOcc,oldQf,oldOf,dup:[...dupV.values()].filter(l=>l.length>1),noOrg}}
+function ilCleanView(){const r=ilCleanScan();const md=IL.modal;const bk=md.bk;const sec=(k,t,n,desc,list)=>`<div class="il-sec"><label class="il-lki"><input type="checkbox" data-ilcl="${k}" ${n?'':'disabled'}> <b>${t}</b> <span class="tnum il-muted">(${n})</span></label><p class="il-muted" style="font-size:12.5px;margin:4px 0">${desc}</p>${n?`<details><summary class="il-muted" style="cursor:pointer;font-size:12.5px">ver lista</summary><div style="font-size:12px;max-height:160px;overflow:auto;padding:4px 0">${list}</div></details>`:''}</div>`;
+  return `<div class="il-box"><div class="il-bh"><h2>🧹 Limpeza de dados antigos</h2><span class="sp"></span><button class="btn ghost" data-ilclose="1">✕</button></div><div class="il-bb">
+  <p style="margin-top:0">Nada vem marcado: marque só o que você aprovar. Antes de aplicar é obrigatório baixar o backup; outra cópia é salva no servidor.</p>
+  ${md.done?`<div class="il-note">${md.done}</div>`:''}
+  ${sec('badQ','QGs vazios/inválidos',r.badQ.length,'Sem nome, sem vaga, sem coordenadas válidas e sem foto. Serão excluídos.',r.badQ.map(q=>esc(q.id)).join(', '))}
+  ${sec('oldOcc','Histórico importado da planilha original',r.oldOcc.length,'Registros de ocupação que vieram da planilha (aba de origem gravada). Os registros feitos pela equipe no painel não entram aqui. Serão excluídos.',r.oldOcc.map(x=>`${esc(x.org)} · ${esc(x.fac||'—')} · Zero ${esc(x.zeroName||'—')} <span class="il-muted">(aba ${esc(x.src.sheet||'')}${x.src.row?' linha '+x.src.row:''})</span>`).join('<br>'))}
+  ${sec('oldF','Campos de vínculo antigos (não usados mais)',r.oldQf.length+r.oldOf.length,'Vínculo e cópias herdados da planilha: no QG <code>'+IL_OLDQ.join(', ')+'</code>; na organização <code>'+IL_OLDO.join(', ')+'</code>. Hoje o vínculo é só Código = Vaga. Apenas esses campos são apagados; nome, vaga, segmento, local, pontos, fotos, facções, líderes, VIPs e status ficam.',[...r.oldQf.map(q=>'QG '+esc(q.name||q.id)),...r.oldOf.map(o=>'Org '+esc(o.code))].join(', '))}
+  ${r.dup.length||r.noOrg.length?`<div class="il-note" style="border-color:#e0b04f">⚠ Para revisar (não é alterado automaticamente):<br>${r.dup.map(l=>`Vaga ${esc(l[0].vaga)} em ${l.length} QGs: ${l.map(q=>esc(q.name)).join(', ')}`).join('<br>')}${r.noOrg.map(q=>`<br>QG ${esc(q.name)}: vaga "${esc(q.vaga)}" não existe em Organizações`).join('')}</div>`:''}
+  </div><div class="il-acts"><button class="btn" data-ilclbk="1">⬇ Baixar backup${bk?' ✓':''}</button><span style="flex:1"></span><button class="btn ghost" data-ilclose="1">Fechar</button><button class="btn danger" data-ilclgo="1" ${!bk||IL.busy?'disabled':''} title="${bk?'':'Baixe o backup primeiro'}">Aplicar itens marcados</button></div></div>`}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ilclean],[data-ilclbk],[data-ilclgo]');if(!b)return;e.preventDefault();e.stopPropagation();if(!S.isAdmin)return;
+  if(b.dataset.ilclean){ilOpen({k:'clean'});return}
+  if(b.dataset.ilclbk){const snap={at:new Date().toISOString(),by:actor(),orgs:[...IL.orgs.values()],qgs:[...IL.qgs.values()],occ:[...IL.occ.values()]};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snap,null,1)],{type:'application/json'}));a.download='backup-painel-ilegal-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);IL.modal.bk=true;ilModalRender();return}
+  if(b.dataset.ilclgo){const sel=[...document.querySelectorAll('[data-ilcl]:checked')].map(i=>i.dataset.ilcl);if(!sel.length){toast('Marque o que deseja limpar');return}const r=ilCleanScan();
+    if(prompt('Aplicar a limpeza marcada ('+sel.length+' grupo(s))? Digite LIMPAR para confirmar:')!=='LIMPAR')return;IL.busy=true;ilModalRender();
+    (async()=>{const bid='clean_'+Date.now();await ilPut('ilbackup',bid,{at:Date.now(),by:actor(),orgs:[...IL.orgs.values()],qgs:[...IL.qgs.values()],occ:[...IL.occ.values()]});const res=[];
+      try{if(sel.includes('badQ')){for(const q of r.badQ)await ilDel('qgs',q.id);res.push(r.badQ.length+' QG(s) vazio(s) excluído(s)')}
+        if(sel.includes('oldOcc')){for(const x of r.oldOcc)await ilDel('occ',x.id);res.push(r.oldOcc.length+' registro(s) de histórico da planilha excluído(s)')}
+        if(sel.includes('oldF')){for(const q of r.oldQf){const nx=JSON.parse(JSON.stringify(IL.qgs.get(q.id)||q));delete nx.id;IL_OLDQ.forEach(k=>delete nx[k]);await ilPut('qgs',q.id,nx)}
+          for(const o of r.oldOf){const nx=JSON.parse(JSON.stringify(IL.orgs.get(o.id)||o));delete nx.id;IL_OLDO.forEach(k=>delete nx[k]);await ilPut('orgs',o.id,nx)}res.push('campos antigos removidos de '+r.oldQf.length+' QG(s) e '+r.oldOf.length+' organização(ões)')}
+        await ilAudit('ilbackup',bid,'excluir',{},'Limpeza de dados antigos: '+res.join('; ')+' · backup '+bid);IL.modal.done='✓ '+res.join('<br>✓ ')+'<br>Backup no servidor: <code>'+bid+'</code>'}
+      catch(er){IL.modal.done='⚠ Erro: '+esc(er.message||String(er))+'<br>Feito até aqui: '+res.join('; ')+' · backup '+bid}
+      IL.busy=false;ilModalRender();render()})()}},true);

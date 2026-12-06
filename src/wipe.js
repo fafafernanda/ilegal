@@ -47,7 +47,7 @@ function wpOrgIds(w){if(!w)return[];const s=new Set([...IL.orgs.values()].filter
 function wpFicha(w,org){return IL.wporgs.get(w.id+'__'+org)||null}
 function wpMet(w,org){return IL.wpmet.get(w.id+'__'+org)||null}
 function wpPart(w,org){const f=wpFicha(w,org);return !(f&&(f.part===false||['desistiu','naoaprovada'].includes(f.status)))}
-function wpOrgInfo(org){const o=IL.orgs.get(org)||{};return{id:org,code:o.code||org,fac:o.fac||'',name:o.fac?o.fac:(o.code||org),leader:o.zero?.name||'',leaderId:o.zero?.id||'',seg:o.seg||ilSegOf(org),qg:o.qg||'',img:o.img||o.logo||null}}
+function wpOrgInfo(org){const o=IL.orgs.get(org)||{};return{id:org,code:o.code||org,fac:o.fac||'',name:o.fac?o.fac:(o.code||org),leader:o.zero?.name||'',leaderId:o.zero?.id||'',seg:o.seg||ilSegOf(org),qg:(typeof ilQgNameOf==='function'?ilQgNameOf(o):'')||'',img:o.img||o.logo||null}}
 function wpOrgLbl(org){const i=wpOrgInfo(org);return i.code+(i.fac?' — '+i.fac:'')}
 
 /* ---- mesma facção / liderança ---- */
@@ -486,7 +486,7 @@ async function wpPublish(w){if(!wpCan('w_plan','publish'))return toast('Sem perm
     await ilPut('wpbackup',bid,snap);let n=0;
     for(const x of ok){const o=IL.orgs.get(x.org);if(!o)continue;const f=wpFicha(w,x.org);const q=[...IL.wpqgs.values()].find(z=>z.wipe===w.id&&z.holder===x.org&&z.state==='confirmado');const pk=f.prod.k;
       const next={...o,fac:(f.def&&f.def.name)||o.fac,seg:WP_PN[pk]==='Munições'?'Munição':WP_PN[pk],qg:q?q.name:o.qg,local:q&&q.local?q.local:o.local,zero:{...(o.zero||{}),name:(f.def&&f.def.leader)||o.zero?.name||'',id:(f.def&&f.def.leaderId)||o.zero?.id||''},
-        wipeFrom:{wipe:w.id,name:w.name,at:Date.now(),backup:bid,prev:{fac:o.fac||'',seg:o.seg||'',qg:o.qg||'',local:o.local||'',zero:o.zero||null}},updatedAt:Date.now(),editedAt:Date.now()};delete next.id;
+        wipeFrom:{wipe:w.id,name:w.name,at:Date.now(),backup:bid,prev:{fac:o.fac||'',seg:o.seg||'',qg:(typeof ilQgNameOf==='function'?ilQgNameOf(o):'')||'',local:o.local||'',zero:o.zero||null}},updatedAt:Date.now(),editedAt:Date.now()};delete next.id;
       await ilPut('orgs',x.org,next);await ilAudit('orgs',x.org,'wipe',ilDiff(o,next,['fac','seg','qg','local','zero']),'Publicação do wipe '+w.name);n++}
     await wpSaveWipe(w,{status:'publicado',pubAt:Date.now(),pubBy:actor(),backup:bid,pubCount:n},'Nova temporada publicada: '+n+' organizações atualizadas');toast(n+' organizações atualizadas · backup salvo')})}
 

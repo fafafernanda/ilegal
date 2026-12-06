@@ -59,7 +59,7 @@ rep("/* ---------- boot ---------- */","\n"+js+"\n/* ---------- boot ---------- 
 rep("C.innerHTML=logo+'<h2>Painel Oasis</h2>","C.innerHTML=logo+'<h2>Painel Oasis — Ilegal</h2>")
 rep("'https://claude.ai/artifact/VakYPyFk5mpzJ3dojTbgHp'","'https://claude.ai/artifact/BQBMRHs3odzyGnrNbgK4s8'")
 import os
-if os.path.exists('seed.json'):
+if False and os.path.exists('seed.json'):  # dados da planilha original não são mais embutidos: o banco é a única fonte
     sd=open('seed.json').read().replace('</','<\\/')
     rep('</body></html>','<script type="application/json" id="ilSeed">'+sd+'</script>\n</body></html>')
 rep("S.loginsReady=true;render();renderTeam()}","S.loginsReady=true;render();renderTeam();ilAutoSeed()}")

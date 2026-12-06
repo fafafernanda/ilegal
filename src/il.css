@@ -348,3 +348,6 @@ body.il-pobl .add-inline,body.il-pobl .qadd{display:none!important}
 .il-qgin{width:100%;min-width:140px;background:transparent;border:1px solid transparent;border-radius:7px;padding:5px 8px;color:var(--fg);font:inherit;font-weight:600}.il-qgin:hover{border-color:var(--line-2)}.il-qgin:focus{background:var(--bg);border-color:var(--accent);outline:none}
 .wp-qdone{margin-bottom:12px}.wp-qdl{display:flex;flex-wrap:wrap;gap:6px}
 .wp-qdi{display:inline-flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:5px 10px;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}.wp-qdi:hover{border-color:#4fbf7f}
+.il-lklist{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}.il-lki{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2)}.il-lki.conf{border-color:#e0b04f}.il-lki input{margin-top:2px;accent-color:var(--accent)}
+select.il-qgin{font-weight:500;min-width:150px}
+.il-hx{opacity:.5}.il-hx:hover{opacity:1;color:#f0525b}
