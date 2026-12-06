@@ -1,9 +1,9 @@
 <?php
 // Painel Oasis — Ilegal | API (mesmo protocolo do modo hospedado do Painel Oasis)
-define('IL_ROOT', __DIR__); require IL_ROOT . '/lib.php'; require IL_ROOT . '/wipe.php'; require IL_ROOT . '/link.php';
+define('IL_ROOT', __DIR__); require IL_ROOT . '/lib.php'; require IL_ROOT . '/wipe.php';
 $a = isset($_GET['a']) ? $_GET['a'] : '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (!isset($_SERVER['HTTP_X_WO']) || $_SERVER['HTTP_X_WO'] !== '1')) il_fail('Requisição inválida.', 'forbidden', 403);
-$BIG = array('images', 'ilimgs', 'wpbackup', 'ilbackup');               // vêm sob demanda (action img)
+$BIG = array('images', 'ilimgs', 'wpbackup');               // vêm sob demanda (action img)
 $HIDDEN = array('secret', 'invites', 'access', 'logins'); // nunca saem pelo sync
 $ADMIN_W = array('config', 'imports', 'metgoals');      // só administradores gravam
 try {
@@ -63,11 +63,6 @@ case 'put':
     il_wipe_guard($me, $col, $id, $data, 'put'); $rev = il_put_doc($col, $id, $data);
     $pdo->query("SELECT RELEASE_LOCK('il_wipe')"); il_out(array('rev' => $rev));
   }
-  if ($col === 'qgs' || $col === 'orgs') { // vínculo organização <-> QG, nos dois sentidos, sob trava
-    $pdo = il_db(); $pdo->query("SELECT GET_LOCK('il_link', 10)");
-    il_link_put($col, $id, $data); $rev = il_put_doc($col, $id, $data);
-    $pdo->query("SELECT RELEASE_LOCK('il_link')"); il_out(array('rev' => $rev, 'data' => $data));
-  }
   $rev = il_put_doc($col, $id, $data); il_out(array('rev' => $rev));
 case 'del':
   $me = il_me(); $b = il_body(); $col = isset($b['col']) ? (string)$b['col'] : ''; $id = isset($b['id']) ? (string)$b['id'] : '';
@@ -75,7 +70,6 @@ case 'del':
   if (in_array($col, $ADMIN_W, true) && $me['role'] !== 'admin') il_fail('Somente administradores.', 'forbidden', 403);
   if ($col === 'roles') il_fail('Cargos não podem ser excluídos.', 'forbidden', 403);
   if (strpos($col, 'wp') === 0 || $col === 'wipes') il_wipe_guard($me, $col, $id, array(), 'del');
-  if ($col === 'qgs' || $col === 'orgs') il_link_del($col, $id);
   il_del_doc($col, $id); il_out(array());
 case 'img':
   il_me(); $col = isset($_GET['col']) && $_GET['col'] === 'ilimgs' ? 'ilimgs' : 'images'; $d = il_doc($col, isset($_GET['id']) ? $_GET['id'] : '');
