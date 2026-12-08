@@ -2093,7 +2093,7 @@ function ilImpBtn(){return S.isAdmin&&S.canWrite?'<button class="btn" data-ilimp
 
 /* Organizações */
 function ilOrgList(){const q=ilKey(IL.q);return [...IL.orgs.values()].filter(o=>(!IL.fSeg||ilKey(ilQgF(o,'segx'))===ilKey(IL.fSeg))&&(!IL.fStatus||o.status===IL.fStatus)&&(!IL.fClass||o.cls===IL.fClass)&&
-  (!q||ilKey([o.code,ilQgByIdName(o),ilQgF(o,'segx'),o.fac,ilQgF(o,'local'),o.zero?.name,o.zero?.id,o.zero?.discord,o.staff,(o.leaders||[]).map(l=>l.name+l.id).join(' ')].join(' ')).includes(q)))
+  (!q||ilKey([o.code,ilQgByIdName(o),ilQgF(o,'segx'),o.fac,o.phone,ilQgF(o,'local'),o.zero?.name,o.zero?.id,o.zero?.discord,o.staff,(o.leaders||[]).map(l=>l.name+l.id).join(' ')].join(' ')).includes(q)))
   .sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}))}
 function ilOrgsPage(m){
   const all=[...IL.orgs.values()];const segs=[...new Set(all.map(o=>o.seg).filter(Boolean))].sort();const cls=[...new Set(all.map(o=>o.cls).filter(Boolean))].sort();
@@ -2147,11 +2147,11 @@ function ilOrgCard(id){
   const qg=ilQgRecOf(o);const occ=[...IL.occ.values()].filter(x=>x.org===o.id).sort((a,b)=>(b.closed?0:1)-(a.closed?0:1)||(b.start||'').localeCompare(a.start||''));
   const aud=[...IL.audit.values()].filter(a=>a.col==='orgs'&&a.docId===o.id).sort((a,b)=>b.at-a.at).slice(0,12);
   const tasks=ilTasksOf('org',o.id);const w=ilCan('org');
-    const FL={'zero.name':'Nome do Zero','zero.id':'ID do Zero','zero.discord':'Discord do Zero',missions:'Missões',outfit:'Uniformes',code:'Código',seg:'Segmento',fac:'Facção',qg:'QG',local:'Localidade',cls:'Classificação',status:'Status',zero:'Zero',leaders:'Lideranças adicionais',contingent:'Contingente',uniform:'Uniforme',backpack:'Mochila',color:'Cor',carColor:'Cor do veículo',since:'Data de entrada',staff:'Responsável da equipe',notes:'Observações',streamer:'Streamer'};
+    const FL={'zero.name':'Nome do Zero','zero.id':'ID do Zero','zero.discord':'Discord do Zero',missions:'Missões',outfit:'Uniformes',code:'Código',seg:'Segmento',fac:'Facção',phone:'Telefone in-game',qg:'QG',local:'Localidade',cls:'Classificação',status:'Status',zero:'Zero',leaders:'Lideranças adicionais',contingent:'Contingente',uniform:'Uniforme',backpack:'Mochila',color:'Cor',carColor:'Cor do veículo',since:'Data de entrada',staff:'Responsável da equipe',notes:'Observações',streamer:'Streamer'};
   return `<div class="il-box"><div class="il-bh"><span class="il-code" style="font-size:15px">${esc(o.code)}</span><h2>${esc(o.fac||'Vaga sem facção')}</h2>${ilSt(o.status)}<span class="sp"></span><button class="btn ghost" data-ilclose="1" aria-label="Fechar">✕</button></div>
   <div class="il-bb">
    ${w?'<p class="il-muted" style="margin:0 0 12px;font-size:12.5px">✎ Clique em qualquer informação para corrigir na hora.</p>':''}
-   <div class="il-sec"><h3>Dados da organização</h3><div class="il-grid">${ilField(o,'fac')}${ilField(o,'status')}${ilField(o,'seg')}${ilField(o,'cls')}${ilField(o,'local')}${ilField(o,'qg')}${ilField(o,'contingent')}${ilField(o,'since')}${ilField(o,'staff')}${ilField(o,'streamer')}${ilField(o,'missions','w2')}</div></div>
+   <div class="il-sec"><h3>Dados da organização</h3><div class="il-grid">${ilField(o,'fac')}${ilField(o,'phone')}${ilField(o,'status')}${ilField(o,'seg')}${ilField(o,'cls')}${ilField(o,'local')}${ilField(o,'qg')}${ilField(o,'contingent')}${ilField(o,'since')}${ilField(o,'staff')}${ilField(o,'streamer')}${ilField(o,'missions','w2')}</div></div>
    <div class="il-sec"><h3>Liderança</h3><div class="il-grid">${ilField(o,'zero.name')}${ilField(o,'zero.id')}${ilField(o,'zero.discord')}${ilField(o,'leaders','w3')}</div></div>
    <div class="il-sec"><h3>Uniformes</h3><div class="il-grid">${ilField(o,'uniform')}${ilField(o,'backpack')}${ilField(o,'color')}${ilField(o,'carColor')}${ilField(o,'notes','w2')}</div>${ilOutfitHtml(o)}</div>
    ${ilVipHtml(o)}
@@ -2170,6 +2170,7 @@ function ilOrgForm(md){
    <label>Segmento<select name="seg">${segs.map(s=>`<option ${o.seg===s?'selected':''}>${s}</option>`).join('')}</select></label>
    <label>Status<select name="status">${IL_ST.map(s=>`<option value="${s.id}" ${o.status===s.id?'selected':''}>${s.name}</option>`).join('')}</select></label>
    <label>Nome da facção<input name="fac" value="${v('fac')}"></label>
+   <label>Telefone in-game<input name="phone" class="il-tel" inputmode="numeric" maxlength="7" placeholder="666-666" value="${v('phone')}"></label>
    <label>QG vinculado<input name="qg" value="${v('qg')}"></label>
    <label>Localidade<input name="local" value="${v('local')}" list="ilLocs"><datalist id="ilLocs"><option>Sul</option><option>Norte</option></datalist></label>
    <label>Classificação<select name="cls"><option value="">—</option>${['Free','Donate'].map(s=>`<option ${o.cls===s?'selected':''}>${s}</option>`).join('')}</select></label>
@@ -2190,6 +2191,7 @@ function ilSwapForm(md){
   <div class="il-note" style="margin-bottom:12px;padding:10px 12px">Ocupação atual: <b>${esc(o.fac||'—')}</b> · Zero ${esc(o.zero?.name||'—')}${o.zero?.id?' (ID '+esc(o.zero.id)+')':''}. ${k==='saida'?'Ela será encerrada e a vaga ficará disponível.':'Ela será encerrada e guardada no histórico, com nome, ID, Discord e datas.'}</div>
   <div class="il-form">
    ${k!=='saida'?`<label class="w3">Facção${k==='troca'?' (mesma facção, pode ajustar o nome)':''}<input name="fac" value="${k==='troca'?esc(o.fac||''):''}" ${k==='entrada'?'required':''}></label>
+   <label>Telefone in-game<input name="phone" class="il-tel" inputmode="numeric" maxlength="7" placeholder="666-666" value="${k==='troca'?esc(o.phone||''):''}"></label>
    <label>Novo Zero<input name="zname" required></label><label>ID<input name="zid"></label><label>Discord<input name="zdc"></label>`:''}
    <label>Data<input name="date" type="date" value="${todayISO()}" required></label>
    <label class="w2">Motivo<input name="reason" placeholder="Ex.: Zero pediu para sair"></label>
@@ -2232,13 +2234,14 @@ async function ilSaveOrg(form){
   const fd=Object.fromEntries(new FormData(form).entries());const md=IL.modal;const old=md.id?IL.orgs.get(md.id):null;
   const code=(fd.code||'').trim();if(!code)return;const id=old?old.id:code.replace(/[^\w-]/g,'');
   if(!old&&IL.orgs.has(id)){toast('Já existe uma organização com esse código');return}
+  const phone=ilTelFmt(fd.phone);if(phone===null){toast('Telefone deve ter 6 dígitos, ex.: 666-666');return}
   const leaders=(fd.leaders||'').split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(a=>a[0]).map(([name,id,discord])=>({name,id:id||'',discord:discord||''}));
-  const o={...(old||{}),code,seg:fd.seg,status:fd.status,fac:fd.fac.trim(),qg:fd.qg.trim(),local:fd.local.trim(),cls:fd.cls,contingent:fd.contingent===''?null:+fd.contingent,since:fd.since||null,
+  const o={...(old||{}),code,seg:fd.seg,status:fd.status,fac:fd.fac.trim(),phone,qg:fd.qg.trim(),local:fd.local.trim(),cls:fd.cls,contingent:fd.contingent===''?null:+fd.contingent,since:fd.since||null,
     leaders,uniform:fd.uniform.trim(),backpack:fd.backpack.trim(),color:fd.color.trim(),carColor:fd.carColor.trim(),staff:fd.staff.trim(),streamer:fd.streamer==='1',notes:fd.notes.trim(),updatedAt:Date.now(),editedAt:Date.now()};
   if(!old){o.zero={name:(fd.zname||'').trim(),id:(fd.zid||'').trim(),discord:(fd.zdc||'').trim()};o.createdAt=Date.now()}
   IL.busy=true;try{await ilPut('orgs',id,o);
     if(!old&&o.zero.name){await ilPut('occ',ilNewId('o'),{org:id,fac:o.fac,zeroName:o.zero.name,zeroId:o.zero.id,zeroDiscord:o.zero.discord,start:o.since||todayISO(),closed:false,by:actor(),reason:'Cadastro da organização',createdAt:Date.now()})}
-    await ilAudit('orgs',id,old?'editar':'criar',ilDiff(old,o,['seg','status','fac','qg','local','cls','contingent','since','leaders','uniform','backpack','color','carColor','staff','streamer','notes']),old?'Dados editados':'Organização criada');
+    await ilAudit('orgs',id,old?'editar':'criar',ilDiff(old,o,['seg','status','fac','phone','qg','local','cls','contingent','since','leaders','uniform','backpack','color','carColor','staff','streamer','notes']),old?'Dados editados':'Organização criada');
     toast('Organização salva');IL.modal={k:'org',id}}catch(e){toast('Não foi possível salvar: '+(e.message||e))}IL.busy=false;ilModalRender();render()}
 function ilTransitionTask(o,zname,kind){
   const t={id:newId(),num:nextNum(),createdAt:Date.now(),comments:[],history:[],title:(kind==='saida'?'Registrar saída da ':kind==='entrada'?'Implantar nova facção na ':'Atualizar liderança da ')+o.code,area:AREA.adm?'adm':AREAS[0].id,sub:'',status:'backlog',priority:'alta',due:'',owner:'',team:[],
@@ -2254,12 +2257,12 @@ async function ilSaveSwap(form){
     for(const x of open){await ilPut('occ',x.id,{...x,closed:true,end:date,endReason:reason||(kind==='saida'?'Saída':'Troca de liderança'),endBy:actor(),endFiles:files})}
     if(!open.length&&o.zero&&o.zero.name){await ilPut('occ',ilNewId('o'),{org:o.id,fac:o.fac,zeroName:o.zero.name,zeroId:o.zero.id||'',zeroDiscord:o.zero.discord||'',start:o.since||null,closed:true,end:date,endReason:reason||'Troca',endBy:actor(),by:actor(),createdAt:Date.now()})}
     const before={...o};let next;
-    if(kind==='saida'){next={...o,status:'disponivel',fac:'',zero:{name:'',id:'',discord:''},leaders:[],since:null,contingent:null,updatedAt:Date.now(),editedAt:Date.now()}}
-    else{const z={name:fd.zname.trim(),id:(fd.zid||'').trim(),discord:(fd.zdc||'').trim()};const fac=(fd.fac||'').trim();
-      next={...o,status:'ativa',fac,zero:z,since:kind==='entrada'?date:(o.since||date),...(kind==='entrada'?{leaders:[],contingent:null}:{}),updatedAt:Date.now(),editedAt:Date.now()};
+    if(kind==='saida'){next={...o,status:'disponivel',fac:'',phone:'',zero:{name:'',id:'',discord:''},leaders:[],since:null,contingent:null,updatedAt:Date.now(),editedAt:Date.now()}}
+    else{const z={name:fd.zname.trim(),id:(fd.zid||'').trim(),discord:(fd.zdc||'').trim()};const fac=(fd.fac||'').trim();const phone=ilTelFmt(fd.phone);if(phone===null)throw new Error('telefone deve ter 6 dígitos, ex.: 666-666');
+      next={...o,status:'ativa',fac,phone,zero:z,since:kind==='entrada'?date:(o.since||date),...(kind==='entrada'?{leaders:[],contingent:null}:{}),updatedAt:Date.now(),editedAt:Date.now()};
       await ilPut('occ',ilNewId('o'),{org:o.id,fac,zeroName:z.name,zeroId:z.id,zeroDiscord:z.discord,start:date,closed:false,by:actor(),reason:reason||(kind==='entrada'?'Entrada de nova facção':'Troca de Zero'),files,createdAt:Date.now()})}
     await ilPut('orgs',o.id,next);
-    await ilAudit('orgs',o.id,kind,ilDiff(before,next,['status','fac','zero','since']),{troca:'Troca de Zero',entrada:'Entrada de nova facção',saida:'Saída da facção'}[kind]+(reason?': '+reason:''));
+    await ilAudit('orgs',o.id,kind,ilDiff(before,next,['status','fac','phone','zero','since']),{troca:'Troca de Zero',entrada:'Entrada de nova facção',saida:'Saída da facção'}[kind]+(reason?': '+reason:''));
     if(fd.task)ilTransitionTask(next,kind==='saida'?'':fd.zname.trim(),kind);
     toast('Registrado no histórico');IL.modal={k:'org',id:o.id}}catch(e){toast('Não foi possível registrar: '+(e.message||e))}
   IL.busy=false;ilModalRender();render()}
@@ -2524,7 +2527,7 @@ function ilSeedBar(){let el=$('#ilSeedBar');const st=IL.imp;if(!IL.seeding||!st|
   el.innerHTML=`<b>Carregando os dados da planilha…</b> <span class="il-muted tnum">${st.done||0} de ${st.total||0}</span><div class="il-prog"><i style="width:${st.total?Math.round(st.done/st.total*100):0}%"></i></div><small class="il-muted">Só acontece uma vez. Pode continuar usando o painel.</small>`}
 
 /* ---------- edição direta (ficha, coordenadas, roupas, métricas) ---------- */
-var IL_OF={fac:{l:'Nome da facção'},status:{l:'Status',t:'st'},seg:{l:'Segmento / produto',t:'seg',ro:1},cls:{l:'Classificação',t:'sel',o:['','Free','Donate']},local:{l:'Localidade',ro:1},qg:{l:'QG vinculado',ro:1},
+var IL_OF={fac:{l:'Nome da facção'},phone:{l:'Telefone in-game',t:'tel'},status:{l:'Status',t:'st'},seg:{l:'Segmento / produto',t:'seg',ro:1},cls:{l:'Classificação',t:'sel',o:['','Free','Donate']},local:{l:'Localidade',ro:1},qg:{l:'QG vinculado',ro:1},
   contingent:{l:'Contingente',t:'num'},since:{l:'Data de entrada',t:'date'},staff:{l:'Responsável da equipe'},streamer:{l:'Streamer',t:'bool'},missions:{l:'Missões'},
   'zero.name':{l:'Nome do Zero'},'zero.id':{l:'ID do Zero'},'zero.discord':{l:'Discord do Zero'},leaders:{l:'Lideranças adicionais',t:'leaders'},
   uniform:{l:'Uniforme'},backpack:{l:'Mochila'},color:{l:'Cor'},carColor:{l:'Cor do veículo'},notes:{l:'Observações',t:'area'},
@@ -2541,6 +2544,7 @@ function ilField(o,k,cls){const d=IL_OF[k];const md=IL.modal;const w=ilCan('org'
     else if(d.t==='vipn')inp=ilVipPicker(v);
     else if(d.t==='vip1'){const cur=String(v||'').trim();const none=!cur||/^sem vip$/i.test(cur);const {sel,extra}=ilVipParse(cur);const one=sel.size===1&&!extra.length?[...sel][0]:null;const exact=IL_VIPN.find(n=>ilKey(n)===ilKey(cur));const pick=none?'Sem VIP':exact||one||cur;
       inp=`<select id="ilEdIn">${pick!=='Sem VIP'&&!IL_VIPN.includes(pick)?`<option value="${esc(pick)}" selected>${esc(pick)} (atual)</option>`:''}${IL_VIPN.map(n=>`<option value="${esc(n)}" ${pick===n?'selected':''}>${esc(n)}</option>`).join('')}<option value="Sem VIP" ${pick==='Sem VIP'?'selected':''}>Nenhum VIP</option></select>`}
+    else if(d.t==='tel')inp=`<input id="ilEdIn" class="il-tel" inputmode="numeric" maxlength="7" placeholder="666-666" value="${esc(v||'')}">`;
     else if(d.t==='bool')inp=`<select id="ilEdIn"><option value="0">Não</option><option value="1" ${v?'selected':''}>Sim</option></select>`;
     else if(d.t==='area'||d.t==='leaders')inp=`<textarea id="ilEdIn" rows="3" placeholder="${d.t==='leaders'?'Uma por linha: Nome; ID; Discord':''}">${esc(d.t==='leaders'?(v||[]).map(l=>[l.name,l.id,l.discord].join('; ')).join('\n'):(v||''))}</textarea>`;
     else inp=`<input id="ilEdIn" type="${d.t==='num'?'number':d.t==='date'?'date':'text'}" value="${esc(d.t==='date'?String(v||'').slice(0,10):v??'')}">`;
@@ -2550,7 +2554,8 @@ function ilField(o,k,cls){const d=IL_OF[k];const md=IL.modal;const w=ilCan('org'
   return `<div class="${cls||''} ${w?'il-ed':''}" ${w?`data-iled="${k}" title="Clique para editar"`:''}><small>${d.l}${w?' <span class="il-pen">✎</span>':''}</small>${show||'<span class="il-muted">—</span>'}</div>`}
 async function ilSaveField(){
   const md=IL.modal;const o=IL.orgs.get(md.id);const k=md.ed;const d=IL_OF[k];const vb=d&&d.t==='vipn'?$('#ilEdVip'):null;const el=vb?{value:[...vb.querySelectorAll('[data-ilvip]:checked')].map(i=>i.dataset.ilvip).join(', ')}:$('#ilEdIn');if(!o||!el)return;let v=el.value;
-  if(d.t==='num')v=v===''?null:+v;else if(d.t==='bool')v=v==='1';else if(d.t==='date')v=v||null;
+  if(d.t==='tel'){v=ilTelFmt(v);if(v===null){toast('Telefone deve ter 6 dígitos, ex.: 666-666');return}}
+  else if(d.t==='num')v=v===''?null:+v;else if(d.t==='bool')v=v==='1';else if(d.t==='date')v=v||null;
   else if(d.t==='leaders')v=v.split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(a=>a[0]).map(([name,id,discord])=>({name,id:id||'',discord:discord||''}));else v=String(v).trim();
   const next=JSON.parse(JSON.stringify(o));delete next.id;
   const parts=k.split('.');if(parts.length===2){next[parts[0]]={...(next[parts[0]]||{}),[parts[1]]:v}}else next[k]=v;
@@ -3430,6 +3435,10 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
         await ilAudit('ilbackup',bid,'excluir',{},'Limpeza de dados antigos: '+res.join('; ')+' · backup '+bid);IL.modal.done='✓ '+res.join('<br>✓ ')+'<br>Backup no servidor: <code>'+bid+'</code>'}
       catch(er){IL.modal.done='⚠ Erro: '+esc(er.message||String(er))+'<br>Feito até aqui: '+res.join('; ')+' · backup '+bid}
       IL.busy=false;ilModalRender();render()})()}},true);
+
+/* telefone in-game: 6 dígitos no formato 666-666 */
+function ilTelFmt(v){const d=String(v||'').replace(/\D/g,'');if(!d)return '';return d.length===6?d.slice(0,3)+'-'+d.slice(3):null}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('il-tel'))return;const d=t.value.replace(/\D/g,'').slice(0,6);t.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d},true);
 
 /* ================= PLANEJAMENTO DE WIPE ================= */
 function wpQS(s){return [...document.querySelectorAll(s)]}
