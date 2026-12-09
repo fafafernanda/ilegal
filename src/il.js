@@ -1491,9 +1491,8 @@ var IL_WAST=[{id:'pendente',name:'Pendente',c:'rgb(230,184,64)'},{id:'adicionado
 var IL_WASTM=Object.fromEntries(IL_WAST.map(x=>[x.id,x]));
 function ilWaSt(id){const x=IL_WASTM[id]||IL_WASTM.pendente;return `<span class="il-st" style="--c:${x.c}">${x.name}</span>`}
 function ilWaDigits(v){return String(v||'').replace(/\D/g,'')}
-function ilWaFmt(v){const d=ilWaDigits(v);let n=d.length>11&&d.startsWith('55')?d.slice(2):d;
-  if(n.length===11)return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;if(n.length===10)return `(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;return v||''}
-function ilWaLink(v){const d=ilWaDigits(v);if(d.length<10)return '';return 'https://wa.me/'+(d.length<=11?'55'+d:d)}
+function ilWaFmt(v){const d=ilWaDigits(v);return d.length===6?d.slice(0,3)+'-'+d.slice(3):(v||'')}
+function ilWaLink(v){return ''}
 function ilWaInfo(c){const o=IL.orgs.get(c.org);return{o,fac:o?o.fac||'':'',seg:o?o.code:c.org,qg:o?ilQgByIdName(o)||'':''}}
 function ilWaCan(act){return S.canWrite!==false&&ilCanP('wa',act)}
 function ilWaOf(orgId){return [...IL.wa.values()].filter(c=>c.org===orgId).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
@@ -1508,7 +1507,7 @@ function ilWaPage(m){
   <div class="il-flt"><input id="ilWaQ" type="search" placeholder="Buscar facção, segmento, QG, contato, cargo ou número…" value="${esc(IL.waQ)}">
    <select id="ilWaSeg"><option value="">Todos os segmentos</option>${segs.map(x=>`<option ${IL.waSeg===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
    <select id="ilWaSt"><option value="">Todos os status</option>${IL_WAST.map(x=>`<option value="${x.id}" ${IL.waSt===x.id?'selected':''}>${x.name} (${cnt(x.id)})</option>`).join('')}</select></div>
-  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Facção</th><th>Segmento</th><th>QG</th><th>Nome do contato</th><th>Cargo</th><th>WhatsApp</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Facção</th><th>Segmento</th><th>QG</th><th>Nome do contato</th><th>Cargo</th><th>WhatsApp in-game</th><th>Status</th><th></th></tr></thead><tbody>
   ${list.map(r=>{const c=r.c,lk=ilWaLink(c.phone);return `<tr><td><button class="il-link" data-il="org:${esc(c.org)}"><b>${esc(r.fac||'—')}</b></button></td><td class="il-code">${esc(r.seg)}</td><td>${esc(r.qg||'—')}</td><td>${esc(c.name||'—')}</td><td>${esc(c.role||'—')}</td>
    <td class="tnum" style="white-space:nowrap">${esc(ilWaFmt(c.phone))||'—'}${lk?` <a class="btn sm ghost" href="${lk}" target="_blank" rel="noopener" title="Abrir no WhatsApp">↗</a>`:''}</td>
    <td>${ilWaCan('edit')?`<select class="il-wasel" data-ilwast="${esc(c.id)}" style="--c:${(IL_WASTM[c.status]||IL_WASTM.pendente).c}">${IL_WAST.map(x=>`<option value="${x.id}" ${(c.status||'pendente')===x.id?'selected':''}>${x.name}</option>`).join('')}</select>`:ilWaSt(c.status)}</td>
@@ -1516,7 +1515,7 @@ function ilWaPage(m){
   </tbody></table></div>`:`<div class="il-note">${all.length?'Nenhum contato com esses filtros.':'Nenhum contato cadastrado ainda.'}</div>`}</div>`}
 function ilWaCardHtml(o){const list=ilWaOf(o.id);
   return `<div class="il-sec"><h3>Contatos WhatsApp${ilWaCan('create')?` <button class="btn sm" style="float:right" data-ilwanew="${esc(o.id)}">+ Contato</button>`:''}</h3>
-  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Nome</th><th>Cargo</th><th>WhatsApp</th><th>Status</th><th></th></tr></thead><tbody>${list.map(c=>{const lk=ilWaLink(c.phone);return `<tr><td>${esc(c.name||'—')}</td><td>${esc(c.role||'—')}</td><td class="tnum" style="white-space:nowrap">${esc(ilWaFmt(c.phone))||'—'}${lk?` <a class="btn sm ghost" href="${lk}" target="_blank" rel="noopener" title="Abrir no WhatsApp">↗</a>`:''}</td><td>${ilWaSt(c.status)}</td><td style="white-space:nowrap;text-align:right">${ilWaRowBtns(c)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="il-muted">Nenhum contato cadastrado.</div>'}</div>`}
+  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Nome</th><th>Cargo</th><th>WhatsApp in-game</th><th>Status</th><th></th></tr></thead><tbody>${list.map(c=>{const lk=ilWaLink(c.phone);return `<tr><td>${esc(c.name||'—')}</td><td>${esc(c.role||'—')}</td><td class="tnum" style="white-space:nowrap">${esc(ilWaFmt(c.phone))||'—'}${lk?` <a class="btn sm ghost" href="${lk}" target="_blank" rel="noopener" title="Abrir no WhatsApp">↗</a>`:''}</td><td>${ilWaSt(c.status)}</td><td style="white-space:nowrap;text-align:right">${ilWaRowBtns(c)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="il-muted">Nenhum contato cadastrado.</div>'}</div>`}
 function ilWaForm(md){const c=md.id?IL.wa.get(md.id)||{}:{org:md.org||'',status:'pendente'};const orgs=[...IL.orgs.values()].sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}));
   const o=IL.orgs.get(md.org||c.org);
   return `<form class="il-box sm" id="ilWaF"><div class="il-bh"><h2>${md.id?'Editar contato':'Novo contato WhatsApp'}</h2><span class="sp"></span><button type="button" class="btn ghost" data-ilclose="1">✕</button></div>
@@ -1527,14 +1526,14 @@ function ilWaForm(md){const c=md.id?IL.wa.get(md.id)||{}:{org:md.org||'',status:
    <label>QG<input value="${esc(o?ilQgByIdName(o)||'':'')}" readonly placeholder="automático"></label>
    <label>Nome do contato<input name="name" required value="${esc(c.name||'')}"></label>
    <label>Cargo<input name="role" value="${esc(c.role||'')}" placeholder="Ex.: Zero, Gerente"></label>
-   <label>Número de WhatsApp<input name="phone" required inputmode="tel" value="${esc(c.phone?ilWaFmt(c.phone):'')}" placeholder="(21) 99999-9999"></label>
+   <label>WhatsApp in-game<input name="phone" class="il-tel" required inputmode="numeric" maxlength="7" value="${esc(c.phone?ilWaFmt(c.phone):'')}" placeholder="222-222"></label>
    <label>Status<select name="status">${IL_WAST.map(x=>`<option value="${x.id}" ${(c.status||'pendente')===x.id?'selected':''}>${x.name}</option>`).join('')}</select></label>
-  </div><p class="il-muted" style="font-size:12px;margin:8px 0 0">Facção, segmento e QG vêm da organização e se atualizam sozinhos. O telefone in-game fica separado, na ficha.</p></div>
+  </div><p class="il-muted" style="font-size:12px;margin:8px 0 0">Facção, segmento e QG vêm da organização e se atualizam sozinhos. O telefone in-game da facção continua separado, na ficha.</p></div>
   <div class="il-acts"><button type="button" class="btn ghost" data-ilclose="1">Cancelar</button><button class="btn primary" ${IL.busy?'disabled':''}>Salvar</button></div></form>`}
 async function ilWaSave(f){const fd=Object.fromEntries(new FormData(f).entries());const md=IL.modal;const old=md.id?IL.wa.get(md.id):null;
   const org=fd.org;if(!org||!IL.orgs.has(org)){toast('Escolha a organização');return}
-  const d=ilWaDigits(fd.phone);if(d.length<10||d.length>13){toast('Número de WhatsApp inválido (inclua o DDD)');return}
-  const dup=[...IL.wa.values()].find(x=>x.id!==(old&&old.id)&&x.org===org&&ilWaDigits(x.phone).slice(-11)===d.slice(-11));
+  const d=ilWaDigits(fd.phone);if(d.length!==6){toast('WhatsApp in-game deve ter 6 dígitos, ex.: 222-222');return}
+  const dup=[...IL.wa.values()].find(x=>x.id!==(old&&old.id)&&x.org===org&&ilWaDigits(x.phone)===d);
   if(dup){toast('Esse número já está cadastrado para esta organização ('+(dup.name||'sem nome')+')');return}
   const next={...(old||{}),org,name:(fd.name||'').trim(),role:(fd.role||'').trim(),phone:d,status:fd.status||'pendente',updatedAt:Date.now()};
   if(!old){next.createdAt=Date.now();next.by=actor()}
