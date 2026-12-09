@@ -195,7 +195,7 @@ function ilOrgCard(id){
   return `<div class="il-box"><div class="il-bh"><span class="il-code" style="font-size:15px">${esc(o.code)}</span><h2>${esc(o.fac||'Vaga sem facção')}</h2>${ilSt(o.status)}<span class="sp"></span><button class="btn ghost" data-ilclose="1" aria-label="Fechar">✕</button></div>
   <div class="il-bb">
    ${w?'<p class="il-muted" style="margin:0 0 12px;font-size:12.5px">✎ Clique em qualquer informação para corrigir na hora.</p>':''}
-   <div class="il-sec"><h3>Dados da organização</h3><div class="il-grid">${ilField(o,'fac')}${ilField(o,'phone')}${ilField(o,'status')}${ilField(o,'seg')}${ilField(o,'cls')}${ilField(o,'local')}${ilField(o,'qg')}${ilField(o,'contingent')}${ilField(o,'since')}${ilField(o,'staff')}${ilField(o,'streamer')}${ilField(o,'missions','w2')}</div></div>
+   <div class="il-sec"><h3>Dados da organização</h3><div class="il-grid">${ilField(o,'fac')}${ilWaCell(o)}${ilField(o,'status')}${ilField(o,'seg')}${ilField(o,'cls')}${ilField(o,'local')}${ilField(o,'qg')}${ilField(o,'contingent')}${ilField(o,'since')}${ilField(o,'staff')}${ilField(o,'streamer')}${ilField(o,'missions','w2')}</div></div>
    ${ilWaCardHtml(o)}
    <div class="il-sec"><h3>Liderança</h3><div class="il-grid">${ilField(o,'zero.name')}${ilField(o,'zero.id')}${ilField(o,'zero.discord')}${ilField(o,'leaders','w3')}</div></div>
    <div class="il-sec"><h3>Uniformes</h3><div class="il-grid">${ilField(o,'uniform')}${ilField(o,'backpack')}${ilField(o,'color')}${ilField(o,'carColor')}${ilField(o,'notes','w2')}</div>${ilOutfitHtml(o)}</div>
@@ -215,7 +215,6 @@ function ilOrgForm(md){
    <label>Segmento<select name="seg">${segs.map(s=>`<option ${o.seg===s?'selected':''}>${s}</option>`).join('')}</select></label>
    <label>Status<select name="status">${IL_ST.map(s=>`<option value="${s.id}" ${o.status===s.id?'selected':''}>${s.name}</option>`).join('')}</select></label>
    <label>Nome da facção<input name="fac" value="${v('fac')}"></label>
-   <label>Telefone in-game<input name="phone" class="il-tel" inputmode="numeric" maxlength="7" placeholder="666-666" value="${v('phone')}"></label>
    <label>QG vinculado<input name="qg" value="${v('qg')}"></label>
    <label>Localidade<input name="local" value="${v('local')}" list="ilLocs"><datalist id="ilLocs"><option>Sul</option><option>Norte</option></datalist></label>
    <label>Classificação<select name="cls"><option value="">—</option>${['Free','Donate'].map(s=>`<option ${o.cls===s?'selected':''}>${s}</option>`).join('')}</select></label>
@@ -236,7 +235,6 @@ function ilSwapForm(md){
   <div class="il-note" style="margin-bottom:12px;padding:10px 12px">Ocupação atual: <b>${esc(o.fac||'—')}</b> · Zero ${esc(o.zero?.name||'—')}${o.zero?.id?' (ID '+esc(o.zero.id)+')':''}. ${k==='saida'?'Ela será encerrada e a vaga ficará disponível.':'Ela será encerrada e guardada no histórico, com nome, ID, Discord e datas.'}</div>
   <div class="il-form">
    ${k!=='saida'?`<label class="w3">Facção${k==='troca'?' (mesma facção, pode ajustar o nome)':''}<input name="fac" value="${k==='troca'?esc(o.fac||''):''}" ${k==='entrada'?'required':''}></label>
-   <label>Telefone in-game<input name="phone" class="il-tel" inputmode="numeric" maxlength="7" placeholder="666-666" value="${k==='troca'?esc(o.phone||''):''}"></label>
    <label>Novo Zero<input name="zname" required></label><label>ID<input name="zid"></label><label>Discord<input name="zdc"></label>`:''}
    <label>Data<input name="date" type="date" value="${todayISO()}" required></label>
    <label class="w2">Motivo<input name="reason" placeholder="Ex.: Zero pediu para sair"></label>
@@ -279,7 +277,7 @@ async function ilSaveOrg(form){
   const fd=Object.fromEntries(new FormData(form).entries());const md=IL.modal;const old=md.id?IL.orgs.get(md.id):null;
   const code=(fd.code||'').trim();if(!code)return;const id=old?old.id:code.replace(/[^\w-]/g,'');
   if(!old&&IL.orgs.has(id)){toast('Já existe uma organização com esse código');return}
-  const phone=ilTelFmt(fd.phone);if(phone===null){toast('Telefone deve ter 6 dígitos, ex.: 666-666');return}
+  const phone=fd.phone===undefined?((old&&old.phone)||''):ilTelFmt(fd.phone);if(phone===null){toast('Telefone deve ter 6 dígitos, ex.: 666-666');return}
   const leaders=(fd.leaders||'').split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(a=>a[0]).map(([name,id,discord])=>({name,id:id||'',discord:discord||''}));
   const o={...(old||{}),code,seg:fd.seg,status:fd.status,fac:fd.fac.trim(),phone,qg:fd.qg.trim(),local:fd.local.trim(),cls:fd.cls,contingent:fd.contingent===''?null:+fd.contingent,since:fd.since||null,
     leaders,uniform:fd.uniform.trim(),backpack:fd.backpack.trim(),color:fd.color.trim(),carColor:fd.carColor.trim(),staff:fd.staff.trim(),streamer:fd.streamer==='1',notes:fd.notes.trim(),updatedAt:Date.now(),editedAt:Date.now()};
@@ -303,7 +301,7 @@ async function ilSaveSwap(form){
     if(!open.length&&o.zero&&o.zero.name){await ilPut('occ',ilNewId('o'),{org:o.id,fac:o.fac,zeroName:o.zero.name,zeroId:o.zero.id||'',zeroDiscord:o.zero.discord||'',start:o.since||null,closed:true,end:date,endReason:reason||'Troca',endBy:actor(),by:actor(),createdAt:Date.now()})}
     const before={...o};let next;
     if(kind==='saida'){next={...o,status:'disponivel',fac:'',phone:'',zero:{name:'',id:'',discord:''},leaders:[],since:null,contingent:null,updatedAt:Date.now(),editedAt:Date.now()}}
-    else{const z={name:fd.zname.trim(),id:(fd.zid||'').trim(),discord:(fd.zdc||'').trim()};const fac=(fd.fac||'').trim();const phone=ilTelFmt(fd.phone);if(phone===null)throw new Error('telefone deve ter 6 dígitos, ex.: 666-666');
+    else{const z={name:fd.zname.trim(),id:(fd.zid||'').trim(),discord:(fd.zdc||'').trim()};const fac=(fd.fac||'').trim();const phone=fd.phone===undefined?(kind==='troca'?(o.phone||''):''):ilTelFmt(fd.phone);if(phone===null)throw new Error('telefone deve ter 6 dígitos, ex.: 666-666');
       next={...o,status:'ativa',fac,phone,zero:z,since:kind==='entrada'?date:(o.since||date),...(kind==='entrada'?{leaders:[],contingent:null}:{}),updatedAt:Date.now(),editedAt:Date.now()};
       await ilPut('occ',ilNewId('o'),{org:o.id,fac,zeroName:z.name,zeroId:z.id,zeroDiscord:z.discord,start:date,closed:false,by:actor(),reason:reason||(kind==='entrada'?'Entrada de nova facção':'Troca de Zero'),files,createdAt:Date.now()})}
     await ilPut('orgs',o.id,next);
@@ -1557,3 +1555,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='ilWaSt'){IL.waSt=t.value;render()}else if(t.id==='ilWaSeg'){IL.waSeg=t.value;render()}
   else if(t.dataset&&t.dataset.ilwast){ilWaSetSt(t.dataset.ilwast,t.value)}},true);
 document.addEventListener('submit',e=>{if(e.target.id==='ilWaF'){e.preventDefault();e.stopPropagation();ilWaSave(e.target)}},true);
+
+/* ficha: no lugar do telefone in-game, resumo dos Contatos WhatsApp (lista completa na seção abaixo de Missões) */
+function ilWaCell(o){const l=ilWaOf(o.id);return `<div class="il-ed" data-ilwago="1" title="Ver contatos"><small>Contatos WhatsApp</small>${l.length?l.map(c=>`<div style="font-size:13px">${esc(c.name||'—')} · <span class="tnum">${esc(ilWaFmt(c.phone))}</span></div>`).join(''):'<span class="il-muted">—</span>'}</div>`}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ilwago]');if(!b)return;e.preventDefault();e.stopPropagation();const h=[...document.querySelectorAll('#ilModal .il-sec h3')].find(x=>/Contatos WhatsApp/.test(x.textContent));if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},true);
