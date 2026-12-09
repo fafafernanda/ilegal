@@ -3447,7 +3447,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.class
 
 /* ===== Contatos WhatsApp (coleção wacontacts: um registro por contato, ligado à organização pelo id) ===== */
 /* cores em rgb() para o tema não converter em tons de cinza: o status precisa ser amarelo/verde/vermelho */
-var IL_WAST=[{id:'pendente',name:'Pendente',c:'rgb(230,184,64)'},{id:'adicionado',name:'Adicionado',c:'rgb(76,196,122)'},{id:'excluido',name:'Excluído',c:'rgb(232,92,92)'}];
+var IL_WAST=[{id:'pendente',name:'Pendente',c:'rgb(230,184,64)'},{id:'adicionado',name:'Adicionado',c:'rgb(76,196,122)'},{id:'excluido',name:'Excluir',c:'rgb(232,92,92)'}];
 var IL_WASTM=Object.fromEntries(IL_WAST.map(x=>[x.id,x]));
 function ilWaSt(id){const x=IL_WASTM[id]||IL_WASTM.pendente;return `<span class="il-st" style="--c:${x.c}">${x.name}</span>`}
 function ilWaDigits(v){return String(v||'').replace(/\D/g,'')}
