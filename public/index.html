@@ -803,6 +803,8 @@ body.il-pobl .add-inline,body.il-pobl .qadd{display:none!important}
 select.il-qgin{font-weight:500;min-width:150px}
 .il-hx{opacity:.5}.il-hx:hover{opacity:1;color:#f0525b}
 
+.il-wasel{border-radius:20px;padding:3px 26px 3px 10px;font-size:12px;font-weight:700;background-color:color-mix(in srgb,var(--c) 18%,transparent)!important;color:var(--c)!important;border:1px solid color-mix(in srgb,var(--c) 35%,transparent)!important;width:auto}
+
 
 /* ===== tema escuro (preto) ===== */
 :root{--bg:#0b0c0f;--panel:#14161a;--panel-2:#1b1e23;--line:#24282e;--line-2:#30353d;--fg:#eef1f4;--muted:#a3abb5;--dim:#6f7782;--accent-ink:#0b0c0f}
@@ -1957,7 +1959,7 @@ document.addEventListener('drop',e=>{const col=e.target.closest?.('.col');if(!co
 
 
 /* ================= ILEGAL: módulos de gestão ================= */
-var IL={obligs:new Map(),oblocc:new Map(),boards:new Map(),roles:new Map(),staff:new Map(),notifs:new Map(),vq:'',vAll:false,orgs:new Map(),occ:new Map(),qgs:new Map(),imports:new Map(),audit:new Map(),metrics:new Map(),periods:new Map(),goals:new Map(),loaded:{},mPer:'',mView:'dias',mSeg:'',mQ:'',db:null,attached:false,
+var IL={wa:new Map(),waQ:'',waSt:'',waSeg:'',obligs:new Map(),oblocc:new Map(),boards:new Map(),roles:new Map(),staff:new Map(),notifs:new Map(),vq:'',vAll:false,orgs:new Map(),occ:new Map(),qgs:new Map(),imports:new Map(),audit:new Map(),metrics:new Map(),periods:new Map(),goals:new Map(),loaded:{},mPer:'',mView:'dias',mSeg:'',mQ:'',db:null,attached:false,
   q:'',fSeg:'',fStatus:'',fClass:'',hq:'',hOrg:'',qq:'',qSeg:'',modal:null,imp:null,busy:false};
 var IL_MODS=[
  {id:'org',name:'Organizações',ab:'ORG',c:'#9FB4C3',d:'Facções, vagas, Zero e lideranças'},
@@ -1966,13 +1968,14 @@ var IL_MODS=[
  {id:'eco',name:'Economia e Valores',ab:'ECO',c:'#A3B8C7',d:'Preços, custos e margens'},
  {id:'acoes',name:'Ações Blipadas',ab:'ACT',c:'#93ABBD',d:'Roubos e ações: policiais, rádio, cooldown, pagamento e item'},
  {id:'vip',name:'VIPs e Benefícios',ab:'VIP',c:'#BCC8D1',d:'VIP ativo, rádio personalizada, baú, craft, feirão e vencimentos'},
- {id:'hist',name:'Histórico (Entradas/Saídas)',ab:'HIS',c:'#9FB4C3',d:'Ocupações e trocas de liderança'},
- {id:'metas',name:'Metas e Monitoramento',ab:'MET',c:'#8EA6B8',d:'Jogadores online por facção, dia e horário, mês a mês'},
- {id:'fin',name:'Financeiro e Ranking',ab:'FIN',c:'#B4C3CE',d:'Dinheiro no painel e banco, ranking',soon:'DINHEIRO PAINEL, Ranking'},
- {id:'rel',name:'Relatórios',ab:'REL',c:'#A3B8C7',d:'Resumos por organização, segmento e período',soon:'todas as anteriores'}];
-var IL_MODX=[{id:'minha',name:'Minha Área',ab:'EU',c:'#93ABBD',d:'Seu perfil, responsabilidades, tarefas e avisos'},{id:'func',name:'Funcionários',ab:'FUN',c:'#BCC8D1',d:'Equipe do ilegal: cargos, status, perfis e carreira'},{id:'hier',name:'Hierarquia',ab:'HIE',c:'#9FB4C3',d:'Organograma do CLEVEL ao HI'},{id:'mobl',name:'Minhas Obrigações',ab:'OBR',c:'#8EA6B8',d:'Obrigações do seu cargo e individuais, com comprovação'},{id:'mtar',name:'Minhas Tarefas',ab:'TAR',c:'#B4C3CE',d:'Tudo o que está atribuído a você, com prazos'},{id:'cargos',name:'Cargos e Funções',ab:'CRG',c:'#A3B8C7',d:'Funções, responsabilidades e obrigações de cada cargo'},{id:'oblig',name:'Controle de Obrigações',ab:'CTL',c:'#93ABBD',d:'Cumprimento das obrigações da equipe'},{id:'desemp',name:'Desempenho',ab:'DES',c:'#BCC8D1',d:'Entregas e obrigações por funcionário e período'},{id:'quadros',name:'Quadros de Tarefas',ab:'QDR',c:'#9FB4C3',d:'Vários quadros estilo Trello para as demandas da equipe'},{id:'calendario',name:'Calendário de Entregas',ab:'CAL',c:'#8EA6B8',d:'Prazos de tarefas e obrigações no mês'},{id:'perm',name:'Cargos e Permissões',ab:'PER',c:'#B4C3CE',d:'Defina o que cada cargo pode ver e fazer'},{id:'logs',name:'Logs e Auditoria',ab:'LOG',c:'#A3B8C7',d:'Registro de todas as alterações importantes'}];
+ {id:'wa',name:'Contatos WhatsApp',ab:'WPP',c:'#9FB4C3',d:'Contatos das facções: nome, cargo, número e status'},
+ {id:'hist',name:'Histórico (Entradas/Saídas)',ab:'HIS',c:'#8EA6B8',d:'Ocupações e trocas de liderança'},
+ {id:'metas',name:'Metas e Monitoramento',ab:'MET',c:'#B4C3CE',d:'Jogadores online por facção, dia e horário, mês a mês'},
+ {id:'fin',name:'Financeiro e Ranking',ab:'FIN',c:'#A3B8C7',d:'Dinheiro no painel e banco, ranking',soon:'DINHEIRO PAINEL, Ranking'},
+ {id:'rel',name:'Relatórios',ab:'REL',c:'#93ABBD',d:'Resumos por organização, segmento e período',soon:'todas as anteriores'}];
+var IL_MODX=[{id:'minha',name:'Minha Área',ab:'EU',c:'#BCC8D1',d:'Seu perfil, responsabilidades, tarefas e avisos'},{id:'func',name:'Funcionários',ab:'FUN',c:'#9FB4C3',d:'Equipe do ilegal: cargos, status, perfis e carreira'},{id:'hier',name:'Hierarquia',ab:'HIE',c:'#8EA6B8',d:'Organograma do CLEVEL ao HI'},{id:'mobl',name:'Minhas Obrigações',ab:'OBR',c:'#B4C3CE',d:'Obrigações do seu cargo e individuais, com comprovação'},{id:'mtar',name:'Minhas Tarefas',ab:'TAR',c:'#A3B8C7',d:'Tudo o que está atribuído a você, com prazos'},{id:'cargos',name:'Cargos e Funções',ab:'CRG',c:'#93ABBD',d:'Funções, responsabilidades e obrigações de cada cargo'},{id:'oblig',name:'Controle de Obrigações',ab:'CTL',c:'#BCC8D1',d:'Cumprimento das obrigações da equipe'},{id:'desemp',name:'Desempenho',ab:'DES',c:'#9FB4C3',d:'Entregas e obrigações por funcionário e período'},{id:'quadros',name:'Quadros de Tarefas',ab:'QDR',c:'#8EA6B8',d:'Vários quadros estilo Trello para as demandas da equipe'},{id:'calendario',name:'Calendário de Entregas',ab:'CAL',c:'#B4C3CE',d:'Prazos de tarefas e obrigações no mês'},{id:'perm',name:'Cargos e Permissões',ab:'PER',c:'#A3B8C7',d:'Defina o que cada cargo pode ver e fazer'},{id:'logs',name:'Logs e Auditoria',ab:'LOG',c:'#93ABBD',d:'Registro de todas as alterações importantes'}];
 var IL_MOD=Object.fromEntries([...IL_MODS,...IL_MODX].map(m=>[m.id,m]));
-var IL_ST=[{id:'ativa',name:'Ativa',c:'#93ABBD'},{id:'disponivel',name:'Disponível',c:'#BCC8D1'},{id:'reservada',name:'Reservada',c:'#9FB4C3'},{id:'transicao',name:'Em transição',c:'#8EA6B8'},{id:'suspensa',name:'Suspensa',c:'#B4C3CE'}];
+var IL_ST=[{id:'ativa',name:'Ativa',c:'#BCC8D1'},{id:'disponivel',name:'Disponível',c:'#9FB4C3'},{id:'reservada',name:'Reservada',c:'#8EA6B8'},{id:'transicao',name:'Em transição',c:'#B4C3CE'},{id:'suspensa',name:'Suspensa',c:'#A3B8C7'}];
 var IL_STM=Object.fromEntries(IL_ST.map(s=>[s.id,s]));
 var IL_SEGN={armas:'Armas',municao:'Munição',lavagem:'Lavagem',drogas:'Drogas',contrabando:'Contrabando',gueto:'Gueto',desmanche:'Desmanche',mercadooculto:'Mercado Oculto',medicoilegal:'Médico Ilegal'};
 var IL_PT=['Local','Craft','Farm','Armazém','Baú','Baú extra','Pneus (Microondas)','Início drogas/desmanche/lavagem','Lavagem +18','Academia','Barbearia','Tattoo','Telão (Hall)','Loja de roupas','Preset','Shopping','Garagem pessoal','Garagem veículos fac','Outro'];
@@ -1996,18 +1999,18 @@ function ilMemDb(){const data={},ls=[];
 function ilAttach(db){
   if(IL.attached&&db===IL.db)return;IL.attached=true;IL.db=db||ilMemDb();
   const sub=(col,key)=>{try{IL.db.collection(col).onSnapshot(s=>{const m=new Map();for(const d of s.docs){const v=d.data();if(v)m.set(d.id,{...JSON.parse(JSON.stringify(v)),id:d.id})}IL[key]=m;IL.loaded[col]=true;IL.live=true;ilRerender();ilAutoSeed()},()=>{IL.loaded[col]='err'})}catch(e){}};
-  sub('orgs','orgs');sub('occ','occ');sub('qgs','qgs');sub('imports','imports');sub('audit','audit');sub('metrics','metrics');sub('metperiods','periods');sub('metgoals','goals');sub('roles','roles');sub('obligs','obligs');sub('oblocc','oblocc');sub('boards','boards');sub('staff','staff');sub('notifs','notifs');sub('wipes','wipes');sub('wpmet','wpmet');sub('wpqgs','wpqgs');sub('wporgs','wporgs');sub('wps4','wps4');sub('iltab','iltab');
+  sub('orgs','orgs');sub('wacontacts','wa');sub('occ','occ');sub('qgs','qgs');sub('imports','imports');sub('audit','audit');sub('metrics','metrics');sub('metperiods','periods');sub('metgoals','goals');sub('roles','roles');sub('obligs','obligs');sub('oblocc','oblocc');sub('boards','boards');sub('staff','staff');sub('notifs','notifs');sub('wipes','wipes');sub('wpmet','wpmet');sub('wpqgs','wpqgs');sub('wporgs','wporgs');sub('wps4','wps4');sub('iltab','iltab');
 }
 var ilRT=null;
 function ilRerender(){clearTimeout(ilRT);ilRT=setTimeout(()=>{try{if(S.session&&ilMyStaff()?.status==='desligado'){endSession('Seu acesso ao painel foi encerrado.');render();return}}catch(_){}const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#ilModal')&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ilSideOnly();return}render();if(IL.modal)ilModalRender()},40)}
 async function ilPut(col,id,data){const clean=ilClean(data);delete clean.id;await IL.db.doc(col+'/'+id).set(clean);
-  const m=IL[{orgs:'orgs',occ:'occ',qgs:'qgs',imports:'imports',audit:'audit',metrics:'metrics',metperiods:'periods',metgoals:'goals',roles:'roles',staff:'staff',notifs:'notifs',obligs:'obligs',oblocc:'oblocc',boards:'boards',wipes:'wipes',wpmet:'wpmet',wpqgs:'wpqgs',wporgs:'wporgs',wps4:'wps4',iltab:'iltab'}[col]];if(m&&IL.db.mem!==true){m.set(id,{...clean,id})}}
+  const m=IL[{wacontacts:'wa',orgs:'orgs',occ:'occ',qgs:'qgs',imports:'imports',audit:'audit',metrics:'metrics',metperiods:'periods',metgoals:'goals',roles:'roles',staff:'staff',notifs:'notifs',obligs:'obligs',oblocc:'oblocc',boards:'boards',wipes:'wipes',wpmet:'wpmet',wpqgs:'wpqgs',wporgs:'wporgs',wps4:'wps4',iltab:'iltab'}[col]];if(m&&IL.db.mem!==true){m.set(id,{...clean,id})}}
 async function ilDel(col,id){await IL.db.doc(col+'/'+id).delete();const m=IL[{metperiods:'periods',metgoals:'goals'}[col]||col];if(m&&m.delete)m.delete(id)}
 function ilDiff(a,b,keys){const ch={};for(const k of keys){const x=JSON.stringify(a?a[k]??null:null),y=JSON.stringify(b?b[k]??null:null);if(x!==y)ch[k]=[a?a[k]??null:null,b?b[k]??null:null]}return ch}
 async function ilAudit(col,docId,action,changes,note){try{const id=ilNewId('a');await ilPut('audit',id,{at:Date.now(),by:actor(),col,docId,action,changes:changes||{},note:note||''})}catch(e){}}
 
 /* ---------- menu lateral ---------- */
-function ilCount(mod){if(mod==='org')return IL.orgs.size;if(mod==='qg')return IL.qgs.size;if(mod==='hist')return IL.occ.size;if(mod==='metas')return IL.periods.size;if(mod==='vip')return [...IL.orgs.values()].filter(o=>ilHasVip(o.vip)).length;return areaStats(mod).n}
+function ilCount(mod){if(mod==='org')return IL.orgs.size;if(mod==='qg')return IL.qgs.size;if(mod==='hist')return IL.occ.size;if(mod==='wa')return IL.wa.size;if(mod==='metas')return IL.periods.size;if(mod==='vip')return [...IL.orgs.values()].filter(o=>ilHasVip(o.vip)).length;return areaStats(mod).n}
 function ilSide(){
   const el=$('#sideAreas');if(!el)return;const all=[...S.tasks.values()].filter(t=>isVis(t.area));
   const cur=S.view.startsWith('mod:')?S.view.slice(4):null;const k=ilMyKey();const unread=[...IL.notifs.values()].filter(n=>n.to===k&&!n.read).length;
@@ -2084,6 +2087,7 @@ function ilRender(mod){if((mod==='qg'||mod==='org')&&typeof ilQgFix1==='function
   else if(mod==='hist')v.innerHTML=ilHistPage(m);
   else if(mod==='metas')v.innerHTML=ilMetPage(m);
   else if(mod==='vip')v.innerHTML=ilVipPage(m);
+  else if(mod==='wa')v.innerHTML=ilWaPage(m);
   else if(typeof IL_TAB_MODS!=='undefined'&&IL_TAB_MODS[mod]){v.innerHTML=ilTbPage(m);ilTbSeed(mod)}
   else if(mod==='perm')v.innerHTML=ilPermPage(m);else if(mod==='func')v.innerHTML=ilFuncPage(m);else if(mod==='hier')v.innerHTML=ilHierPage(m);else if(mod==='logs')v.innerHTML=ilLogsPage(m);else if(mod==='mobl')v.innerHTML=ilMOblPage(m);else if(mod==='mtar')v.innerHTML=ilMTarPage(m);else if(mod==='cargos')v.innerHTML=ilCargosPage(m);else if(mod==='oblig')v.innerHTML=ilOblPage(m);else if(mod==='desemp')v.innerHTML=ilDesempPage(m);else if(mod==='quadros')v.innerHTML=ilQuadrosPage(m);else if(mod==='calendario')v.innerHTML=ilCalPage(m);
   else if(mod==='minha'){v.innerHTML=ilMinhaPage(m);const k=ilMyKey();[...IL.notifs.values()].filter(n=>n.to===k&&!n.read).forEach(n=>{const x={...n};delete x.id;ilPut('notifs',n.id,{...x,read:true}).catch(()=>{})})}
@@ -2137,7 +2141,7 @@ function ilModalRender(){
   let el=$('#ilModal');const md=IL.modal;if(!md){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='ilModal';el.className='il-modal';document.body.appendChild(el)}
   const scroll=el.scrollTop;
-  el.innerHTML=md.k==='clean'?ilCleanView():md.k==='metpaste'&&typeof ilMpView==='function'?ilMpView():String(md.k).startsWith('wp')&&typeof wpModal==='function'?wpModal(md):md.k==='org'?ilOrgCard(md.id):md.k==='orgEdit'?ilOrgForm(md):md.k==='swap'?ilSwapForm(md):md.k==='qg'?ilQgCard(md.id):md.k==='qgEdit'?ilQgForm(md):md.k==='import'?ilImportView():md.k==='metday'?ilMetDayForm(md):md.k==='metdet'?ilMetDetail(md.code):md.k==='person'?ilPersonModal(md.key):md.k==='persEdit'?ilPersonForm(md.key):md.k==='career'?ilCareerForm(md):'';el.classList.toggle('il-sidebox',md.k==='metdet'||md.k==='person'||md.k==='wpficha');
+  el.innerHTML=md.k==='clean'?ilCleanView():md.k==='waEdit'?ilWaForm(md):md.k==='metpaste'&&typeof ilMpView==='function'?ilMpView():String(md.k).startsWith('wp')&&typeof wpModal==='function'?wpModal(md):md.k==='org'?ilOrgCard(md.id):md.k==='orgEdit'?ilOrgForm(md):md.k==='swap'?ilSwapForm(md):md.k==='qg'?ilQgCard(md.id):md.k==='qgEdit'?ilQgForm(md):md.k==='import'?ilImportView():md.k==='metday'?ilMetDayForm(md):md.k==='metdet'?ilMetDetail(md.code):md.k==='person'?ilPersonModal(md.key):md.k==='persEdit'?ilPersonForm(md.key):md.k==='career'?ilCareerForm(md):'';el.classList.toggle('il-sidebox',md.k==='metdet'||md.k==='person'||md.k==='wpficha');
   el.scrollTop=scroll;
 }
 function ilCopyBtn(c){return `<button class="btn sm" data-ilcopy="${esc(c)}" title="Copiar coordenada">⧉ Copiar</button>`}
@@ -2152,6 +2156,7 @@ function ilOrgCard(id){
   <div class="il-bb">
    ${w?'<p class="il-muted" style="margin:0 0 12px;font-size:12.5px">✎ Clique em qualquer informação para corrigir na hora.</p>':''}
    <div class="il-sec"><h3>Dados da organização</h3><div class="il-grid">${ilField(o,'fac')}${ilField(o,'phone')}${ilField(o,'status')}${ilField(o,'seg')}${ilField(o,'cls')}${ilField(o,'local')}${ilField(o,'qg')}${ilField(o,'contingent')}${ilField(o,'since')}${ilField(o,'staff')}${ilField(o,'streamer')}${ilField(o,'missions','w2')}</div></div>
+   ${ilWaCardHtml(o)}
    <div class="il-sec"><h3>Liderança</h3><div class="il-grid">${ilField(o,'zero.name')}${ilField(o,'zero.id')}${ilField(o,'zero.discord')}${ilField(o,'leaders','w3')}</div></div>
    <div class="il-sec"><h3>Uniformes</h3><div class="il-grid">${ilField(o,'uniform')}${ilField(o,'backpack')}${ilField(o,'color')}${ilField(o,'carColor')}${ilField(o,'notes','w2')}</div>${ilOutfitHtml(o)}</div>
    ${ilVipHtml(o)}
@@ -2841,7 +2846,7 @@ var IL_PAREAS=[
  {id:'inicio',n:'Página inicial',g:'Geral',a:['view']},
  {id:'org',n:'Organizações',g:'Operação do Ilegal',a:['view','create','edit','del']},{id:'qg',n:'QGs e Coordenadas (CDS)',g:'Operação do Ilegal',a:['view','create','edit','del']},
  {id:'itens',n:'Itens e Craft',g:'Operação do Ilegal',a:['view','create','edit','del']},{id:'eco',n:'Economia e Valores',g:'Operação do Ilegal',a:['view','create','edit','del']},
- {id:'vip',n:'VIPs e Benefícios',g:'Operação do Ilegal',a:['view','edit']},{id:'hist',n:'Histórico (Entradas/Saídas)',g:'Operação do Ilegal',a:['view','edit','del']},
+ {id:'vip',n:'VIPs e Benefícios',g:'Operação do Ilegal',a:['view','edit']},{id:'wa',n:'Contatos WhatsApp',g:'Operação do Ilegal',a:['view','create','edit','del']},{id:'hist',n:'Histórico (Entradas/Saídas)',g:'Operação do Ilegal',a:['view','edit','del']},
  {id:'metas',n:'Metas e Monitoramento',g:'Operação do Ilegal',a:['view','create','edit','manage']},{id:'fin',n:'Financeiro e Ranking',g:'Operação do Ilegal',a:['view','edit']},{id:'rel',n:'Relatórios',g:'Operação do Ilegal',a:['view']},
  {id:'tarefas',n:'Quadro e Tarefas',g:'Planejamento',a:['view','create','edit','del','approve']},
  {id:'func',n:'Funcionários',g:'Gestão de Equipe',a:['view','create','edit','manage']},{id:'hier',n:'Hierarquia',g:'Gestão de Equipe',a:['view']},
@@ -2855,7 +2860,7 @@ var IL_PAREAS=[
  {id:'logs',n:'Logs e Auditoria',g:'Administração',a:['view']},{id:'config',n:'Configurações e importação',g:'Administração',a:['view','manage']}];
 function ilAllPerms(){const p={};IL_PAREAS.forEach(a=>{p[a.id]={};a.a.forEach(x=>p[a.id][x]=true)});return p}
 function ilDefPerms(id){const p={};const set=(ids,acts)=>ids.forEach(i=>{const ar=IL_PAREAS.find(a=>a.id===i);p[i]=p[i]||{};acts.forEach(x=>{if(ar.a.includes(x))p[i][x]=true})});
-  const ops=['org','qg','itens','eco','vip','hist','metas','fin','rel'];
+  const ops=['org','qg','itens','eco','vip','wa','hist','metas','fin','rel'];
   if(id==='clevel'||id==='ig')return ilAllPerms();
   if(IL_STAFFG.includes(id)){IL_PAREAS.forEach(a=>{if(a.a.includes('view')){p[a.id]={view:true}}});return p}
   set(['inicio','tarefas','hier','quadros','calendario'],['view']);set(['quadros'],['create']);
@@ -2863,7 +2868,7 @@ function ilDefPerms(id){const p={};const set=(ids,acts)=>ids.forEach(i=>{const a
   else if(id==='ri'){set(['w_plan','w_met','w_rank'],['view']);set(['w_met'],['create','edit']);set(['w_org'],['edit','reserve'])}
   else if(id==='mi'||id==='ai'){set(['w_plan','w_met','w_rank'],['view']);set(['w_org'],['edit'])}
   if(id==='im'){set(ops,['view','create','edit']);set(['tarefas'],['create','edit','approve']);set(['func','aval'],['view','create','edit']);set(['logs'],['view'])}
-  else if(id==='ri'){set(ops,['view']);set(['org','hist','metas','vip'],['edit']);set(['tarefas'],['create','edit','approve']);set(['func'],['view'])}
+  else if(id==='ri'){set(ops,['view']);set(['org','hist','metas','vip','wa'],['create','edit']);set(['tarefas'],['create','edit','approve']);set(['func'],['view'])}
   else if(id==='mi'){set(['org','qg','hist','metas','vip'],['view']);set(['metas'],['create','edit']);set(['tarefas'],['create','edit'])}
   else if(id==='ai'){set(['org','qg','hist','metas'],['view']);set(['org','metas'],['edit']);set(['tarefas'],['create','edit'])}
   else{set(['org','metas'],['view']);set(['tarefas'],['create'])}
@@ -2878,8 +2883,8 @@ function ilMyKey(){return S.session||(IL.db&&IL.db.mem?'local':null)}
 function ilMyStaff(){const k=ilMyKey();return k?IL.staff.get(k):null}
 function ilMyRank(){if(IL.db&&IL.db.mem)return 'clevel';const s=ilMyStaff();if(s&&s.rank)return s.rank;if(S.isAdmin)return 'clevel';return null}
 function ilMyLvl(){const r=ilRole(ilMyRank());return r?r.lvl:0}
-function ilPerm(area,act){const rk=ilMyRank();if(rk==='clevel')return true;if(!rk)return null;const r=ilRole(rk);const p=(r&&r.perms)||ilDefPerms(rk);if(String(area).startsWith('w_')&&p[area]===undefined){const dp=ilDefPerms(rk);return !!(dp[area]&&dp[area][act])}return !!(p[area]&&p[area][act])}
-function ilCanP(area,act){const v=ilPerm(area,act);if(v===null&&String(area).startsWith('w_'))return !!S.isAdmin;if(v===null)return act==='view'?(S.isAdmin||!S.myAreas||S.myAreas.includes(area)||['org','qg','hist','inicio','tarefas','hier'].includes(area)):!!(S.isAdmin||!S.myAreas||S.myAreas.includes(area));return v}
+function ilPerm(area,act){const rk=ilMyRank();if(rk==='clevel')return true;if(!rk)return null;const r=ilRole(rk);const p=(r&&r.perms)||ilDefPerms(rk);if(area==='wa'&&p.wa===undefined){const po=p.org||{};return !!(act==='view'?po.view:po.edit)}if(String(area).startsWith('w_')&&p[area]===undefined){const dp=ilDefPerms(rk);return !!(dp[area]&&dp[area][act])}return !!(p[area]&&p[area][act])}
+function ilCanP(area,act){const v=ilPerm(area,act);if(v===null&&String(area).startsWith('w_'))return !!S.isAdmin;if(v===null)return act==='view'?(S.isAdmin||!S.myAreas||S.myAreas.includes(area)||['org','qg','hist','wa','inicio','tarefas','hier'].includes(area)):!!(S.isAdmin||!S.myAreas||S.myAreas.includes(area));return v}
 function ilPermEditor(){const r=ilMyRank();return r==='clevel'||r==='ig'}
 function ilCanEditRole(roleId){const me=ilMyRank();const r=ilRole(roleId);if(!r)return false;if(me==='clevel')return roleId!=='clevel';if(me==='ig')return r.lvl<7;return false}
 function ilDur(iso){if(!iso)return '—';const d=Math.max(0,Math.floor((Date.now()-new Date(String(iso).slice(0,10)+'T00:00:00'))/864e5));if(d<31)return d+' dia'+(d===1?'':'s');const m=Math.floor(d/30.44);if(m<12)return m+' '+(m===1?'mês':'meses');const y=Math.floor(m/12),mm=m%12;return y+' ano'+(y>1?'s':'')+(mm?' e '+mm+' '+(mm===1?'mês':'meses'):'')}
@@ -3279,7 +3284,7 @@ document.addEventListener('click',e=>{
 function ilSyncQgDraft(){const f=$('#ilQgF');if(!f||!IL.modal||!IL.modal.draft)return;const q=IL.modal.draft;const fd=new FormData(f);['name','vaga','segx','local','notes'].forEach(k=>q[k]=fd.get(k)||'');
   f.querySelectorAll('[data-ilp]').forEach(i=>{const p=q.points[+i.dataset.ilp];if(p)p[i.dataset.f]=i.value})}
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.id==='ilQ'){IL.q=t.value;ilKeep(t)}else if(t.id==='ilMQ'){IL.mQ=t.value;ilKeep(t)}else if(t.id==='ilPrQ'){IL.prQ=t.value;ilKeep(t)}else if(t.id==='ilFQ'){IL.fq=t.value;ilKeep(t)}else if(t.id==='ilLQ'){IL.lq=t.value;ilKeep(t)}else if(t.id==='ilVQ'){IL.vq=t.value;ilKeep(t)}else if(t.id==='ilQQ'){IL.qq=t.value;ilKeep(t)}else if(t.id==='ilHQ'){IL.hq=t.value;ilKeep(t)}},true);
+  if(t.id==='ilQ'){IL.q=t.value;ilKeep(t)}else if(t.id==='ilMQ'){IL.mQ=t.value;ilKeep(t)}else if(t.id==='ilPrQ'){IL.prQ=t.value;ilKeep(t)}else if(t.id==='ilFQ'){IL.fq=t.value;ilKeep(t)}else if(t.id==='ilLQ'){IL.lq=t.value;ilKeep(t)}else if(t.id==='ilVQ'){IL.vq=t.value;ilKeep(t)}else if(t.id==='ilQQ'){IL.qq=t.value;ilKeep(t)}else if(t.id==='ilHQ'){IL.hq=t.value;ilKeep(t)}else if(t.id==='ilWaQ'){IL.waQ=t.value;ilKeep(t)}},true);
 function ilKeep(t){const id=t.id,s=t.selectionStart;render();const el=document.getElementById(id);if(el){el.focus();try{el.setSelectionRange(s,s)}catch{}}}
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='ilSeg'){IL.fSeg=t.value;render()}else if(t.id==='ilSt'){IL.fStatus=t.value;render()}else if(t.id==='ilCls'){IL.fClass=t.value;render()}
@@ -3440,21 +3445,95 @@ window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('
 function ilTelFmt(v){const d=String(v||'').replace(/\D/g,'');if(!d)return '';return d.length===6?d.slice(0,3)+'-'+d.slice(3):null}
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('il-tel'))return;const d=t.value.replace(/\D/g,'').slice(0,6);t.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d},true);
 
+/* ===== Contatos WhatsApp (coleção wacontacts: um registro por contato, ligado à organização pelo id) ===== */
+/* cores em rgb() para o tema não converter em tons de cinza: o status precisa ser amarelo/verde/vermelho */
+var IL_WAST=[{id:'pendente',name:'Pendente',c:'rgb(230,184,64)'},{id:'adicionado',name:'Adicionado',c:'rgb(76,196,122)'},{id:'excluido',name:'Excluído',c:'rgb(232,92,92)'}];
+var IL_WASTM=Object.fromEntries(IL_WAST.map(x=>[x.id,x]));
+function ilWaSt(id){const x=IL_WASTM[id]||IL_WASTM.pendente;return `<span class="il-st" style="--c:${x.c}">${x.name}</span>`}
+function ilWaDigits(v){return String(v||'').replace(/\D/g,'')}
+function ilWaFmt(v){const d=ilWaDigits(v);let n=d.length>11&&d.startsWith('55')?d.slice(2):d;
+  if(n.length===11)return `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;if(n.length===10)return `(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;return v||''}
+function ilWaLink(v){const d=ilWaDigits(v);if(d.length<10)return '';return 'https://wa.me/'+(d.length<=11?'55'+d:d)}
+function ilWaInfo(c){const o=IL.orgs.get(c.org);return{o,fac:o?o.fac||'':'',seg:o?o.code:c.org,qg:o?ilQgByIdName(o)||'':''}}
+function ilWaCan(act){return S.canWrite!==false&&ilCanP('wa',act)}
+function ilWaOf(orgId){return [...IL.wa.values()].filter(c=>c.org===orgId).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
+function ilWaRowBtns(c){return `${ilWaCan('edit')?`<button class="btn sm ghost" data-ilwaed="${esc(c.id)}" title="Editar">✎</button>`:''}${ilWaCan('del')?`<button class="btn sm ghost il-hx" data-ilwadel="${esc(c.id)}" title="Excluir contato">✕</button>`:''}`}
+function ilWaPage(m){
+  const q=ilKey(IL.waQ);const all=[...IL.wa.values()].map(c=>({c,...ilWaInfo(c)}));
+  const list=all.filter(r=>(!IL.waSt||(r.c.status||'pendente')===IL.waSt)&&(!IL.waSeg||ilSegOf(r.seg)===IL.waSeg)&&(!q||ilKey([r.fac,r.seg,r.qg,r.c.name,r.c.role,r.c.phone,ilWaDigits(r.c.phone)].join(' ')).includes(q)))
+    .sort((a,b)=>String(a.seg).localeCompare(String(b.seg),'pt',{numeric:true})||(a.c.createdAt||0)-(b.c.createdAt||0));
+  const segs=[...new Set(all.map(r=>ilSegOf(r.seg)).filter(Boolean))].sort();
+  const cnt=id=>all.filter(r=>(r.c.status||'pendente')===id).length;
+  return `<div class="il-page">${ilHead(m,ilWaCan('create')?'<button class="btn primary" data-ilwanew="1">+ Novo contato</button>':'')}
+  <div class="il-flt"><input id="ilWaQ" type="search" placeholder="Buscar facção, segmento, QG, contato, cargo ou número…" value="${esc(IL.waQ)}">
+   <select id="ilWaSeg"><option value="">Todos os segmentos</option>${segs.map(x=>`<option ${IL.waSeg===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+   <select id="ilWaSt"><option value="">Todos os status</option>${IL_WAST.map(x=>`<option value="${x.id}" ${IL.waSt===x.id?'selected':''}>${x.name} (${cnt(x.id)})</option>`).join('')}</select></div>
+  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Facção</th><th>Segmento</th><th>QG</th><th>Nome do contato</th><th>Cargo</th><th>WhatsApp</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(r=>{const c=r.c,lk=ilWaLink(c.phone);return `<tr><td><button class="il-link" data-il="org:${esc(c.org)}"><b>${esc(r.fac||'—')}</b></button></td><td class="il-code">${esc(r.seg)}</td><td>${esc(r.qg||'—')}</td><td>${esc(c.name||'—')}</td><td>${esc(c.role||'—')}</td>
+   <td class="tnum" style="white-space:nowrap">${esc(ilWaFmt(c.phone))||'—'}${lk?` <a class="btn sm ghost" href="${lk}" target="_blank" rel="noopener" title="Abrir no WhatsApp">↗</a>`:''}</td>
+   <td>${ilWaCan('edit')?`<select class="il-wasel" data-ilwast="${esc(c.id)}" style="--c:${(IL_WASTM[c.status]||IL_WASTM.pendente).c}">${IL_WAST.map(x=>`<option value="${x.id}" ${(c.status||'pendente')===x.id?'selected':''}>${x.name}</option>`).join('')}</select>`:ilWaSt(c.status)}</td>
+   <td style="white-space:nowrap;text-align:right">${ilWaRowBtns(c)}</td></tr>`}).join('')}
+  </tbody></table></div>`:`<div class="il-note">${all.length?'Nenhum contato com esses filtros.':'Nenhum contato cadastrado ainda.'}</div>`}</div>`}
+function ilWaCardHtml(o){const list=ilWaOf(o.id);
+  return `<div class="il-sec"><h3>Contatos WhatsApp${ilWaCan('create')?` <button class="btn sm" style="float:right" data-ilwanew="${esc(o.id)}">+ Contato</button>`:''}</h3>
+  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Nome</th><th>Cargo</th><th>WhatsApp</th><th>Status</th><th></th></tr></thead><tbody>${list.map(c=>{const lk=ilWaLink(c.phone);return `<tr><td>${esc(c.name||'—')}</td><td>${esc(c.role||'—')}</td><td class="tnum" style="white-space:nowrap">${esc(ilWaFmt(c.phone))||'—'}${lk?` <a class="btn sm ghost" href="${lk}" target="_blank" rel="noopener" title="Abrir no WhatsApp">↗</a>`:''}</td><td>${ilWaSt(c.status)}</td><td style="white-space:nowrap;text-align:right">${ilWaRowBtns(c)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="il-muted">Nenhum contato cadastrado.</div>'}</div>`}
+function ilWaForm(md){const c=md.id?IL.wa.get(md.id)||{}:{org:md.org||'',status:'pendente'};const orgs=[...IL.orgs.values()].sort((a,b)=>a.code.localeCompare(b.code,'pt',{numeric:true}));
+  const o=IL.orgs.get(md.org||c.org);
+  return `<form class="il-box sm" id="ilWaF"><div class="il-bh"><h2>${md.id?'Editar contato':'Novo contato WhatsApp'}</h2><span class="sp"></span><button type="button" class="btn ghost" data-ilclose="1">✕</button></div>
+  <div class="il-bb"><div class="il-form">
+   <label class="w3">Organização<select name="org" id="ilWaOrg" required><option value="">Escolha…</option>${orgs.map(x=>`<option value="${esc(x.id)}" ${(md.org||c.org)===x.id?'selected':''}>${esc(x.code)}${x.fac?' — '+esc(x.fac):''}</option>`).join('')}</select></label>
+   <label>Nome da facção<input value="${esc(o?o.fac||'':'')}" readonly placeholder="automático"></label>
+   <label>Segmento<input value="${esc(o?o.code:'')}" readonly placeholder="automático"></label>
+   <label>QG<input value="${esc(o?ilQgByIdName(o)||'':'')}" readonly placeholder="automático"></label>
+   <label>Nome do contato<input name="name" required value="${esc(c.name||'')}"></label>
+   <label>Cargo<input name="role" value="${esc(c.role||'')}" placeholder="Ex.: Zero, Gerente"></label>
+   <label>Número de WhatsApp<input name="phone" required inputmode="tel" value="${esc(c.phone?ilWaFmt(c.phone):'')}" placeholder="(21) 99999-9999"></label>
+   <label>Status<select name="status">${IL_WAST.map(x=>`<option value="${x.id}" ${(c.status||'pendente')===x.id?'selected':''}>${x.name}</option>`).join('')}</select></label>
+  </div><p class="il-muted" style="font-size:12px;margin:8px 0 0">Facção, segmento e QG vêm da organização e se atualizam sozinhos. O telefone in-game fica separado, na ficha.</p></div>
+  <div class="il-acts"><button type="button" class="btn ghost" data-ilclose="1">Cancelar</button><button class="btn primary" ${IL.busy?'disabled':''}>Salvar</button></div></form>`}
+async function ilWaSave(f){const fd=Object.fromEntries(new FormData(f).entries());const md=IL.modal;const old=md.id?IL.wa.get(md.id):null;
+  const org=fd.org;if(!org||!IL.orgs.has(org)){toast('Escolha a organização');return}
+  const d=ilWaDigits(fd.phone);if(d.length<10||d.length>13){toast('Número de WhatsApp inválido (inclua o DDD)');return}
+  const dup=[...IL.wa.values()].find(x=>x.id!==(old&&old.id)&&x.org===org&&ilWaDigits(x.phone).slice(-11)===d.slice(-11));
+  if(dup){toast('Esse número já está cadastrado para esta organização ('+(dup.name||'sem nome')+')');return}
+  const next={...(old||{}),org,name:(fd.name||'').trim(),role:(fd.role||'').trim(),phone:d,status:fd.status||'pendente',updatedAt:Date.now()};
+  if(!old){next.createdAt=Date.now();next.by=actor()}
+  const id=old?old.id:ilNewId('wa');IL.busy=true;
+  try{await ilPut('wacontacts',id,next);await ilAudit('wacontacts',id,old?'editar':'criar',ilDiff(old,next,['org','name','role','phone','status']),(old?'Contato WhatsApp editado':'Contato WhatsApp cadastrado')+' · '+(IL.orgs.get(org)?.code||org)+' · '+next.name);toast('Contato salvo');
+    IL.modal=md.back?{k:'org',id:org}:null}catch(e){toast('Não foi possível salvar: '+(e.message||e))}
+  IL.busy=false;ilModalRender();render()}
+async function ilWaDelete(id){const c=IL.wa.get(id);if(!c)return;const o=IL.orgs.get(c.org);
+  if(!confirm('Excluir o contato '+(c.name||'')+' ('+ilWaFmt(c.phone)+') de '+(o?o.code:c.org)+'?'))return;
+  try{const x={...c};delete x.id;await ilDel('wacontacts',id);await ilAudit('wacontacts',id,'excluir',{contato:[x,null]},'Contato WhatsApp excluído · '+(o?o.code:c.org)+' · '+(c.name||''));toast('Contato excluído')}catch(e){toast('Não foi possível excluir: '+(e.message||e))}
+  if(IL.modal)ilModalRender();render()}
+async function ilWaSetSt(id,st){const c=IL.wa.get(id);if(!c||c.status===st)return;const x={...c};delete x.id;const next={...x,status:st,updatedAt:Date.now()};
+  try{await ilPut('wacontacts',id,next);await ilAudit('wacontacts',id,'editar',{status:[c.status||'pendente',st]},'Status do contato WhatsApp · '+(IL.orgs.get(c.org)?.code||c.org)+' · '+(c.name||''));toast('Status atualizado')}catch(e){toast('Não foi possível salvar: '+(e.message||e))}render()}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ilwanew],[data-ilwaed],[data-ilwadel]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const back=!!(IL.modal&&IL.modal.k==='org');
+  if(b.dataset.ilwanew!==undefined&&b.hasAttribute('data-ilwanew')){if(!ilWaCan('create'))return;const org=b.dataset.ilwanew;ilOpen({k:'waEdit',org:org&&org!=='1'?org:'',back})}
+  else if(b.dataset.ilwaed){if(!ilWaCan('edit'))return;const c=IL.wa.get(b.dataset.ilwaed);if(c)ilOpen({k:'waEdit',id:c.id,org:c.org,back})}
+  else if(b.dataset.ilwadel){if(!ilWaCan('del'))return;ilWaDelete(b.dataset.ilwadel)}},true);
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='ilWaOrg'&&IL.modal&&IL.modal.k==='waEdit'){const f=$('#ilWaF');const keep=f?Object.fromEntries(new FormData(f).entries()):{};IL.modal.org=t.value;ilModalRender();const g=$('#ilWaF');if(g)['name','role','phone','status'].forEach(k=>{if(keep[k]!==undefined&&g.elements[k])g.elements[k].value=keep[k]})}
+  else if(t.id==='ilWaSt'){IL.waSt=t.value;render()}else if(t.id==='ilWaSeg'){IL.waSeg=t.value;render()}
+  else if(t.dataset&&t.dataset.ilwast){ilWaSetSt(t.dataset.ilwast,t.value)}},true);
+document.addEventListener('submit',e=>{if(e.target.id==='ilWaF'){e.preventDefault();e.stopPropagation();ilWaSave(e.target)}},true);
+
 /* ================= PLANEJAMENTO DE WIPE ================= */
 function wpQS(s){return [...document.querySelectorAll(s)]}
 var WP_MODS=[
- {id:'wpvis',name:'Visão Geral',ab:'VGW',c:'#A3B8C7',d:'Resumo do planejamento do wipe'},
- {id:'wpmet',name:'Métricas e Histórico',ab:'MHW',c:'#93ABBD',d:'Membros online por organização e mês, com origem e observações'},
- {id:'wprank',name:'Ranking de Prioridade',ab:'RNK',c:'#BCC8D1',d:'Classificação automática e final pelas métricas ponderadas'},
- {id:'wpqg',name:'Catálogo de QGs',ab:'QGW',c:'#9FB4C3',d:'QGs da nova temporada, reservas e confirmações'},
- {id:'wpprod',name:'Distribuição de Produtos',ab:'PRD',c:'#8EA6B8',d:'Vagas por produto, reservas e lista de espera'},
- {id:'wporg',name:'Definição das Organizações',ab:'DEF',c:'#B4C3CE',d:'Ficha de planejamento, preferências e negociação'},
- {id:'wpfila',name:'Fila de Escolha',ab:'FIL',c:'#A3B8C7',d:'Ordem de atendimento pelo ranking final'},
- {id:'wpcfg',name:'Configurações do Wipe',ab:'CFG',c:'#93ABBD',d:'Períodos, pesos, desempate, temporadas e finalização'}];
+ {id:'wpvis',name:'Visão Geral',ab:'VGW',c:'#93ABBD',d:'Resumo do planejamento do wipe'},
+ {id:'wpmet',name:'Métricas e Histórico',ab:'MHW',c:'#BCC8D1',d:'Membros online por organização e mês, com origem e observações'},
+ {id:'wprank',name:'Ranking de Prioridade',ab:'RNK',c:'#9FB4C3',d:'Classificação automática e final pelas métricas ponderadas'},
+ {id:'wpqg',name:'Catálogo de QGs',ab:'QGW',c:'#8EA6B8',d:'QGs da nova temporada, reservas e confirmações'},
+ {id:'wpprod',name:'Distribuição de Produtos',ab:'PRD',c:'#B4C3CE',d:'Vagas por produto, reservas e lista de espera'},
+ {id:'wporg',name:'Definição das Organizações',ab:'DEF',c:'#A3B8C7',d:'Ficha de planejamento, preferências e negociação'},
+ {id:'wpfila',name:'Fila de Escolha',ab:'FIL',c:'#93ABBD',d:'Ordem de atendimento pelo ranking final'},
+ {id:'wpcfg',name:'Configurações do Wipe',ab:'CFG',c:'#BCC8D1',d:'Períodos, pesos, desempate, temporadas e finalização'}];
 WP_MODS.push({id:'wps4',name:'Season 4',ab:'S4',c:'#A3B8C7',d:'Facções da Season 4: contrato, segmentos, favela ou QG e entrega'});
 WP_MODS.forEach(m=>{IL_MOD[m.id]=m});
 /* menu do Planejamento de Wipe: só Fila de Escolha e Season 4 (as demais subáreas continuam no código, ocultas) */
-WP_MODS.push({id:'wpsol',name:'Solicitações S4',ab:'SOL',c:'#BCC8D1',d:'Solicitações da Season 4: contrato, segmentos, favela ou QG e entrega'});IL_MOD.wpsol=WP_MODS[WP_MODS.length-1];
+WP_MODS.push({id:'wpsol',name:'Solicitações S4',ab:'SOL',c:'#9FB4C3',d:'Solicitações da Season 4: contrato, segmentos, favela ou QG e entrega'});IL_MOD.wpsol=WP_MODS[WP_MODS.length-1];
 var WP_ALL=WP_MODS;WP_MODS=['wpfila','wps4','wpsol'].map(id=>WP_ALL.find(m=>m.id===id));
 var WP_PRODS=[['armas','Armas',7],['municao','Munições',6],['lavagem','Lavagem',6],['contrabando','Contrabando',5],['drogas','Drogas',6],['medicoilegal','Médico Ilegal',2],['gueto','Gueto',5],['mercadooculto','Mercado Oculto',4],['desmanche','Desmanche',5]];
 var WP_PN=Object.fromEntries(WP_PRODS.map(p=>[p[0],p[1]]));

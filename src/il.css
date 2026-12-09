@@ -351,3 +351,5 @@ body.il-pobl .add-inline,body.il-pobl .qadd{display:none!important}
 .il-lklist{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}.il-lki{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--panel-2)}.il-lki.conf{border-color:#e0b04f}.il-lki input{margin-top:2px;accent-color:var(--accent)}
 select.il-qgin{font-weight:500;min-width:150px}
 .il-hx{opacity:.5}.il-hx:hover{opacity:1;color:#f0525b}
+
+.il-wasel{border-radius:20px;padding:3px 26px 3px 10px;font-size:12px;font-weight:700;background-color:color-mix(in srgb,var(--c) 18%,transparent)!important;color:var(--c)!important;border:1px solid color-mix(in srgb,var(--c) 35%,transparent)!important;width:auto}
