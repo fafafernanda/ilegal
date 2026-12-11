@@ -353,3 +353,7 @@ select.il-qgin{font-weight:500;min-width:150px}
 .il-hx{opacity:.5}.il-hx:hover{opacity:1;color:#f0525b}
 
 .il-wasel{border-radius:20px;padding:3px 26px 3px 10px;font-size:12px;font-weight:700;background-color:color-mix(in srgb,var(--c) 18%,transparent)!important;color:var(--c)!important;border:1px solid color-mix(in srgb,var(--c) 35%,transparent)!important;width:auto}
+
+.il-wakpi{text-align:left;cursor:pointer;font:inherit;color:inherit;transition:border-color .18s,background .18s}.il-wakpi:hover,.il-wakpi.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel))}
+.il-waalert{margin-bottom:12px;border-color:rgb(230,184,64)!important;background:color-mix(in srgb,rgb(230,184,64) 8%,transparent)!important;line-height:1.9}
+.il-wa-vaga td{opacity:.62}

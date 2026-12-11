@@ -1,5 +1,5 @@
 /* ================= ILEGAL: módulos de gestão ================= */
-var IL={wa:new Map(),waQ:'',waSt:'',waSeg:'',obligs:new Map(),oblocc:new Map(),boards:new Map(),roles:new Map(),staff:new Map(),notifs:new Map(),vq:'',vAll:false,orgs:new Map(),occ:new Map(),qgs:new Map(),imports:new Map(),audit:new Map(),metrics:new Map(),periods:new Map(),goals:new Map(),loaded:{},mPer:'',mView:'dias',mSeg:'',mQ:'',db:null,attached:false,
+var IL={wa:new Map(),waQ:'',waSt:'',waSeg:'',waSit:'',obligs:new Map(),oblocc:new Map(),boards:new Map(),roles:new Map(),staff:new Map(),notifs:new Map(),vq:'',vAll:false,orgs:new Map(),occ:new Map(),qgs:new Map(),imports:new Map(),audit:new Map(),metrics:new Map(),periods:new Map(),goals:new Map(),loaded:{},mPer:'',mView:'dias',mSeg:'',mQ:'',db:null,attached:false,
   q:'',fSeg:'',fStatus:'',fClass:'',hq:'',hOrg:'',qq:'',qSeg:'',modal:null,imp:null,busy:false};
 var IL_MODS=[
  {id:'org',name:'Organizações',ab:'ORG',c:'#5b8def',d:'Facções, vagas, Zero e lideranças'},
@@ -1495,22 +1495,54 @@ function ilWaInfo(c){const o=IL.orgs.get(c.org);return{o,fac:o?o.fac||'':'',seg:
 function ilWaCan(act){return S.canWrite!==false&&ilCanP('wa',act)}
 function ilWaOf(orgId){return [...IL.wa.values()].filter(c=>c.org===orgId).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
 function ilWaRowBtns(c){return `${ilWaCan('edit')?`<button class="btn sm ghost" data-ilwaed="${esc(c.id)}" title="Editar">✎</button>`:''}${ilWaCan('del')?`<button class="btn sm ghost il-hx" data-ilwadel="${esc(c.id)}" title="Excluir contato">✕</button>`:''}`}
+/* situação da vaga para a página de contatos: ativa com número, ativa sem número ou vaga desocupada */
+function ilWaSit(o){if(!o||o.status!=='ativa')return 'vaga';return ilWaOf(o.id).length?'com':'sem'}
+var IL_WASIT={com:{n:'Ativa com número',c:'rgb(76,196,122)'},sem:{n:'Ativa sem número',c:'rgb(230,184,64)'},vaga:{n:'Vaga desocupada',c:'rgb(140,150,160)'}};
+function ilWaSitTag(k){const x=IL_WASIT[k];return `<span class="il-st" style="--c:${x.c}">${x.n}</span>`}
+function ilWaStats(){const orgs=[...IL.orgs.values()];const act=orgs.filter(o=>o.status==='ativa');const sem=act.filter(o=>!ilWaOf(o.id).length);
+  const cs=[...IL.wa.values()];const vagaC=cs.filter(c=>{const o=IL.orgs.get(c.org);return !o||o.status!=='ativa'});
+  return{act:act.length,sem:sem.length,com:act.length-sem.length,vaga:orgs.length-act.length,pend:cs.filter(c=>(c.status||'pendente')==='pendente').length,exc:cs.filter(c=>c.status==='excluido').length,vagaC:vagaC.length,semList:sem}}
 function ilWaPage(m){
-  const q=ilKey(IL.waQ);const all=[...IL.wa.values()].map(c=>({c,...ilWaInfo(c)}));
-  const list=all.filter(r=>(!IL.waSt||(r.c.status||'pendente')===IL.waSt)&&(!IL.waSeg||ilSegOf(r.seg)===IL.waSeg)&&(!q||ilKey([r.fac,r.seg,r.qg,r.c.name,r.c.role,r.c.phone,ilWaDigits(r.c.phone)].join(' ')).includes(q)))
-    .sort((a,b)=>String(a.seg).localeCompare(String(b.seg),'pt',{numeric:true})||(a.c.createdAt||0)-(b.c.createdAt||0));
-  const segs=[...new Set(all.map(r=>ilSegOf(r.seg)).filter(Boolean))].sort();
-  const cnt=id=>all.filter(r=>(r.c.status||'pendente')===id).length;
+  const q=ilKey(IL.waQ);const st=IL.waSt,sit=IL.waSit||'';const S2=ilWaStats();
+  const orgs=[...IL.orgs.values()].sort((a,b)=>String(a.code).localeCompare(String(b.code),'pt',{numeric:true}));
+  const rows=[];
+  for(const o of orgs){const k=ilWaSit(o);if(sit&&k!==sit)continue;if(IL.waSeg&&ilSegOf(o.code)!==IL.waSeg)continue;
+    const info={o,fac:o.fac||'',seg:o.code,qg:ilQgByIdName(o)||''};const cs=ilWaOf(o.id);
+    if(cs.length){for(const c of cs){if(st&&(c.status||'pendente')!==st)continue;rows.push({...info,c,k})}}
+    else if(!st&&(sit==='sem'||sit==='vaga'||(!sit&&k==='sem')))rows.push({...info,c:null,k})}
+  /* contatos ligados a uma organização que não existe mais */
+  if(!sit||sit==='vaga')for(const c of IL.wa.values())if(!IL.orgs.has(c.org)&&(!st||(c.status||'pendente')===st)&&!IL.waSeg)rows.push({o:null,fac:'',seg:c.org,qg:'',c,k:'vaga'});
+  const list=rows.filter(r=>!q||ilKey([r.fac,r.seg,r.qg,r.c?.name,r.c?.role,r.c?.phone,r.c?ilWaFmt(r.c.phone):''].join(' ')).includes(q));
+  const segs=[...new Set(orgs.map(o=>ilSegOf(o.code)).filter(Boolean))].sort();
+  const cnt=id=>[...IL.wa.values()].filter(c=>(c.status||'pendente')===id).length;
+  const kpi=(c,t,v,sub,set)=>`<button class="il-kpi il-wakpi ${set&&IL.waSit===set.sit&&IL.waSt===set.st?'on':''}" style="--c:${c}" ${set?`data-ilwaf="${set.sit}|${set.st}"`:''}><div><small>${t}</small><b class="tnum">${v}</b>${sub?`<div class="il-muted" style="font-size:12px">${sub}</div>`:''}</div></button>`;
   return `<div class="il-page">${ilHead(m,ilWaCan('create')?'<button class="btn primary" data-ilwanew="1">+ Novo contato</button>':'')}
+  <div class="il-kpis">
+   ${kpi('rgb(120,170,200)','Facções ativas',S2.act,'',{sit:'',st:''})}
+   ${kpi('rgb(76,196,122)','Ativas com número',S2.com,S2.act?Math.round(S2.com*100/S2.act)+'% das ativas':'',{sit:'com',st:''})}
+   ${kpi('rgb(230,184,64)','Ativas sem número',S2.sem,S2.sem?'precisam de contato':'tudo cadastrado',{sit:'sem',st:''})}
+   ${kpi('rgb(140,150,160)','Vagas desocupadas',S2.vaga,'não precisam de número',{sit:'vaga',st:''})}
+   ${kpi('rgb(232,92,92)','Contatos pendentes',S2.pend,S2.exc?S2.exc+' marcado(s) para excluir':'',{sit:'',st:'pendente'})}
+  </div>
+  ${S2.sem?`<div class="il-note il-waalert"><b>⚠ ${S2.sem} facç${S2.sem>1?'ões ativas estão':'ão ativa está'} sem número cadastrado:</b> ${S2.semList.slice(0,12).map(o=>`<button class="il-link" data-il="org:${esc(o.id)}">${esc(o.code)}${o.fac?' · '+esc(o.fac):''}</button>`).join(', ')}${S2.semList.length>12?` e mais ${S2.semList.length-12}`:''} <button class="btn sm" data-ilwaf="sem|">Ver só essas</button></div>`:''}
+  ${S2.vagaC?`<div class="il-note" style="margin-bottom:12px">ℹ ${S2.vagaC} contato(s) ligado(s) a vaga desocupada. A facção saiu: confira se devem ser marcados como Excluir.</div>`:''}
   <div class="il-flt"><input id="ilWaQ" type="search" placeholder="Buscar facção, segmento, QG, contato, cargo ou número…" value="${esc(IL.waQ)}">
+   <select id="ilWaSit"><option value="">Todas as situações</option>${Object.entries(IL_WASIT).map(([k,x])=>`<option value="${k}" ${sit===k?'selected':''}>${x.n} (${k==='com'?S2.com:k==='sem'?S2.sem:S2.vaga})</option>`).join('')}</select>
+   <select id="ilWaSt"><option value="">Todos os status</option>${IL_WAST.map(x=>`<option value="${x.id}" ${st===x.id?'selected':''}>${x.name} (${cnt(x.id)})</option>`).join('')}</select>
    <select id="ilWaSeg"><option value="">Todos os segmentos</option>${segs.map(x=>`<option ${IL.waSeg===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
-   <select id="ilWaSt"><option value="">Todos os status</option>${IL_WAST.map(x=>`<option value="${x.id}" ${IL.waSt===x.id?'selected':''}>${x.name} (${cnt(x.id)})</option>`).join('')}</select></div>
-  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Facção</th><th>Segmento</th><th>QG</th><th>Nome do contato</th><th>Cargo</th><th>WhatsApp in-game</th><th>Status</th><th></th></tr></thead><tbody>
-  ${list.map(r=>{const c=r.c,lk=ilWaLink(c.phone);return `<tr><td><button class="il-link" data-il="org:${esc(c.org)}"><b>${esc(r.fac||'—')}</b></button></td><td class="il-code">${esc(r.seg)}</td><td>${esc(r.qg||'—')}</td><td>${esc(c.name||'—')}</td><td>${esc(c.role||'—')}</td>
-   <td class="tnum" style="white-space:nowrap">${esc(ilWaFmt(c.phone))||'—'}${lk?` <a class="btn sm ghost" href="${lk}" target="_blank" rel="noopener" title="Abrir no WhatsApp">↗</a>`:''}</td>
+   ${sit||st||IL.waSeg||IL.waQ?'<button class="btn ghost" data-ilwaf="|">Limpar filtros</button>':''}</div>
+  ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Facção</th><th>Segmento</th><th>QG</th><th>Situação</th><th>Nome do contato</th><th>Cargo</th><th>WhatsApp in-game</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(r=>{const c=r.c;const fac=r.o?`<button class="il-link" data-il="org:${esc(r.o.id)}"><b>${esc(r.fac||'—')}</b></button>`:`<span class="il-muted">${esc(r.seg)} (removida)</span>`;
+   if(!c)return `<tr class="il-wa-${r.k}"><td>${r.k==='vaga'?'<span class="il-muted">—</span>':fac}</td><td class="il-code">${esc(r.seg)}</td><td>${esc(r.qg||'—')}</td><td>${ilWaSitTag(r.k)}</td>
+     <td colspan="4" class="il-muted">${r.k==='sem'?'Nenhum número cadastrado':'Vaga sem facção: não precisa de número'}</td><td style="text-align:right">${r.k==='sem'&&ilWaCan('create')?`<button class="btn sm" data-ilwanew="${esc(r.o.id)}">+ Contato</button>`:''}</td></tr>`;
+   return `<tr><td>${fac}</td><td class="il-code">${esc(r.seg)}</td><td>${esc(r.qg||'—')}</td><td>${ilWaSitTag(r.k)}</td><td>${esc(c.name||'—')}</td><td>${esc(c.role||'—')}</td>
+   <td class="tnum" style="white-space:nowrap">${esc(ilWaFmt(c.phone))||'—'}</td>
    <td>${ilWaCan('edit')?`<select class="il-wasel" data-ilwast="${esc(c.id)}" style="--c:${(IL_WASTM[c.status]||IL_WASTM.pendente).c}">${IL_WAST.map(x=>`<option value="${x.id}" ${(c.status||'pendente')===x.id?'selected':''}>${x.name}</option>`).join('')}</select>`:ilWaSt(c.status)}</td>
    <td style="white-space:nowrap;text-align:right">${ilWaRowBtns(c)}</td></tr>`}).join('')}
-  </tbody></table></div>`:`<div class="il-note">${all.length?'Nenhum contato com esses filtros.':'Nenhum contato cadastrado ainda.'}</div>`}</div>`}
+  </tbody></table></div>`:`<div class="il-note">${IL.wa.size||sit||st?'Nada encontrado com esses filtros.':'Nenhum contato cadastrado ainda.'}</div>`}</div>`}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ilwaf]');if(!b)return;e.preventDefault();e.stopPropagation();const [si,st]=b.dataset.ilwaf.split('|');
+  if(b.classList.contains('il-wakpi')&&IL.waSit===si&&IL.waSt===st&&(si||st)){IL.waSit='';IL.waSt=''}else{IL.waSit=si;IL.waSt=st}if(si===''&&st===''&&!b.classList.contains('il-wakpi')){IL.waSeg='';IL.waQ=''}render()},true);
+document.addEventListener('change',e=>{if(e.target.id==='ilWaSit'){IL.waSit=e.target.value;render()}},true);
 function ilWaCardHtml(o){const list=ilWaOf(o.id);
   return `<div class="il-sec"><h3>Contatos WhatsApp${ilWaCan('create')?` <button class="btn sm" style="float:right" data-ilwanew="${esc(o.id)}">+ Contato</button>`:''}</h3>
   ${list.length?`<div class="il-tw"><table class="il-tbl"><thead><tr><th>Nome</th><th>Cargo</th><th>WhatsApp in-game</th><th>Status</th><th></th></tr></thead><tbody>${list.map(c=>{const lk=ilWaLink(c.phone);return `<tr><td>${esc(c.name||'—')}</td><td>${esc(c.role||'—')}</td><td class="tnum" style="white-space:nowrap">${esc(ilWaFmt(c.phone))||'—'}${lk?` <a class="btn sm ghost" href="${lk}" target="_blank" rel="noopener" title="Abrir no WhatsApp">↗</a>`:''}</td><td>${ilWaSt(c.status)}</td><td style="white-space:nowrap;text-align:right">${ilWaRowBtns(c)}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="il-muted">Nenhum contato cadastrado.</div>'}</div>`}
